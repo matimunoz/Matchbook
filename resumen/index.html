@@ -323,6 +323,13 @@
     const c = CLUBS.find(k => limpio(k.titulo).toLowerCase() === t);
     return (c && c.autor) ? limpio(c.autor) : "";
   }
+  // Algunas reservas traen la portada vacía o con un nombre de archivo que no
+  // existe. Si el libro está publicado en los clubes, su portada sirve de respaldo.
+  const normal = t => limpio(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function portadaClub(libro){
+    const c = CLUBS.find(k => normal(k.titulo) === normal(libro));
+    return c && c.portada ? limpio(c.portada) : "";
+  }
   function colorClub(nombre){
     const c = CLUBS.find(x => limpio(x.club) === limpio(nombre));
     return (c && c.color) ? c.color : "#5E7A52";
@@ -345,7 +352,12 @@
       const clave = limpio(x.libro).toLowerCase() + "|" + limpio(x.fecha);
       if (vistos[clave]) return;
       vistos[clave] = true;
-      todas.push(Object.assign({}, x, { _f: partesFecha(x), club: limpio(x.club), lugar: limpio(x.lugar) }));
+      const propia = limpio(x.portada), delClub = portadaClub(x.libro);
+      todas.push(Object.assign({}, x, {
+        _f: partesFecha(x), club: limpio(x.club), lugar: limpio(x.lugar),
+        portada: propia || delClub,
+        _respaldo: propia && delClub && delClub !== propia ? delClub : ""
+      }));
     });
 
     const delAnio = todas
@@ -422,7 +434,8 @@
   function tapa(x, extra){
     const d = extra || "";
     return x.portada
-      ? '<div class="tapa" style="' + d + '"><img src="' + esc(x.portada) + '" alt="' + esc(x.libro) + '"></div>'
+      ? '<div class="tapa" style="' + d + '"><img src="' + esc(x.portada) + '" alt="' + esc(x.libro) + '"' +
+          (x._respaldo ? ' data-respaldo="' + esc(x._respaldo) + '"' : '') + '></div>'
       : '<div class="tapa sin-img" style="' + d + '"><span>' + esc(x.libro) + '</span></div>';
   }
   function burbujas(color){
@@ -588,11 +601,17 @@
       '</section>').join('');
     document.getElementById("barras").innerHTML = lista.map(() => '<div class="barra"><i></i></div>').join('');
 
-    // Si una portada no existe, cae a la tarjeta con el título
+    // Si una portada no existe, prueba la del club; si tampoco, queda el título
     cont.querySelectorAll(".tapa img").forEach(function(img){
       const caer = function(){
         const c = img.parentElement;
         if (!c || c.classList.contains("sin-img")) return;
+        if (img.dataset.respaldo) {
+          const r = img.dataset.respaldo;
+          delete img.dataset.respaldo;
+          img.src = r;
+          return;
+        }
         c.classList.add("sin-img");
         c.innerHTML = "<span>" + esc(img.alt) + "</span>";
       };
@@ -763,7 +782,8 @@
 
     // Portadas en abanico
     const libros = r.libros.slice(0, 5);
-    const imgs = await Promise.all(libros.map(x => cargarImg(x.portada)));
+    const imgs = await Promise.all(libros.map(x =>
+      cargarImg(x.portada).then(im => im || cargarImg(x._respaldo))));
     const tw = libros.length <= 3 ? 250 : 200, th = tw * 1.5;
     const paso = libros.length > 1 ? Math.min(tw + 24, (W - 180 - tw) / (libros.length - 1)) : 0;
     const anchoTotal = tw + paso * (libros.length - 1);
@@ -1060,6 +1080,29 @@
     } catch(e){ CLUBS = []; }
   }
 
+  // /resumen/?revisar muestra cada lectura tal como llega de la planilla y el
+  // año que le asigna el resumen. Sirve para encontrar filas sin fecha, que
+  // no se pueden ubicar en ningún año y por eso quedan fuera.
+  function revisar(reservas){
+    const filas = reservas.map(x => {
+      const f = partesFecha(x);
+      const fuera = f.anio !== ANIO;
+      return '<tr' + (f.anio ? '' : ' style="background:rgba(245,169,59,.22)"') + '>' +
+        '<td>' + esc(x.libro) + '<br><small>' + esc(x.club) + '</small></td>' +
+        '<td>' + (esc(x.fecha) || '<i>sin fecha</i>') + (x.anio ? '<br><small>anio: ' + esc(x.anio) + '</small>' : '') + '</td>' +
+        '<td><b>' + (f.anio || 'sin año') + '</b>' + (fuera ? '' : ' ✓') + '</td></tr>';
+    }).join('');
+    const a = document.getElementById("aviso");
+    a.style.justifyContent = "flex-start";
+    a.style.alignItems = "stretch";
+    aviso('<h1 style="font-size:1.6rem;margin:30px 0 6px">Revisar lecturas</h1>' +
+      '<p style="max-width:none">' + reservas.length + ' filas. Las marcadas con ✓ entran al resumen ' + ANIO +
+      '. Las destacadas no tienen año y quedan fuera: hay que ponerles fecha en la planilla.</p>' +
+      '<table style="width:100%;margin-top:16px;border-collapse:collapse;font-size:.82rem;text-align:left">' +
+      '<tr style="opacity:.7"><th>Libro</th><th>Fecha</th><th>Año</th></tr>' + filas + '</table>');
+    a.querySelectorAll("td,th").forEach(c => { c.style.padding = "8px 6px"; c.style.borderBottom = "1px solid rgba(251,242,226,.15)"; c.style.verticalAlign = "top"; });
+  }
+
   function arrancar(reservas, nombre){
     RESUMEN = calcular(reservas);
     NOMBRE = nombre;
@@ -1098,6 +1141,7 @@
     }
     try { localStorage.setItem("mb_lecturas_" + email, JSON.stringify({ ts:Date.now(), reservas:reservas })); } catch(e){}
     await clubs;
+    if (params.has("revisar")) return revisar(reservas);
     if (!arrancar(reservas, nombre)) sinLecturas(email);
   }
 
@@ -1110,6 +1154,7 @@
     { libro:"Fahrenheit 451", club:"Utopías de Bolsillo", fecha:"Domingo 15 de Junio, 11:30 hrs", lugar:"La Pastora, Providencia", portada:"/portadas/Fahrenheit 451 - Ray Bradbury.png" },
     { libro:"Mil soles espléndidos", club:"Exploración Literaria", fecha:"Sábado 9 de Agosto, 11:30 hrs", lugar:"La Florería, Viña del Mar", portada:"/portadas/Mil soles espléndidos - Khaled Hosseini.jpeg" },
     { libro:"Tecnofeudalismo", club:"Utopías de Bolsillo", fecha:"Domingo 21 de Septiembre, 11:30 hrs", lugar:"La Pastora, Providencia", portada:"/portadas/Tecnofeudalismo - Yanis Varoufakis.webp" },
+    { libro:"Inteligencia Primitiva", club:"Books Up", fecha:"Jueves 16 de Octubre, 19:30 hrs", lugar:"Between Coffee & Bar", portada:"" },
     { libro:"La Buena Tierra", club:"Exploración Literaria", fecha:"Sábado 7 de Noviembre, 11:30 hrs", lugar:"Café Madrid, Viña del Mar", portada:"/portadas/La buena Tierra - Pearl S. Buck.webp" },
     { libro:"Orgullo y Prejuicio", club:"Exploración Literaria", fecha:"domingo 8 de septiembre de 2024, 11:30 hrs", lugar:"Café Madrid, Viña del Mar", portada:"/portadas/Orgullo y Prejuicio - Jane Austen.png" },
     { libro:"Jane Eyre", club:"Exploración Literaria", fecha:"2025-06-28T04:00:00.000Z", lugar:"Café Madrid, Viña del Mar", portada:"/portadas/Jane Eyre - Charlotte Bronte.png" }
@@ -1119,6 +1164,7 @@
     // ?demo=3 muestra solo las primeras 3 lecturas del año, para ver casos chicos
     const cuantas = parseInt(params.get("demo"), 10);
     const ejemplo = cuantas > 0 ? EJEMPLO.slice(0, cuantas).concat(EJEMPLO.slice(-2)) : EJEMPLO;
+    if (params.has("revisar")) { cargarClubs().then(() => revisar(ejemplo)); return; }
     cargarClubs().then(() => arrancar(ejemplo.map(x => {
       // En la demo las fechas sin año se fijan al año pedido
       return x.fecha.indexOf("T0") > 0 || /\d{4}/.test(x.fecha) ? x : Object.assign({}, x, { anio: ANIO });
