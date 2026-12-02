@@ -23,7 +23,7 @@ window.FIESTA = {
       inicio: "2026-12-19T17:00:00-03:00",
       lugar: "Terraza Madrid",
       mapa: "https://www.google.com/maps/search/?api=1&query=Terraza+Madrid+Vi%C3%B1a+del+Mar",
-      cupoTotal: 30
+      cupoTotal: 35
     },
     {
       id: "santiago",
@@ -33,21 +33,22 @@ window.FIESTA = {
       inicio: "2026-12-20T17:00:00-03:00",
       lugar: "Lugar por confirmar",
       mapa: "",
-      cupoTotal: 30
+      cupoTotal: 35
     }
   ],
 
   // Tramos de precio, en orden. Valen igual para las dos fiestas, pero cada
   // una los recorre con su propio conteo. "hasta" es el número acumulado de
   // entradas vendidas en que se cierra el tramo: de la 1 a la 5 es Preventa 1,
-  // de la 6 a la 20 Preventa 2, y de la 21 a la 30 General.
+  // de la 6 a la 20 Preventa 2, y de la 21 a la 35 General.
+  // El último tramo tiene que llegar hasta el cupoTotal, o se agota antes.
   // mpLink: link de pago de Mercado Pago con el monto de ese tramo (sirve el
   // mismo para ambas ciudades). Mientras esté vacío, la persona igual aparta
   // su entrada y se le avisa que le escribiremos con los datos de pago.
   tramos: [
     { nombre: "Preventa 1", precio: 6000,  hasta: 5,  nota: "Solo las primeras 5", mpLink: "" },
     { nombre: "Preventa 2", precio: 8000,  hasta: 20, nota: "",                    mpLink: "" },
-    { nombre: "General",    precio: 10000, hasta: 30, nota: "",                    mpLink: "" }
+    { nombre: "General",    precio: 10000, hasta: 35, nota: "",                    mpLink: "" }
   ],
 
   // Qué habrá. Cada línea es una tarjeta.
