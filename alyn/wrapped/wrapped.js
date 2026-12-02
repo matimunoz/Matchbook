@@ -14,6 +14,10 @@
 // ══════════════════════════════════════════════════════════════════════
 const WRAPPED = {
   anio:        2026,
+
+  // Lo que va bajo "Alyn, este fue nuestro año", en la portada
+  subtitulo: `Cada recuerdo que te escribí, cada razón y cada canción: un año entero de quererte.`,
+
   primeraCita: '2025-12-20',
   pololeo:     '2026-08-13',   // la misma fecha que usa el hub
 
