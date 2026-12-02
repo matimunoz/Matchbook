@@ -382,6 +382,50 @@
   $("fPreguntas").innerHTML = F.preguntas.map(x =>
     `<details><summary>${esc(x.p)}</summary><p>${esc(x.r)}</p></details>`).join("");
 
+  // ---------- ficha de evento para Google (schema.org/Event) ----------
+  // Una por fiesta, armada desde datos.js para que nunca quede desactualizada.
+  // Las fiestas con hora o lugar "por confirmar" se omiten: Google pide ambos.
+  (function fichaGoogle(){
+    const abs = u => new URL(u, "https://matchbook.cl").href;
+    const precios = F.tramos.map(t => t.precio);
+    const eventos = F.fechas
+      .filter(f => !/por confirmar/i.test(f.lugar + " " + f.horaTexto))
+      .map(f => {
+        const ev = {
+          "@context": "https://schema.org",
+          "@type": "Event",
+          "name": `${F.nombre} · ${f.ciudad}`,
+          "description": F.bajada,
+          "startDate": f.inicio,
+          "eventStatus": "https://schema.org/EventScheduled",
+          "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
+          "location": {
+            "@type": "Place",
+            "name": f.lugar,
+            "address": { "@type": "PostalAddress", "addressLocality": f.ciudad, "addressRegion": f.region || "", "addressCountry": "CL" }
+          },
+          "image": [abs(F.foto)],
+          "organizer": { "@type": "Organization", "name": "Matchbook", "url": "https://matchbook.cl/" },
+          "offers": {
+            "@type": "AggregateOffer",
+            "url": `https://matchbook.cl/fiesta/?ciudad=${f.id}`,
+            "priceCurrency": "CLP",
+            "lowPrice": Math.min(...precios),
+            "highPrice": Math.max(...precios),
+            "offerCount": f.cupoTotal,
+            "availability": "https://schema.org/InStock"
+          }
+        };
+        if(f.musico && f.musico.nombre) ev.performer = { "@type": "PerformingGroup", "name": f.musico.nombre };
+        return ev;
+      });
+    if(!eventos.length) return;
+    const sc = document.createElement("script");
+    sc.type = "application/ld+json";
+    sc.textContent = JSON.stringify(eventos.length === 1 ? eventos[0] : eventos);
+    document.head.appendChild(sc);
+  })();
+
   // ---------- estado de la venta ----------
   const vendidas = {};                       // id de la fiesta -> número, o null si no se sabe
   F.fechas.forEach(f => vendidas[f.id] = null);

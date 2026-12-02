@@ -18,6 +18,7 @@ window.FIESTA = {
     {
       id: "vina",
       ciudad: "Viña del Mar",
+      region: "Valparaíso",               // para la ficha de evento en Google
       fechaTexto: "Sábado 19 de diciembre",
       fechaCorta: "Sáb 19 dic",           // la que va en el botón de la ciudad
       horaTexto: "17:00 hrs",
@@ -37,6 +38,7 @@ window.FIESTA = {
     {
       id: "santiago",
       ciudad: "Santiago",
+      region: "Región Metropolitana",
       fechaTexto: "Domingo 20 de diciembre",
       fechaCorta: "Dom 20 dic",
       horaTexto: "Hora por confirmar",
