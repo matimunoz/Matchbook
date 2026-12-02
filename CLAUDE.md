@@ -49,6 +49,7 @@ Todas siguen el mismo molde, así que conviene copiar una que ya exista (`playli
 - **El repositorio es público.** Todo lo que ella escribió es legible en GitHub aunque las páginas tengan `noindex`.
 - **Netlify Forms tiene cupo mensual** (100 envíos en el plan gratuito). `racha-diaria` ya gasta uno por día. Pensar dos veces antes de agregar registros automáticos.
 - **`localStorage` es por navegador y por origen.** El progreso de Alyn vive en su teléfono; cambiar de navegador lo pierde. Por eso `momentos/index.html` tiene un bloque de siembra. Esa siembra corre la primera vez que ella abre en un navegador nuevo, *no* el día que se escribe: nunca fechar nada como "hoy" ahí.
+- **El backend de `lista/` vive en la cuenta personal de Google de Matías**: hoja "Lista - Cosas por hacer juntos" y proyecto de Apps Script "Lista compartida" (suelto, no ligado a la hoja; por eso abre la hoja con `HOJA_ID`). Si se cambia `lista/apps-script.gs`, hay que pegarlo en el editor y publicar con Implementar → Gestionar implementaciones → editar → Versión nueva, para que la URL `/exec` no cambie.
 - **El panel de vista previa bloquea iframes de terceros.** Los reproductores de Spotify se ven vacíos en `localhost` y funcionan bien en el sitio publicado. Verificarlos ahí.
 
 ## Pendientes
@@ -56,7 +57,6 @@ Todas siguen el mismo molde, así que conviene copiar una que ya exista (`playli
 - **`momentos/momentos.js` tiene 43 de 100 escritos.** Alyn abre uno por día; cuando se acaben ve "Pronto habrá más momentos". Es lo más urgente.
 - **Premios de los días 50 y 100** en `momentos/index.html`: todavía dicen "Escribe aquí el premio del día 50".
 - **`RACHA_AL_MIGRAR`** quedó en 2, el valor del 17 de octubre de 2026. Solo importa si ella estrena navegador.
-- **`lista/` no tiene backend.** Falta crear un Sheet nuevo (nunca el de reservas), pegar `lista/apps-script.gs`, publicarlo como app web y poner la URL `/exec` en `API_URL`. Hasta entonces la tarjeta sigue bloqueada.
 - **`Nuestras lecturas`** está anunciada como próximamente y todavía no existe.
 
 ## Historial

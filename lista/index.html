@@ -171,8 +171,8 @@
 //  Pega acá la URL /exec de la implementación y el mismo TOKEN del script.
 //  Mientras estén vacíos, la página funciona sola en este teléfono.
 // ══════════════════════════════════════════════════════════════════════
-const API_URL = '';
-const TOKEN   = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxMoP3kDnU_-ZGtV-xiTChVVvmmn3_7RpMakJjHz3BCHiB8QScoLMUKW0kk8XwR-J-Law/exec';
+const TOKEN   = 'lista-36c79ab4fe84d48c04076ec9b3bef819';
 
 const CATEGORIAS = ['Viajes', 'Panoramas', 'Libros y películas', 'Comida', 'Casa', 'Otros'];
 const compartida = Boolean(API_URL && TOKEN);
@@ -357,7 +357,9 @@ function setQuien(q) { quien = q; pintarQuien(); }
 
   try {
     const r = await api({ accion: 'listar' });
-    lista = r.items.length ? r.items : semilla();
+    // La lista base ya se cargó en la hoja con sus propios id. Mostrar
+    // semilla() acá daría ítems con id que la hoja no conoce.
+    lista = r.items;
   } catch (e) {
     lista = localGuardados() || semilla();
     avisar('caido', '<b>No pude conectar con la lista compartida.</b> Te muestro la última que tenía guardada.');
