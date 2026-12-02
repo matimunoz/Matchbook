@@ -76,7 +76,11 @@
      letter-spacing:-.015em;color:var(--noche);margin-bottom:18px;text-wrap:balance}
   .bajada{font-family:var(--serif);font-size:1.12rem;color:#2E4257;max-width:44ch;margin-bottom:26px}
   .sedes{display:grid;gap:12px;margin-bottom:30px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-  .sede{background:#FFFDF7;border:1px solid rgba(94,122,82,.28);border-radius:18px;padding:16px 18px}
+  .sede{background:#FFFDF7;border:1px solid rgba(94,122,82,.28);border-radius:18px;padding:16px 18px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
+  .sede:hover{border-color:var(--ambar);box-shadow:0 8px 22px rgba(245,169,59,.22)}
+  .sede .s-ir{display:inline-block;margin-top:8px;font-weight:800;font-size:.84rem;color:var(--noche);border-bottom:1.5px solid var(--ambar)}
+  /* Que la barra fija de arriba no tape lo que queda al saltar */
+  #cajaForm,#cajaCerrada,#cajaOk,#entradas{scroll-margin-top:84px}
   .sede .s-ciudad{font-weight:800;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--hoja);margin-bottom:4px}
   .sede .s-fecha{font-family:var(--serif);font-weight:700;font-size:1.12rem;color:var(--noche);line-height:1.3}
   .sede .s-lugar{font-size:.92rem;color:var(--tinta-suave);margin-top:4px}
@@ -120,6 +124,16 @@
   .tramo.activo .t-estado{background:var(--ambar);color:var(--noche)}
   .tramo.agotado{opacity:.55}
   .tramo.agotado .t-precio{text-decoration:line-through;text-decoration-thickness:2px}
+  /* En celular los tres precios van en una fila, más chicos */
+  @media(max-width:620px){
+    .tramos{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px}
+    .tramo{padding:14px 10px;border-radius:16px;text-align:center}
+    .tramo.activo{transform:none}
+    .tramo .t-nombre{font-size:.64rem;letter-spacing:.06em;white-space:nowrap}
+    .tramo .t-precio{font-size:1.3rem;margin:2px 0}
+    .tramo .t-nota{font-size:.74rem;line-height:1.3;min-height:2.6em}
+    .tramo .t-estado{font-size:.58rem;padding:3px 8px;margin-top:8px;letter-spacing:.04em;white-space:nowrap}
+  }
 
   .barra-cupo{margin:0 0 34px}
   .barra-cupo .txt{font-weight:800;color:var(--noche);margin-bottom:8px}
@@ -200,7 +214,7 @@
       <h1 id="fNombre"></h1>
       <p class="bajada" id="fBajada"></p>
       <div class="sedes" id="fSedes"></div>
-      <a class="btn btn-sol" href="#entradas" id="fCta">Comprar mi entrada</a>
+      <a class="btn btn-sol" href="#cajaForm" id="fCta">Comprar mi entrada</a>
     </div>
     <div>
       <div class="hero-foto"><img id="fFoto" alt="" width="1200" height="800"></div>
@@ -322,10 +336,11 @@
   $("fNombre").textContent = F.nombre;
   $("fBajada").textContent = F.bajada;
   $("fSedes").innerHTML = F.fechas.map(f => `
-    <div class="sede">
+    <div class="sede" data-id="${esc(f.id)}" role="button" tabindex="0" aria-label="Comprar entrada para ${esc(f.ciudad)}">
       <div class="s-ciudad">📍 ${esc(f.ciudad)}</div>
       <div class="s-fecha">${esc(f.fechaTexto)} · ${esc(f.horaTexto)}</div>
       <div class="s-lugar">${lugarHTML(f)}</div>
+      <span class="s-ir">Comprar entrada →</span>
     </div>`).join("");
   $("fFoto").src = F.foto;
   $("fFoto").alt = F.fotoPie;
@@ -382,6 +397,19 @@
   // Un tramo con "hastaFecha" se cierra a esa hora aunque le queden entradas
   const vencido = t => !!t.hastaFecha && Date.now() >= new Date(t.hastaFecha).getTime();
 
+  // Baja a la parte de compra: el formulario, o el aviso de agotado/cerrado
+  function irACompra(){
+    const destino = ["cajaOk","cajaForm","cajaCerrada"].map($).find(x => !x.hidden) || $("entradas");
+    destino.scrollIntoView({behavior:"smooth", block:"start"});
+  }
+  function elegir(id){
+    sel = F.fechas.find(f => f.id === id) || sel;
+    // Si estaba mirando una confirmación, vuelve al formulario para la ciudad elegida
+    $("cajaOk").hidden = true;
+    pintar();
+    irACompra();
+  }
+
   function pintarSelector(){
     $("fSelector").innerHTML = F.fechas.map(f => {
       const v = vendidas[f.id];
@@ -393,10 +421,7 @@
         ${esc(f.ciudad)}<small>${esc(extra)}</small></button>`;
     }).join("");
     $("fSelector").querySelectorAll("button").forEach(b => b.onclick = () => {
-      sel = F.fechas.find(f => f.id === b.dataset.id);
-      // Si estaba mirando una confirmación, vuelve al formulario para la otra ciudad
-      $("cajaOk").hidden = true;
-      pintar();
+      elegir(b.dataset.id);
     });
     $("fSelDetalle").innerHTML = `<b>${esc(sel.ciudad)}</b> · ${esc(sel.fechaTexto)}, ${esc(sel.horaTexto)} · ${lugarHTML(sel)}`;
   }
@@ -587,6 +612,14 @@
     pintar();
     $("cajaOk").scrollIntoView({behavior:"smooth", block:"center"});
   });
+
+  // Tarjetas de cada fiesta (arriba): eligen la ciudad y bajan a comprar.
+  // Los clics en "ver mapa" no cuentan.
+  document.querySelectorAll(".sede").forEach(el => {
+    el.addEventListener("click", e => { if(!e.target.closest("a")) elegir(el.dataset.id); });
+    el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); elegir(el.dataset.id); } });
+  });
+  $("fCta").addEventListener("click", e => { e.preventDefault(); irACompra(); });
 
   pintar();
   cargarCupos();

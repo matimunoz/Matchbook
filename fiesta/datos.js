@@ -61,8 +61,8 @@ window.FIESTA = {
   // su entrada y se le avisa que le escribiremos con los datos de pago.
   tramos: [
     { nombre: "Preventa 1", precio: 6000,  hasta: 5,  hastaFecha: "2026-12-14T00:00:00-03:00", nota: "Solo las primeras 5",          mpLink: "" },
-    { nombre: "Preventa 2", precio: 8000,  hasta: 35, hastaFecha: "2026-12-14T00:00:00-03:00", nota: "Hasta el domingo 13 de diciembre", mpLink: "" },
-    { nombre: "General",    precio: 12000, hasta: 35,                                          nota: "Desde el lunes 14 de diciembre",   mpLink: "" }
+    { nombre: "Preventa 2", precio: 8000,  hasta: 35, hastaFecha: "2026-12-14T00:00:00-03:00", nota: "Hasta el 13 de diciembre",        mpLink: "" },
+    { nombre: "General",    precio: 12000, hasta: 35,                                          nota: "Desde el 14 de diciembre",        mpLink: "" }
   ],
 
   // Qué habrá. Cada línea es una tarjeta.
