@@ -90,7 +90,11 @@
   h2 { font-size: clamp(1.8rem, 8vw, 2.3rem); }
   .texto { font-size: 1.05rem; line-height: 1.55; margin-top: 16px; opacity: .92; }
   .texto b { font-weight: 800; }
-  .gigante { font-family: var(--serif); font-size: clamp(6.5rem, 36vw, 9.5rem); line-height: .9; letter-spacing: -.04em; }
+  /* Georgia trae números de estilo antiguo: el 3, el 4 y el 7 bajan de la
+     línea. Por eso el número lleva aire abajo y el texto que sigue no lo pisa. */
+  .gigante { font-family: var(--serif); font-size: clamp(5.5rem, 30vw, 8rem); line-height: 1; letter-spacing: -.03em;
+    padding-bottom: .2em; margin-bottom: 6px; }
+  .gigante + h2 { margin-top: 0; }
   .pista { position: absolute; bottom: calc(80px + env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font-size: .85rem; opacity: .7; }
   .pista span { display: inline-block; animation: latir 1.6s ease-in-out infinite; }
   @keyframes latir { 50% { transform: translateX(6px); } }
@@ -113,7 +117,7 @@
   .slide.activa .burbuja { animation: flotar 9s ease-in-out infinite alternate; }
   @keyframes flotar { to { transform: translate(18px, -26px) scale(1.06); } }
 
-  /* Listas numeradas (lugares) */
+  /* Listas (la carta y los futuros) */
   .ranking { list-style: none; margin-top: 22px; display: flex; flex-direction: column; gap: 14px; }
   .ranking li { display: flex; align-items: center; gap: 14px; }
   .ranking .n { font-family: var(--serif); font-size: 1.7rem; width: 26px; opacity: .6; }
@@ -259,7 +263,6 @@
   // Lo que ella ya abrió en /momentos (mismo sitio, mismo localStorage).
   // Si entra desde un navegador donde nunca abrió nada, se muestran todos.
   const SEEN      = leer('momentos_seen', []);
-  const SEENDATES = leer('momentos_seenDates', {});
   const HAY_PROGRESO = SEEN.length > 0;
   const visto = n => !HAY_PROGRESO || SEEN.includes(n - 1);
   const VISTOS = LISTA.filter(m => visto(m.n));
@@ -300,19 +303,6 @@
   }
   const porNumero = n => LISTA.find(m => m.n === n);
   const textoFecha = f => f ? (f.d ? `${f.d} de ${MESES[f.m]}` : MESES[f.m]) : '';
-
-  // Racha más larga, igual que en /momentos
-  function mejorRacha() {
-    const dias = [...new Set(Object.values(SEENDATES).filter(Boolean))].sort();
-    let mejor = dias.length ? 1 : 0, actual = 1;
-    for (let k = 1; k < dias.length; k++) {
-      actual = dias[k] === shift(dias[k - 1], 1) ? actual + 1 : 1;
-      if (actual > mejor) mejor = actual;
-    }
-    const guardada = parseInt(localStorage.getItem('momentos_streak') || '0');
-    const ganados  = leer('momentos_msAchieved', []);
-    return Math.max(mejor, guardada, ...ganados, 0);
-  }
 
   // Las razones viven dentro de /razones/index.html (así las edita su
   // admin), de modo que se leen de ahí igual que lo hace el admin.
@@ -393,30 +383,7 @@
       <p class="texto a" style="${d(.8)}">Entre momentos y razones son <b>${palabras.toLocaleString('es-CL')}</b> palabras.
         Unas <b>${Math.round(palabras / 250)}</b> páginas de libro, solo para ti.</p>` });
 
-    // 5. Su racha (solo si abrió momentos en este navegador)
-    if (HAY_PROGRESO) {
-      const racha = mejorRacha();
-      const premios = leer('momentos_msAchieved', [])
-        .map(Number).sort((a, b) => a - b)
-        .map(x => WRAPPED.premios[x]).filter(Boolean);
-      const respuestas = Object.keys(leer('momentos_respuestas', {})).length;
-      const stats = [
-        [SEEN.length, SEEN.length === 1 ? 'momento descubierto' : 'momentos descubiertos'],
-        [racha, 'días de racha, tu mejor marca'],
-        [premios.length, premios.length === 1 ? 'premio ganado' : 'premios ganados'],
-      ];
-      if (respuestas) stats.push([respuestas, respuestas === 1 ? 'momento respondido' : 'momentos respondidos']);
-      s.push({ fondo: 'f-oro', claro: true, html: `
-        <div class="kicker a" style="${d(.1)}">Y tú, ¿cómo lo viviste?</div>
-        <h2 class="a" style="${d(.25)}">Abriste uno cada día, como quien lee un libro de a poquito</h2>
-        <div class="stats">${stats.map((x, k) => `
-          <div class="stat a" style="${d(.5 + k * .15)}"><b data-contar="${x[0]}">${x[0]}</b><small>${x[1]}</small></div>`).join('')}
-        </div>
-        ${premios.length ? `<div class="chips">${premios.map((p, k) =>
-          `<span class="chip a" style="${d(1.2 + k * .12)}">🎁 ${esc(p)}</span>`).join('')}</div>` : ''}` });
-    }
-
-    // 6. Lo que escribió ella (/linea)
+    // 5. Lo que escribió ella (/linea)
     if (SUYOS.length) {
       const largo = SUYOS.slice().sort((a, b) => palabrasDe(b.texto) - palabrasDe(a.texto))[0];
       const suyas = SUYOS.reduce((t, m) => t + palabrasDe(m.texto), 0);
@@ -429,7 +396,7 @@
           `<span class="chip a" style="${d(.7 + k * .1)}">${m.emoji || '🌿'} ${esc(m.titulo)}</span>`).join('')}</div>` });
     }
 
-    // 7. Meses (de los dos)
+    // 6. Meses (de los dos)
     const porMes = new Array(12).fill(0);
     TODOS.forEach(m => { const f = fechaDe(m); if (f && f.y === WRAPPED.anio && f.m >= 0) porMes[f.m]++; });
     const maxMes = Math.max(...porMes);
@@ -444,7 +411,7 @@
         </div>` });
     }
 
-    // 8. Primeras veces
+    // 7. Primeras veces
     const primeras = WRAPPED.primeras.filter(p => visto(p.momento) && porNumero(p.momento));
     if (primeras.length) {
       s.push({ fondo: 'f-crema', claro: true, dur: 9000, html: `
@@ -455,23 +422,7 @@
         </ul>` });
     }
 
-    // 9. Lugares (en los momentos de los dos)
-    const lugares = WRAPPED.lugares
-      .map(l => ({ ...l, veces: TODOS.filter(m => new RegExp(l.buscar, 'i').test(m.texto || '')).length }))
-      .filter(l => l.veces > 0)
-      .sort((a, b) => b.veces - a.veces)
-      .slice(0, 5);
-    if (lugares.length) {
-      s.push({ fondo: 'f-bosque', html: burbuja('-80px', '-60px', '220px', 'var(--g2)') + `
-        <div class="kicker a" style="${d(.1)}">Nuestros lugares</div>
-        <h2 class="a" style="${d(.25)}">Donde más pasaron cosas</h2>
-        <ol class="ranking">${lugares.map((l, k) => `
-          <li class="a" style="${d(.5 + k * .18)}"><span class="n">${k + 1}</span><span class="e">${l.emoji}</span>
-            <span><b>${esc(l.nombre)}</b><small>${plural(l.veces, 'momento', 'momentos')}</small></span></li>`).join('')}
-        </ol>` });
-    }
-
-    // 10. Menú
+    // 8. Menú
     const menu = WRAPPED.menu.filter(x => visto(x.momento) && porNumero(x.momento));
     if (menu.length) {
       const rico = cuentaVeces('\\bric[oa]s?\\b');
@@ -483,7 +434,7 @@
         ${rico ? `<p class="texto a" style="${d(.6 + menu.length * .1)}">"Rico" aparece <b>${rico} veces</b> en lo que te escribí. Y una de las razones es tu comida.</p>` : ''}` });
     }
 
-    // 11. Cartelera
+    // 9. Cartelera
     const cartelera = WRAPPED.cartelera.filter(x => visto(x.momento) && porNumero(x.momento));
     if (cartelera.length) {
       s.push({ fondo: 'f-noche', html: `
@@ -493,7 +444,7 @@
           `<span class="chip a" style="${d(.45 + k * .09)}"><em>${esc(x.tipo)}</em>${esc(x.nombre)}</span>`).join('')}</div>` });
     }
 
-    // 12. Razones
+    // 10. Razones
     if (RAZONES_.length) {
       const ocultas = WRAPPED.razones.ocultar || [];
       const destacada = RAZONES_.find(r => r.n === WRAPPED.razones.destacada);
@@ -507,7 +458,7 @@
           `<span class="chip a" style="${d(.9 + k * .07)}">${esc(r.titulo)}</span>`).join('')}</div>` });
     }
 
-    // 13. La carta
+    // 11. La carta
     const c = WRAPPED.carta;
     if (c) {
       s.push({ fondo: 'f-crema', claro: true, dur: 8000, html: `
@@ -520,7 +471,7 @@
         <p class="cita a" style="${d(1.3)}">${esc(c.cita)}</p>` });
     }
 
-    // 14. Banda sonora (de /playlist)
+    // 12. Banda sonora (de /playlist)
     const canciones = CANCIONES_.slice(0, 3);
     if (canciones.length) {
       s.push({ fondo: 'f-bosque', html: burbuja('65%', '50%', '260px', 'var(--g2)') + `
@@ -535,7 +486,7 @@
         <p class="texto a" style="${d(1.2)}">${CANCIONES_.length > 3 ? `Y ${CANCIONES_.length - 3} más con su historia. ` : ''}La primera, la que sonará el día que nos unamos para siempre.</p>` });
     }
 
-    // 15. Conversemos del futuro
+    // 13. Conversemos del futuro
     if (TEMAS_.length) {
       const vistas = leer('futuro_vistas', []);
       const guardados = leer('futuro_guardados', []);
@@ -561,7 +512,7 @@
           `<span class="chip a" style="${d(1 + k * .07)}">${t.emoji} ${esc(t.nombre)}</span>`).join('')}</div>` });
     }
 
-    // 16. Futuros posibles
+    // 14. Futuros posibles
     if (FUTUROS_.length) {
       s.push({ fondo: 'f-noche', dur: 8000, html: `
         <div class="kicker a" style="${d(.1)}">Futuros posibles</div>
@@ -573,7 +524,7 @@
         <p class="texto a" style="${d(.7 + FUTUROS_.length * .18)}">Ninguno se decide de una vez. Yo elijo el primero, todos los días.</p>` });
     }
 
-    // 17. Palabras
+    // 15. Palabras
     const pals = WRAPPED.palabras.map(p => ({ ...p, veces: cuentaVeces(p.buscar) })).filter(p => p.veces > 0)
       .sort((a, b) => b.veces - a.veces);
     if (pals.length) {
@@ -589,7 +540,7 @@
         ${teamo ? `<p class="texto a" style="${d(1.3)}">${teamo} "te amo" escritos, y todos los que no alcancé a escribir.</p>` : ''}` });
     }
 
-    // 18. Lo difícil también cuenta
+    // 16. Lo difícil también cuenta
     const dif = WRAPPED.dificiles;
     const difVistos = dif.momentos.filter(n => visto(n) && porNumero(n));
     if (difVistos.length >= 2) {
@@ -601,7 +552,7 @@
         ${visto(dif.deMomento) ? `<p class="cita a" style="${d(1.2)}">${esc(dif.cita)}</p>` : ''}` });
     }
 
-    // 19. Emojis (de los dos)
+    // 17. Emojis (de los dos)
     if (TODOS.length) {
       s.push({ fondo: 'f-crema', claro: true, html: `
         <div class="kicker a" style="${d(.1)}">Nuestro año en emojis</div>
@@ -610,7 +561,7 @@
           `<span style="${d(.4 + k * .035)}" title="${esc(m.titulo)}">${m.emoji || '🌿'}</span>`).join('')}</div>` });
     }
 
-    // 20. Perfil
+    // 18. Perfil
     const pf = WRAPPED.perfil;
     s.push({ fondo: 'f-menta', claro: true, dur: 8000, html: `
       <div class="sello">${pf.emoji}</div>
@@ -618,7 +569,7 @@
       <h2 class="a" style="${d(.65)}">${esc(pf.nombre)}</h2>
       <ul class="rasgos">${pf.rasgos.map((r, k) => `<li class="a" style="${d(.9 + k * .15)}">${esc(r)}</li>`).join('')}</ul>` });
 
-    // 21. Final
+    // 19. Final
     const faltanM = (typeof MOMENTOS !== 'undefined' ? MOMENTOS.length : 100) - LISTA.length;
     // Son 100 razones, aunque el arreglo de /razones tenga algún espacio menos
     const faltanR = RAZONES_.length ? Math.max(RAZONES_TOTAL, 100) - RAZONES_.length : 0;

@@ -8,7 +8,7 @@
 //  escribas en cualquiera de esas páginas ya aparece acá sin tocar nada.
 //
 //  Lo de abajo es lo que no se puede calcular: qué es una "primera vez",
-//  qué lugares contar, qué comimos. Cada cosa lleva el número del momento
+//  qué comimos, qué vimos. Cada cosa lleva el número del momento
 //  donde pasó (tal como sale en el admin). Si ella todavía no ha abierto
 //  ese momento, no se le muestra: así el wrapped nunca le adelanta nada.
 // ══════════════════════════════════════════════════════════════════════
@@ -34,19 +34,6 @@ const WRAPPED = {
     { momento: 30, frase: `Nuestro primer mes` },
   ],
 
-  // Se cuenta en cuántos momentos aparece cada uno. Salen los 5 primeros.
-  lugares: [
-    { emoji: `🏠`, nombre: `El depa`,     buscar: `departamento|\\bdepa\\b` },
-    { emoji: `🌆`, nombre: `Placeres`,    buscar: `placeres` },
-    { emoji: `⚓`, nombre: `Valparaíso`,  buscar: `valpara[ií]so` },
-    { emoji: `🌙`, nombre: `Media Luna`,  buscar: `media luna` },
-    { emoji: `☕`, nombre: `WIP Coffee`,  buscar: `wip coffee` },
-    { emoji: `✉️`, nombre: `Fausto`,      buscar: `fausto` },
-    { emoji: `📸`, nombre: `Cafeyna`,     buscar: `cafeyna` },
-    { emoji: `🌊`, nombre: `Concón`,      buscar: `conc[oó]n` },
-    { emoji: `📚`, nombre: `El Pasaje`,   buscar: `el pasaje` },
-    { emoji: `🫖`, nombre: `Fidelio`,     buscar: `fidelio` },
-  ],
 
   menu: [
     { emoji: `🍣`, nombre: `Sushi del Mundial`,        momento: 4 },
@@ -119,13 +106,5 @@ const WRAPPED = {
       `Le agrega un corazón a mi nombre`,
       `Escribe tan bien que gana concursos`,
     ],
-  },
-
-  // Copia de los premios de /momentos (MILESTONES). Si cambian allá, cámbialos acá.
-  premios: {
-    10:  `Café y pastel en Media Luna`,
-    25:  `Un masaje`,
-    50:  `El premio del día 50`,
-    100: `El premio del día 100`,
   },
 };
