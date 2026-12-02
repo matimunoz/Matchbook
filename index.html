@@ -539,6 +539,16 @@
   /* ---------- MIS LECTURAS ---------- */
   .cuenta-lema{font-family:var(--serif);font-style:italic;color:var(--hoja);font-size:.95rem;margin-bottom:20px;line-height:1.4}
   .cuenta-lema.es-correo{color:var(--tinta-suave);font-size:.9rem;word-break:break-all}
+  /* Acceso al resumen del año (solo en diciembre y enero) */
+  .resumen-banner{
+    display:flex;align-items:center;gap:12px;margin:0 0 20px;padding:14px 16px;border-radius:14px;
+    background:var(--noche);color:var(--crema);text-decoration:none;
+    box-shadow:0 8px 20px rgba(19,41,63,.18);transition:transform .2s;
+  }
+  .resumen-banner:hover{transform:translateY(-2px)}
+  .resumen-banner .rb-ico{font-size:1.6rem;line-height:1}
+  .resumen-banner b{display:block;font-family:var(--serif);font-size:1.05rem}
+  .resumen-banner small{display:block;font-size:.85rem;color:var(--ambar-suave);font-weight:700}
   .cuenta-conteo{font-family:var(--serif);font-weight:700;color:var(--noche);font-size:1.05rem;margin-bottom:14px}
   .cuenta-vacio{font-family:var(--serif);color:var(--tinta-suave);font-size:.95rem;line-height:1.6;text-align:center;padding:14px 0}
   .lecturas-cab{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -2104,6 +2114,17 @@
     return s.split(",")[0].trim();
   }
 
+  // En diciembre invita a ver el resumen del año; en enero, el del año que
+  // terminó. El resto del año no aparece: el año todavía se está leyendo.
+  function bannerResumen(){
+    const hoy = new Date(), mes = hoy.getMonth();
+    if (mes !== 11 && mes !== 0) return "";
+    const anio = mes === 11 ? hoy.getFullYear() : hoy.getFullYear() - 1;
+    return '<a class="resumen-banner" href="/resumen/' + (mes === 0 ? '?anio=' + anio : '') + '">' +
+      '<span class="rb-ico">📚</span><span><b>Tu ' + anio + ' en Matchbook</b>' +
+      '<small>Mira tu año lector →</small></span></a>';
+  }
+
   // Si la sesión todavía aparece publicada en los clubes del mes, es porque no ha ocurrido
   function esProxima(x){
     return CLUBS.some(function(c){
@@ -2257,7 +2278,7 @@
 
     const proximas = rs.filter(esProxima);
     const pasadas  = rs.filter(function(x){ return !esProxima(x); });
-    let html = "";
+    let html = bannerResumen();
 
     if (proximas.length){
       html += '<p class="prox-seccion">' + (proximas.length === 1 ? 'Tu próxima sesión' : 'Tus próximas sesiones') + '</p>' +

@@ -1,0 +1,991 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Tu año lector · Matchbook</title>
+<meta name="description" content="Tu año en Matchbook: los libros que conversaste, tu club, tu rincón y tu perfil lector.">
+<!-- Es personal: cada quien ve sus propias lecturas. A los buscadores no les sirve. -->
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#13293F">
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<meta property="og:title" content="Tu año lector en Matchbook">
+<meta property="og:description" content="Los libros que conversaste este año, en una sola historia.">
+<meta property="og:image" content="https://matchbook.cl/og-image.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;0,7..72,700;1,7..72,400;1,7..72,500&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800;6..12,900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crema:#FBF2E2;
+    --crema-2:#F4E8D0;
+    --ambar:#F5A93B;
+    --ambar-suave:#FBD08A;
+    --celeste:#41ABE6;
+    --hoja:#5E7A52;
+    --hoja-clara:#8CA67D;
+    --noche:#13293F;
+    --noche-2:#1B3A57;
+    --tinta:#2C2A20;
+    --tinta-suave:#6E6450;
+    --serif:'Literata',Georgia,serif;
+    --sans:'Nunito Sans',sans-serif;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    font-family:var(--sans);background:#0b1a29;color:var(--crema);
+    -webkit-font-smoothing:antialiased;overflow:hidden;
+    -webkit-tap-highlight-color:transparent;
+  }
+  img{display:block;max-width:100%}
+
+  /* El escenario mantiene proporción de historia (9:16). En el celular ocupa
+     toda la pantalla; en el computador queda centrado como un teléfono. */
+  .escenario{
+    position:relative;margin:0 auto;height:100%;width:100%;
+    max-width:calc(100vh * 9 / 16);overflow:hidden;background:var(--noche);
+  }
+  @supports (height:100dvh){ .escenario{max-width:calc(100dvh * 9 / 16)} }
+  @media (min-width:700px){
+    body{display:flex;align-items:center;justify-content:center}
+    .escenario{height:min(92vh,860px);max-width:none;width:min(calc(92vh * 9 / 16),484px);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.45)}
+  }
+
+  /* ---------- Barras de progreso ---------- */
+  .barras{
+    position:absolute;top:0;left:0;right:0;z-index:20;display:flex;gap:4px;
+    padding:calc(12px + env(safe-area-inset-top)) 12px 0;
+  }
+  .barra{flex:1;height:3px;border-radius:3px;background:rgba(255,255,255,.3);overflow:hidden}
+  .barra i{display:block;height:100%;width:0;background:#fff;border-radius:3px}
+  .barra.llena i{width:100%}
+  .barra.actual i{animation:llenar var(--dur,7s) linear forwards}
+  .pausado .barra.actual i{animation-play-state:paused}
+  @keyframes llenar{from{width:0}to{width:100%}}
+
+  .cerrar{
+    position:absolute;z-index:21;top:calc(24px + env(safe-area-inset-top));right:12px;
+    width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.18);
+    color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;text-decoration:none;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .marca{
+    position:absolute;z-index:21;top:calc(30px + env(safe-area-inset-top));left:16px;
+    display:flex;align-items:center;gap:7px;font-weight:800;font-size:.78rem;
+    letter-spacing:.08em;text-transform:uppercase;opacity:.9;pointer-events:none;
+  }
+  .marca img{width:20px;height:20px}
+
+  /* Zonas de toque: izquierda retrocede, derecha avanza */
+  .toque{position:absolute;top:0;bottom:0;z-index:10;cursor:pointer}
+  .toque.izq{left:0;width:32%}
+  .toque.der{right:0;width:68%}
+
+  /* ---------- Diapositivas ---------- */
+  .slide{
+    position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;
+    padding:calc(80px + env(safe-area-inset-top)) 28px calc(48px + env(safe-area-inset-bottom));
+    opacity:0;visibility:hidden;transition:opacity .45s ease,visibility 0s linear .45s;
+    overflow:hidden;
+  }
+  .slide.activa{opacity:1;visibility:visible;transition:opacity .45s ease}
+  .slide .a{opacity:0;transform:translateY(22px)}
+  .slide.activa .a{animation:subir .8s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--d,0s)}
+  @keyframes subir{to{opacity:1;transform:none}}
+
+  .kicker{font-weight:800;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85;margin-bottom:14px}
+  h1,h2{font-family:var(--serif);font-weight:700;line-height:1.08;letter-spacing:-.01em}
+  h1{font-size:clamp(2.3rem,10vw,3.1rem)}
+  h2{font-size:clamp(1.9rem,8.4vw,2.5rem)}
+  .texto{font-size:1.08rem;line-height:1.5;margin-top:16px;opacity:.92}
+  .texto b{font-weight:800}
+  .gigante{font-family:var(--serif);font-weight:700;font-size:clamp(7rem,40vw,10.5rem);line-height:.9;letter-spacing:-.04em}
+  .pista{position:absolute;bottom:calc(34px + env(safe-area-inset-bottom));left:0;right:0;text-align:center;font-size:.85rem;opacity:.7}
+  .pista span{display:inline-block;animation:latir 1.6s ease-in-out infinite}
+  @keyframes latir{50%{transform:translateX(6px)}}
+
+  /* Fondos */
+  .f-noche{background:radial-gradient(120% 80% at 80% 0%,#244a6e 0%,var(--noche) 55%,#0d1f31 100%)}
+  .f-ambar{background:var(--ambar);color:var(--noche)}
+  .f-crema{background:var(--crema);color:var(--tinta)}
+  .f-hoja{background:var(--hoja);color:var(--crema)}
+  .f-celeste{background:var(--celeste);color:var(--noche)}
+  .f-noche2{background:var(--noche-2)}
+  .f-suave{background:var(--ambar-suave);color:var(--noche)}
+  .f-crema .marca,.f-ambar .marca{color:inherit}
+
+  /* Decoración: círculos grandes que flotan */
+  .burbuja{position:absolute;border-radius:50%;pointer-events:none;opacity:.22}
+  .slide.activa .burbuja{animation:flotar 9s ease-in-out infinite alternate}
+  @keyframes flotar{to{transform:translate(18px,-26px) scale(1.06)}}
+
+  /* Intro: libros que caen */
+  .lluvia{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+  .lluvia i{
+    position:absolute;top:-60px;width:16px;height:46px;border-radius:2px;opacity:.55;
+    animation:caer linear infinite;
+  }
+  @keyframes caer{to{transform:translateY(115vh) rotate(260deg)}}
+
+  /* Estante de portadas */
+  .estante{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:22px}
+  .estante.pocas{grid-template-columns:repeat(2,1fr);max-width:78%}
+  .estante.una{grid-template-columns:1fr;max-width:52%}
+  .tapa{
+    aspect-ratio:2/3;border-radius:6px;overflow:hidden;background:var(--crema-2);
+    box-shadow:0 10px 22px rgba(19,41,63,.28);
+    opacity:0;transform:translateY(-40px) rotate(var(--r,0deg));
+  }
+  .slide.activa .tapa{animation:posar .7s cubic-bezier(.3,1.4,.5,1) forwards;animation-delay:var(--d,0s)}
+  @keyframes posar{to{opacity:1;transform:rotate(var(--r,0deg))}}
+  .tapa img{width:100%;height:100%;object-fit:cover}
+  .tapa.sin-img{display:flex;align-items:center;justify-content:center;padding:8px;text-align:center;
+    font-family:var(--serif);font-weight:600;font-size:.82rem;line-height:1.2;color:var(--crema);background:var(--hoja)}
+  .mas-libros{font-size:.92rem;margin-top:14px;opacity:.75}
+
+  /* Club */
+  .club-nombre{font-family:var(--serif);font-weight:700;font-size:clamp(2.5rem,11vw,3.4rem);line-height:1.02;letter-spacing:-.02em}
+  .otros{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .etiqueta{font-weight:700;font-size:.88rem;padding:7px 13px;border-radius:99px;background:rgba(255,255,255,.2)}
+  .f-crema .etiqueta,.f-suave .etiqueta{background:rgba(19,41,63,.08)}
+
+  /* Meses */
+  .meses{display:flex;align-items:flex-end;gap:5px;height:190px;margin-top:30px}
+  .mes{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:7px}
+  .mes .col{width:100%;border-radius:5px 5px 2px 2px;background:rgba(251,242,226,.28);height:0;transition:height 1s cubic-bezier(.2,.8,.2,1)}
+  .mes .col.cero{height:4px!important;background:rgba(251,242,226,.14)}
+  .mes.top .col{background:var(--ambar)}
+  .mes span{font-size:.72rem;font-weight:800;opacity:.75}
+  .mes.top span{opacity:1;color:var(--ambar-suave)}
+
+  /* Lugar */
+  .pin{width:62px;height:62px;margin-bottom:22px}
+  .ciudad{font-size:1.15rem;font-weight:700;margin-top:10px;opacity:.85}
+
+  /* Autores */
+  .autores{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+  .autores .etiqueta{font-family:var(--serif);font-weight:600;font-size:.98rem;background:#fff;color:var(--tinta);box-shadow:0 2px 0 rgba(44,42,32,.08)}
+
+  /* Primera y última */
+  .extremos{display:flex;flex-direction:column;gap:26px;margin-top:8px}
+  .extremo{display:flex;gap:16px;align-items:center}
+  .extremo .tapa{width:86px;flex:none}
+  .extremo small{display:block;font-weight:800;font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;opacity:.7;margin-bottom:4px}
+  .extremo b{font-family:var(--serif);font-size:1.35rem;line-height:1.15;display:block}
+  .extremo em{font-style:normal;opacity:.75;font-size:.95rem}
+
+  /* Perfil */
+  .sello{
+    width:150px;height:150px;border-radius:50%;margin-bottom:26px;display:flex;align-items:center;
+    justify-content:center;font-size:4.2rem;background:var(--noche);color:var(--ambar);
+    box-shadow:0 0 0 8px rgba(19,41,63,.12),0 0 0 18px rgba(19,41,63,.06);
+  }
+  .slide.activa .sello{animation:girar 1.1s cubic-bezier(.3,1.5,.5,1) both}
+  @keyframes girar{from{transform:scale(.2) rotate(-120deg);opacity:0}}
+
+  /* Final */
+  .final{justify-content:flex-start;padding-top:calc(78px + env(safe-area-inset-top));align-items:center;text-align:center}
+  .final h2{font-size:1.7rem}
+  .tarjeta{
+    width:62%;aspect-ratio:9/16;border-radius:14px;margin:18px auto 20px;overflow:hidden;
+    background:var(--noche-2);box-shadow:0 18px 40px rgba(0,0,0,.4);flex:none;
+  }
+  .tarjeta img{width:100%;height:100%;object-fit:cover}
+  .botones{display:flex;flex-direction:column;gap:10px;width:100%;max-width:320px;position:relative;z-index:15}
+  .btn{
+    font:inherit;font-weight:800;font-size:1rem;border:0;border-radius:99px;padding:14px 22px;
+    cursor:pointer;text-decoration:none;display:block;text-align:center;
+  }
+  .btn-sol{background:var(--ambar);color:var(--noche)}
+  .btn-linea{background:transparent;color:var(--crema);box-shadow:inset 0 0 0 2px rgba(251,242,226,.4)}
+  .btn-texto{background:none;color:var(--crema);opacity:.75;font-weight:700;padding:6px}
+
+  /* Pantallas sin historia: cargando, sin sesión, sin lecturas */
+  .aviso{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 30px}
+  .aviso[hidden]{display:none}
+  .aviso h1{font-size:2.2rem;margin:18px 0 12px}
+  .aviso p{opacity:.85;line-height:1.55;max-width:320px}
+  .aviso .botones{margin-top:26px}
+  .aviso .logo{width:64px;height:64px}
+  .spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(251,242,226,.25);border-top-color:var(--ambar);animation:rodar .8s linear infinite;margin:0 auto 18px}
+  @keyframes rodar{to{transform:rotate(360deg)}}
+
+  @media (prefers-reduced-motion:reduce){
+    .slide .a,.tapa{opacity:1!important;transform:none!important;animation:none!important}
+    .lluvia,.burbuja{display:none}
+  }
+</style>
+</head>
+<body>
+
+<div class="escenario" id="escenario">
+  <div class="barras" id="barras"></div>
+  <a class="cerrar" href="/" aria-label="Volver a Matchbook">×</a>
+
+  <div id="slides"></div>
+  <div class="toque izq" id="toqueIzq" aria-hidden="true"></div>
+  <div class="toque der" id="toqueDer" aria-hidden="true"></div>
+
+  <div class="aviso f-noche" id="aviso">
+    <div class="spinner"></div>
+    <p>Buscando tus lecturas…</p>
+  </div>
+</div>
+
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Configuración ----------
+  const params = new URLSearchParams(location.search);
+  const HOY = new Date();
+  // ?anio=2025 permite ver un año anterior. Por defecto, el año en curso.
+  const ANIO = parseInt(params.get("anio"), 10) || HOY.getFullYear();
+  // ?demo muestra una historia con lecturas de ejemplo, sin iniciar sesión.
+  // Sirve para revisar el diseño; nunca muestra datos de nadie.
+  const DEMO = params.has("demo");
+  const DURACION = 7000;   // ms por diapositiva
+
+  const MESES = ["enero","febrero","marzo","abril","mayo","junio","julio",
+                 "agosto","septiembre","octubre","noviembre","diciembre"];
+  const MESES_CORTOS = ["E","F","M","A","M","J","J","A","S","O","N","D"];
+
+  let CLUBS = [];
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
+  }
+  const limpio = s => String(s || "").trim();
+
+  // ---------- Fechas ----------
+  // En el historial conviven tres formatos:
+  //   "Sábado 7 de Noviembre, 11:30 hrs"          (reservas web, sin año)
+  //   "domingo 8 de septiembre de 2025, 11:30"    (con año)
+  //   "2026-06-28T04:00:00.000Z"                  (celdas de calendario)
+  function partesFecha(x){
+    const s = String(x.fecha || "");
+    const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+    if (iso) return { anio:+iso[1], mes:+iso[2] - 1, dia:+iso[3] };
+
+    let mes = -1, dia = 0;
+    const m = s.match(/(\d{1,2})\s+de\s+([A-Za-zÁÉÍÓÚáéíóúñÑ]+)/i);
+    if (m) { dia = +m[1]; mes = MESES.indexOf(m[2].toLowerCase()); }
+
+    let anio = parseInt(x.anio, 10) || 0;
+    if (!anio) { const a = s.match(/\b(19|20)\d{2}\b/); if (a) anio = +a[0]; }
+    // Las reservas web no traen año. Son siempre recientes, así que se asume
+    // el año en curso. Si el mes queda más allá del próximo (las sesiones se
+    // publican con un mes de anticipación), tiene que ser del año pasado:
+    // una reserva de diciembre vista en marzo.
+    if (!anio && mes >= 0) anio = mes > HOY.getMonth() + 1 ? HOY.getFullYear() - 1 : HOY.getFullYear();
+    return { anio:anio, mes:mes, dia:dia };
+  }
+
+  // ---------- Autor y color (misma lógica que "Mis lecturas" en la home) ----------
+  function autorDe(x){
+    const archivo = String(x.portada || "").split("/").pop();
+    const base = archivo.replace(/\.(png|jpe?g|webp)$/i, "");
+    const corte = base.lastIndexOf(" - ");
+    if (corte > 0) return base.slice(corte + 3).trim();
+    const t = limpio(x.libro).toLowerCase();
+    const c = CLUBS.find(k => limpio(k.titulo).toLowerCase() === t);
+    return (c && c.autor) ? limpio(c.autor) : "";
+  }
+  function colorClub(nombre){
+    const c = CLUBS.find(x => limpio(x.club) === limpio(nombre));
+    return (c && c.color) ? c.color : "#5E7A52";
+  }
+
+  function contar(lista, clave){
+    const n = {};
+    lista.forEach(x => { const k = clave(x); if (k) n[k] = (n[k] || 0) + 1; });
+    return Object.keys(n).map(k => ({ k:k, n:n[k] })).sort((a,b) => b.n - a.n);
+  }
+
+  // ---------- El resumen ----------
+  function calcular(reservas){
+    // Una misma sesión puede aparecer dos veces (dos sillas, o una fila
+    // repetida en la planilla). Para el resumen cuenta una vez.
+    const vistos = {};
+    const todas = [];
+    reservas.forEach(function(x){
+      if (!limpio(x.libro)) return;
+      const clave = limpio(x.libro).toLowerCase() + "|" + limpio(x.fecha);
+      if (vistos[clave]) return;
+      vistos[clave] = true;
+      todas.push(Object.assign({}, x, { _f: partesFecha(x), club: limpio(x.club), lugar: limpio(x.lugar) }));
+    });
+
+    const delAnio = todas
+      .filter(x => x._f.anio === ANIO)
+      .sort((a,b) => (a._f.mes - b._f.mes) || (a._f.dia - b._f.dia));
+
+    // Libros distintos: si alguien fue a dos sesiones del mismo libro, es un libro
+    const libros = [];
+    const yaLibro = {};
+    delAnio.forEach(x => {
+      const k = limpio(x.libro).toLowerCase();
+      if (!yaLibro[k]) { yaLibro[k] = true; libros.push(x); }
+    });
+
+    const librosHistoricos = {};
+    todas.forEach(x => { librosHistoricos[limpio(x.libro).toLowerCase()] = true; });
+    const anios = todas.map(x => x._f.anio).filter(Boolean);
+
+    const porMes = new Array(12).fill(0);
+    delAnio.forEach(x => { if (x._f.mes >= 0) porMes[x._f.mes]++; });
+    const maxMes = Math.max.apply(null, porMes);
+
+    const autores = [];
+    libros.forEach(x => { const a = autorDe(x); if (a && autores.indexOf(a) < 0) autores.push(a); });
+
+    // "Café Madrid, Viña del Mar" → nombre "Café Madrid", ciudad "Viña del Mar"
+    const lugares = contar(delAnio, x => x.lugar.split(",")[0].trim());
+    let ciudad = "";
+    if (lugares.length) {
+      const ej = delAnio.find(x => x.lugar.split(",")[0].trim() === lugares[0].k);
+      ciudad = ej && ej.lugar.indexOf(",") > 0 ? ej.lugar.slice(ej.lugar.indexOf(",") + 1).trim() : "";
+    }
+
+    return {
+      sesiones: delAnio,
+      libros: libros,
+      totalHistorico: Object.keys(librosHistoricos).length,
+      desde: anios.length ? Math.min.apply(null, anios) : ANIO,
+      clubes: contar(delAnio, x => x.club),
+      lugares: lugares,
+      ciudad: ciudad,
+      porMes: porMes,
+      racha: racha(porMes),
+      mesesTop: maxMes > 0 ? porMes.map((n,i) => n === maxMes ? i : -1).filter(i => i >= 0) : [],
+      autores: autores
+    };
+  }
+
+  // Meses seguidos con al menos una sesión
+  function racha(porMes){
+    let mejor = 0, actual = 0;
+    porMes.forEach(v => { actual = v ? actual + 1 : 0; mejor = Math.max(mejor, actual); });
+    return mejor;
+  }
+
+  // Un perfil según cuánto y cómo leyó. Nombres sin género a propósito.
+  function perfil(r){
+    const n = r.libros.length, c = r.clubes.length;
+    if (c >= 3) return { ico:"🧭", nombre:"Alma viajera",
+      texto:"Saltaste entre " + c + " clubes distintos. Ninguna estantería te queda chica." };
+    if (n >= 10) return { ico:"🪑", nombre:"Silla con nombre propio",
+      texto:"Ya no reservas una silla: la mesa te espera. Eres parte del paisaje de Matchbook." };
+    if (n >= 7) return { ico:"💛", nombre:"Corazón de club",
+      texto:"Volviste mes a mes. Gracias a gente como tú, las conversaciones siguen encendidas." };
+    if (n >= 4) return { ico:"📚", nombre:"Brújula literaria",
+      texto:"Tienes ritmo y criterio. Tu estante de este año ya tiene su propia historia." };
+    if (n >= 2) return { ico:"✨", nombre:"Mente curiosa",
+      texto:"Viniste, conversaste y volviste. Esa es la mejor señal de que algo empezó." };
+    return { ico:"🌱", nombre:"Primera página",
+      texto:"Este año abriste la puerta. Lo mejor de un libro siempre viene después de la primera página." };
+  }
+
+  // ---------- Piezas de HTML ----------
+  function tapa(x, extra){
+    const d = extra || "";
+    return x.portada
+      ? '<div class="tapa" style="' + d + '"><img src="' + esc(x.portada) + '" alt="' + esc(x.libro) + '"></div>'
+      : '<div class="tapa sin-img" style="' + d + '"><span>' + esc(x.libro) + '</span></div>';
+  }
+  function burbujas(color){
+    return '<div class="burbuja" style="width:260px;height:260px;background:' + color + ';top:-70px;right:-90px"></div>' +
+           '<div class="burbuja" style="width:180px;height:180px;background:' + color + ';bottom:-50px;left:-60px;animation-delay:-4s"></div>';
+  }
+  const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
+
+  function construir(r, nombre){
+    const s = [];
+    const n = r.libros.length;
+    const primerAnio = r.desde === ANIO;
+
+    // 1. Bienvenida
+    let lluvia = '<div class="lluvia">';
+    const colores = ["#F5A93B","#41ABE6","#8CA67D","#FBD08A","#FBF2E2"];
+    for (let i = 0; i < 14; i++) {
+      lluvia += '<i style="left:' + (i * 7.3 % 100) + '%;background:' + colores[i % 5] +
+        ';animation-duration:' + (7 + (i * 37 % 6)) + 's;animation-delay:-' + (i * 1.3) + 's"></i>';
+    }
+    lluvia += '</div>';
+    s.push({ fondo:"f-noche", html: lluvia +
+      '<p class="kicker a">Tu año lector · ' + ANIO + '</p>' +
+      '<h1 class="a" style="--d:.15s">Hola' + (nombre ? ', ' + esc(nombre) : '') + '.</h1>' +
+      '<p class="texto a" style="--d:.4s">Este año también fue de conversaciones. Veamos cómo fue el tuyo.</p>' +
+      '<p class="pista a" style="--d:1.2s"><span>Toca para avanzar →</span></p>' });
+
+    // 2. El número
+    let extra;
+    if (primerAnio) extra = "Y fue tu primer año con nosotros. Qué bueno que llegaste a la mesa.";
+    else if (r.totalHistorico > n) extra = "Y ya van <b>" + r.totalHistorico + "</b> desde que llegaste en " + r.desde + ".";
+    else extra = "Gracias por seguir volviendo desde " + r.desde + ".";
+    s.push({ fondo:"f-ambar", html: burbujas("#fff") +
+      '<p class="kicker a">En ' + ANIO + ' conversaste</p>' +
+      '<div class="gigante a" style="--d:.2s" data-contar="' + n + '">0</div>' +
+      '<h2 class="a" style="--d:.35s">' + (n === 1 ? 'libro' : 'libros') + ' con nosotros</h2>' +
+      '<p class="texto a" style="--d:.9s">' + extra + '</p>' });
+
+    // 3. El estante
+    const max = 9;
+    const visibles = r.libros.slice(0, max);
+    const claseEstante = visibles.length === 1 ? "una" : (visibles.length <= 4 ? "pocas" : "");
+    s.push({ fondo:"f-crema", html:
+      '<p class="kicker a" style="color:var(--hoja)">Tu estante ' + ANIO + '</p>' +
+      '<h2 class="a" style="--d:.1s">' + (n === 1 ? 'El libro que te trajo' : 'Estos fueron tus libros') + '</h2>' +
+      '<div class="estante ' + claseEstante + '">' + visibles.map((x, i) =>
+        tapa(x, '--d:' + (.35 + i * .12).toFixed(2) + 's;--r:' + ((i * 37 % 7) - 3) + 'deg')).join('') + '</div>' +
+      (n > max ? '<p class="mas-libros a" style="--d:1.6s">y ' + plural(n - max, "más", "más") + '…</p>' : '') });
+
+    // 4. El club
+    if (r.clubes.length) {
+      const top = r.clubes[0];
+      const col = colorClub(top.k);
+      const otros = r.clubes.slice(1);
+      let texto;
+      if (r.clubes.length === 1) texto = n === 1 ? "Ahí empezó todo." : "Fidelidad total: todas tus lecturas del año fueron aquí.";
+      else texto = plural(top.n, "de tus sesiones fue", "de tus " + r.sesiones.length + " sesiones fueron") + " aquí.";
+      if (r.clubes.length > 1 && top.n === 1) texto = "Repartiste tu año entre varios clubes.";
+      s.push({ estilo:"background:" + col + ";color:#fff", html: burbujas("#fff") +
+        '<p class="kicker a">Tu club del año</p>' +
+        '<div class="club-nombre a" style="--d:.2s">' + esc(top.k) + '</div>' +
+        '<p class="texto a" style="--d:.6s">' + texto + '</p>' +
+        (otros.length ? '<div class="otros a" style="--d:.9s">' + otros.map(o =>
+          '<span class="etiqueta">También: ' + esc(o.k) + ' · ' + o.n + '</span>').join('') + '</div>' : '') });
+    }
+
+    // 5. Los meses
+    if (r.sesiones.length >= 2 && r.mesesTop.length) {
+      const maxN = r.porMes[r.mesesTop[0]];
+      const nombres = r.mesesTop.map(i => MESES[i]);
+      const activos = r.porMes.filter(Boolean).length;
+      const realce = t => '<span style="color:var(--ambar-suave)">' + t + '</span>';
+      // Con muchos meses empatados, "tu mes más lector" deja de decir algo:
+      // ahí manda la constancia.
+      const titulo = nombres.length === 1
+        ? 'Tu mes más lector fue ' + realce(nombres[0])
+        : (nombres.length <= 3
+            ? 'Tus meses más lectores: ' + realce(nombres.slice(0,-1).join(", ") + ' y ' + nombres[nombres.length-1])
+            : 'Viniste en ' + realce(plural(activos, "mes", "meses")) + ' del año');
+      let pie = nombres.length <= 3 ? 'Nos viste en ' + plural(activos, "mes", "meses") + ' distintos del año.' : '';
+      if (r.racha >= 3) pie += (pie ? ' ' : '') + 'Tu mejor racha: <b>' + r.racha + ' meses seguidos</b>.';
+      else if (!pie) pie = 'Siempre hubo un libro esperándote.';
+      s.push({ fondo:"f-hoja", html:
+        '<p class="kicker a">Mes a mes</p>' +
+        '<h2 class="a" style="--d:.1s">' + titulo + '</h2>' +
+        '<div class="meses a" style="--d:.3s">' + r.porMes.map((v, i) =>
+          '<div class="mes' + (r.mesesTop.indexOf(i) >= 0 ? ' top' : '') + '">' +
+            '<div class="col' + (v ? '' : ' cero') + '" data-alto="' + (v / maxN * 100) + '"></div>' +
+            '<span>' + MESES_CORTOS[i] + '</span></div>').join('') + '</div>' +
+        '<p class="texto a" style="--d:1s">' + pie + '</p>' });
+    }
+
+    // 6. El rincón
+    if (r.lugares.length) {
+      const top = r.lugares[0];
+      s.push({ fondo:"f-celeste", html: burbujas("#fff") +
+        '<svg class="pin a" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.1 7-12a7 7 0 1 0-14 0c0 5.9 7 12 7 12z"/><circle cx="12" cy="10" r="2.6"/></svg>' +
+        '<p class="kicker a" style="--d:.1s">Tu rincón favorito</p>' +
+        '<h1 class="a" style="--d:.25s">' + esc(top.k) + '</h1>' +
+        (r.ciudad ? '<p class="ciudad a" style="--d:.4s">' + esc(r.ciudad) + '</p>' : '') +
+        '<p class="texto a" style="--d:.8s">' + (top.n === 1
+          ? 'Ahí te sentaste a conversar este año.'
+          : 'Ahí te sentaste a conversar <b>' + top.n + ' veces</b>. Ya deberían guardarte la silla.') + '</p>' +
+        (r.lugares.length > 1 ? '<p class="texto a" style="--d:1.1s;font-size:.95rem">Y pasaste por ' + plural(r.lugares.length - 1, "lugar más", "lugares más") + '.</p>' : '') });
+    }
+
+    // 7. Autores
+    if (r.autores.length) {
+      const nA = r.autores.length;
+      s.push({ fondo:"f-crema", html:
+        '<p class="kicker a" style="color:var(--hoja)">Voces que te acompañaron</p>' +
+        '<h2 class="a" style="--d:.1s">' + (nA === 1 ? 'Una voz te acompañó este año' : nA + ' voces te acompañaron este año') + '</h2>' +
+        '<div class="autores">' + r.autores.slice(0, 14).map((a, i) =>
+          '<span class="etiqueta a" style="--d:' + (.35 + i * .09).toFixed(2) + 's">' + esc(a) + '</span>').join('') + '</div>' });
+    }
+
+    // 8. Primera y última
+    if (r.libros.length >= 2) {
+      const p = r.libros[0], u = r.libros[r.libros.length - 1];
+      const cuando = x => x._f.mes >= 0 ? "en " + MESES[x._f.mes] : "";
+      s.push({ fondo:"f-noche2", html:
+        '<p class="kicker a">De principio a fin</p>' +
+        '<h2 class="a" style="--d:.1s;margin-bottom:28px">Así se leyó tu año</h2>' +
+        '<div class="extremos">' +
+          '<div class="extremo a" style="--d:.4s">' + tapa(p, "--d:.4s") +
+            '<div><small>Abriste con</small><b>' + esc(p.libro) + '</b><em>' + esc(cuando(p)) + '</em></div></div>' +
+          '<div class="extremo a" style="--d:1s">' + tapa(u, "--d:1s") +
+            '<div><small>Y cerraste con</small><b>' + esc(u.libro) + '</b><em>' + esc(cuando(u)) + '</em></div></div>' +
+        '</div>' });
+    }
+
+    // 9. Perfil lector
+    const pf = perfil(r);
+    s.push({ fondo:"f-suave", html: burbujas("#F5A93B") +
+      '<div class="sello">' + pf.ico + '</div>' +
+      '<p class="kicker a" style="--d:.5s">Tu perfil lector</p>' +
+      '<h1 class="a" style="--d:.65s">' + esc(pf.nombre) + '</h1>' +
+      '<p class="texto a" style="--d:1s">' + esc(pf.texto) + '</p>' });
+
+    // 10. Compartir
+    s.push({ fondo:"f-noche", final:true, clase:"final", html:
+      '<p class="kicker a">Eso fue tu ' + ANIO + '</p>' +
+      '<h2 class="a" style="--d:.1s">Gracias por conversar con nosotros</h2>' +
+      '<div class="tarjeta a" style="--d:.3s" id="tarjeta"><div class="spinner" style="margin-top:60%"></div></div>' +
+      '<div class="botones a" style="--d:.5s">' +
+        '<button class="btn btn-sol" id="btnCompartir">Compartir mi año</button>' +
+        '<a class="btn btn-linea" href="/#clubes">Reservar mi próxima silla</a>' +
+        '<button class="btn btn-texto" id="btnOtraVez">Ver de nuevo</button>' +
+      '</div>' });
+
+    return { slides:s, perfil:pf };
+  }
+
+  // ---------- Reproductor de historias ----------
+  let SLIDES = [], ACTUAL = 0, TEMPORIZADOR = null, PAUSA = false;
+
+  function montar(lista){
+    SLIDES = lista;
+    const cont = document.getElementById("slides");
+    cont.innerHTML = lista.map((x, i) =>
+      '<section class="slide ' + (x.fondo || "") + ' ' + (x.clase || "") + '" style="' + (x.estilo || "") + '" data-i="' + i + '">' +
+        '<div class="marca a"><img src="/favicon.svg" alt="">Matchbook</div>' + x.html +
+      '</section>').join('');
+    document.getElementById("barras").innerHTML = lista.map(() => '<div class="barra"><i></i></div>').join('');
+
+    // Si una portada no existe, cae a la tarjeta con el título
+    cont.querySelectorAll(".tapa img").forEach(function(img){
+      const caer = function(){
+        const c = img.parentElement;
+        if (!c || c.classList.contains("sin-img")) return;
+        c.classList.add("sin-img");
+        c.innerHTML = "<span>" + esc(img.alt) + "</span>";
+      };
+      img.addEventListener("error", caer);
+      if (img.complete && img.naturalWidth === 0) caer();
+    });
+
+    ir(0);
+  }
+
+  function ir(i){
+    if (i < 0) i = 0;
+    if (i >= SLIDES.length) return;
+    ACTUAL = i;
+    const secciones = document.querySelectorAll(".slide");
+    secciones.forEach((el, k) => el.classList.toggle("activa", k === i));
+    document.querySelectorAll(".barra").forEach((b, k) => {
+      b.classList.toggle("llena", k < i);
+      b.classList.remove("actual");
+      if (k === i) { void b.offsetWidth; b.classList.add("actual"); }
+    });
+
+    const el = secciones[i];
+    // El color de las barras y del botón cerrar sigue al de la diapositiva
+    const oscuro = /f-crema|f-ambar|f-suave|f-celeste/.test(el.className);
+    document.getElementById("escenario").style.setProperty("--tinte", oscuro ? "#13293F" : "#fff");
+    document.querySelectorAll(".barra").forEach(b => b.style.background = oscuro ? "rgba(19,41,63,.2)" : "");
+    document.querySelectorAll(".barra i").forEach(b => b.style.background = oscuro ? "#13293F" : "");
+    document.querySelector(".cerrar").style.color = oscuro ? "#13293F" : "#fff";
+
+    // Animaciones que dependen de JavaScript
+    el.querySelectorAll("[data-contar]").forEach(contarHasta);
+    el.querySelectorAll(".col[data-alto]").forEach((c, k) => {
+      c.style.height = "0";
+      setTimeout(() => { c.style.height = Math.max(4, +c.dataset.alto) + "%"; }, 450 + k * 60);
+    });
+
+    // La última no avanza sola y deja tocar sus botones
+    const esFinal = !!SLIDES[i].final;
+    document.getElementById("toqueIzq").style.display = esFinal ? "none" : "";
+    document.getElementById("toqueDer").style.display = esFinal ? "none" : "";
+    if (esFinal) prepararTarjeta();
+    programar();
+  }
+
+  function programar(){
+    clearTimeout(TEMPORIZADOR);
+    if (SLIDES[ACTUAL] && SLIDES[ACTUAL].final) return;
+    TEMPORIZADOR = setTimeout(() => ir(ACTUAL + 1), DURACION);
+  }
+
+  function contarHasta(el){
+    const fin = +el.dataset.contar;
+    const t0 = performance.now(), dur = 1300;
+    el.textContent = "0";
+    (function paso(t){
+      const p = Math.min(1, (t - t0) / dur);
+      el.textContent = Math.round(fin * (1 - Math.pow(1 - p, 3)));
+      if (p < 1) requestAnimationFrame(paso);
+    })(t0);
+  }
+
+  // Mantener apretado pausa, como en las historias de Instagram
+  let apretadoDesde = 0;
+  function pausar(){
+    PAUSA = true; apretadoDesde = Date.now();
+    clearTimeout(TEMPORIZADOR);
+    document.getElementById("escenario").classList.add("pausado");
+  }
+  function soltar(dir){
+    const fueToque = Date.now() - apretadoDesde < 250;
+    PAUSA = false;
+    document.getElementById("escenario").classList.remove("pausado");
+    if (fueToque) ir(ACTUAL + dir);
+    else {
+      // Se reanuda con el tiempo que le quedaba a la barra
+      const barra = document.querySelector(".barra.actual i");
+      const restante = barra ? DURACION * (1 - barra.offsetWidth / barra.parentElement.offsetWidth) : DURACION;
+      clearTimeout(TEMPORIZADOR);
+      TEMPORIZADOR = setTimeout(() => ir(ACTUAL + 1), Math.max(300, restante));
+    }
+  }
+  [["toqueIzq", -1], ["toqueDer", 1]].forEach(function(par){
+    const z = document.getElementById(par[0]);
+    z.addEventListener("pointerdown", pausar);
+    z.addEventListener("pointerup", () => soltar(par[1]));
+    z.addEventListener("pointercancel", () => soltar(0));
+    z.addEventListener("contextmenu", e => e.preventDefault());
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); ir(ACTUAL + 1); }
+    if (e.key === "ArrowLeft") ir(ACTUAL - 1);
+  });
+
+  // ---------- Imagen para compartir (1080×1920, formato historia) ----------
+  let RESUMEN = null, NOMBRE = "", PERFIL = null, IMAGEN = null;
+
+  function cargarImg(src){
+    return new Promise(res => {
+      if (!src) return res(null);
+      const im = new Image();
+      im.onload = () => res(im);
+      im.onerror = () => res(null);
+      im.src = src;
+    });
+  }
+
+  function lineas(ctx, texto, ancho){
+    const palabras = String(texto).split(/\s+/);
+    const out = [];
+    let l = "";
+    palabras.forEach(p => {
+      const prueba = l ? l + " " + p : p;
+      if (ctx.measureText(prueba).width > ancho && l) { out.push(l); l = p; }
+      else l = prueba;
+    });
+    if (l) out.push(l);
+    return out;
+  }
+
+  function rectRedondo(ctx, x, y, w, h, r){
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  async function dibujarTarjeta(){
+    const W = 1080, H = 1920;
+    const cv = document.createElement("canvas");
+    cv.width = W; cv.height = H;
+    const ctx = cv.getContext("2d");
+    const r = RESUMEN;
+
+    try {
+      await Promise.all([
+        document.fonts.load('700 120px Literata'),
+        document.fonts.load('italic 400 60px Literata'),
+        document.fonts.load('800 40px "Nunito Sans"'),
+        document.fonts.load('600 40px "Nunito Sans"')
+      ]);
+    } catch(e){}
+
+    // Fondo
+    const g = ctx.createLinearGradient(0, 0, W, H);
+    g.addColorStop(0, "#1B3A57"); g.addColorStop(1, "#0d1f31");
+    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = .16; ctx.fillStyle = "#41ABE6";
+    ctx.beginPath(); ctx.arc(W - 40, 180, 300, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#8CA67D";
+    ctx.beginPath(); ctx.arc(60, H - 260, 240, 0, Math.PI * 2); ctx.fill();
+    ctx.globalAlpha = 1;
+
+    // Encabezado
+    const logo = await cargarImg("/favicon.svg");
+    if (logo) ctx.drawImage(logo, 90, 120, 64, 64);
+    ctx.fillStyle = "#FBF2E2";
+    ctx.font = '800 34px "Nunito Sans"';
+    ctx.textBaseline = "middle";
+    ctx.fillText("MATCHBOOK  ·  " + ANIO, 176, 154);
+    ctx.textBaseline = "alphabetic";
+
+    ctx.font = '700 104px Literata';
+    ctx.fillText("Mi año", 90, 330);
+    ctx.fillStyle = "#F5A93B";
+    ctx.fillText("lector", 90, 440);
+
+    // Portadas en abanico
+    const libros = r.libros.slice(0, 5);
+    const imgs = await Promise.all(libros.map(x => cargarImg(x.portada)));
+    const tw = libros.length <= 3 ? 250 : 200, th = tw * 1.5;
+    const paso = libros.length > 1 ? Math.min(tw + 24, (W - 180 - tw) / (libros.length - 1)) : 0;
+    const anchoTotal = tw + paso * (libros.length - 1);
+    let x0 = (W - anchoTotal) / 2;
+    const y0 = 520;
+    libros.forEach((lib, i) => {
+      const rot = ((i * 37 % 7) - 3) * Math.PI / 180;
+      ctx.save();
+      ctx.translate(x0 + i * paso + tw / 2, y0 + th / 2);
+      ctx.rotate(rot);
+      ctx.shadowColor = "rgba(0,0,0,.45)"; ctx.shadowBlur = 40; ctx.shadowOffsetY = 18;
+      rectRedondo(ctx, -tw / 2, -th / 2, tw, th, 12);
+      ctx.fillStyle = "#5E7A52"; ctx.fill();
+      ctx.shadowColor = "transparent";
+      ctx.clip();
+      const im = imgs[i];
+      if (im) {
+        // object-fit: cover
+        const esc2 = Math.max(tw / im.width, th / im.height);
+        const w2 = im.width * esc2, h2 = im.height * esc2;
+        ctx.drawImage(im, -w2 / 2, -h2 / 2, w2, h2);
+      } else {
+        ctx.fillStyle = "#FBF2E2";
+        ctx.font = '700 30px Literata';
+        ctx.textAlign = "center";
+        lineas(ctx, lib.libro, tw - 40).slice(0, 5).forEach((l, k, arr) =>
+          ctx.fillText(l, 0, (k - (arr.length - 1) / 2) * 38 + 10));
+        ctx.textAlign = "left";
+      }
+      ctx.restore();
+    });
+
+    // Cifras
+    let y = y0 + th + 260;
+    const n = r.libros.length;
+    ctx.fillStyle = "#FBF2E2";
+    ctx.font = '700 230px Literata';
+    ctx.fillText(String(n), 90, y);
+    const anchoN = ctx.measureText(String(n)).width;
+    ctx.font = '800 40px "Nunito Sans"';
+    ctx.fillStyle = "#FBD08A";
+    ctx.fillText(n === 1 ? "LIBRO" : "LIBROS", 90 + anchoN + 30, y - 120);
+    ctx.fillText("CONVERSADOS", 90 + anchoN + 30, y - 70);
+
+    y += 110;
+    const filas = [];
+    if (r.clubes.length) filas.push(["Club del año", r.clubes[0].k]);
+    if (r.lugares.length) filas.push(["Rincón favorito", r.lugares[0].k]);
+    filas.push(["Perfil lector", PERFIL.nombre]);
+    filas.forEach(f => {
+      ctx.fillStyle = "rgba(251,242,226,.25)";
+      ctx.fillRect(90, y - 50, W - 180, 2);
+      ctx.font = '600 34px "Nunito Sans"';
+      ctx.fillStyle = "rgba(251,242,226,.7)";
+      ctx.fillText(f[0], 90, y + 10);
+      ctx.font = '700 48px Literata';
+      ctx.fillStyle = "#FBF2E2";
+      let v = f[1];
+      if (ctx.measureText(v).width > 560) {
+        while (v.length > 4 && ctx.measureText(v + "…").width > 560) v = v.slice(0, -1);
+        v = v.trim() + "…";
+      }
+      ctx.textAlign = "right";
+      ctx.fillText(v, W - 90, y + 14);
+      ctx.textAlign = "left";
+      y += 120;
+    });
+
+    // Pie
+    ctx.font = 'italic 400 40px Literata';
+    ctx.fillStyle = "rgba(251,242,226,.85)";
+    ctx.textAlign = "center";
+    ctx.fillText("Un libro empieza cuando alguien lo conversa.", W / 2, H - 170);
+    ctx.font = '800 38px "Nunito Sans"';
+    ctx.fillStyle = "#F5A93B";
+    ctx.fillText("matchbook.cl", W / 2, H - 100);
+    ctx.textAlign = "left";
+
+    return new Promise(res => cv.toBlob(b => res(b), "image/png"));
+  }
+
+  async function prepararTarjeta(){
+    const caja = document.getElementById("tarjeta");
+    if (!IMAGEN) {
+      try { IMAGEN = await dibujarTarjeta(); }
+      catch(e){ console.warn("Tarjeta:", e); }
+    }
+    if (IMAGEN && caja && !caja.querySelector("img")) {
+      caja.innerHTML = '<img alt="Tu resumen del año" src="' + URL.createObjectURL(IMAGEN) + '">';
+    }
+  }
+
+  async function compartir(){
+    const btn = document.getElementById("btnCompartir");
+    if (!IMAGEN) await prepararTarjeta();
+    if (!IMAGEN) { btn.textContent = "No se pudo crear la imagen"; return; }
+    const archivo = new File([IMAGEN], "mi-" + ANIO + "-en-matchbook.png", { type:"image/png" });
+    if (navigator.canShare && navigator.canShare({ files:[archivo] })) {
+      try {
+        await navigator.share({ files:[archivo], title:"Mi " + ANIO + " en Matchbook",
+          text:"Mi año lector en @matchbook.cl 📚 matchbook.cl/resumen" });
+        return;
+      } catch(e){ if (e.name === "AbortError") return; }
+    }
+    // Computador o navegador sin "compartir": se descarga
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(IMAGEN);
+    a.download = archivo.name;
+    document.body.appendChild(a); a.click(); a.remove();
+    btn.textContent = "Imagen descargada ✓";
+  }
+
+  document.addEventListener("click", function(e){
+    if (e.target.id === "btnCompartir") compartir();
+    if (e.target.id === "btnOtraVez") ir(0);
+  });
+
+  // ---------- Pantallas de aviso ----------
+  function aviso(html){
+    const a = document.getElementById("aviso");
+    a.innerHTML = html; a.hidden = false;
+    clearTimeout(TEMPORIZADOR);
+  }
+  function ocultarAviso(){ document.getElementById("aviso").hidden = true; }
+
+  function pedirSesion(){
+    aviso('<img class="logo" src="/favicon.svg" alt="">' +
+      '<h1>Tu ' + ANIO + ' en Matchbook</h1>' +
+      '<p>Los libros que conversaste, tu club, tu rincón favorito y tu perfil lector. Entra con tu cuenta para verlo.</p>' +
+      '<div class="botones"><button class="btn btn-sol" id="btnEntrar">Entrar</button>' +
+      '<a class="btn btn-texto" href="/">Volver a Matchbook</a></div>');
+    document.getElementById("btnEntrar").onclick = () => window.netlifyIdentity && window.netlifyIdentity.open("login");
+  }
+
+  function sinLecturas(correo){
+    aviso('<img class="logo" src="/favicon.svg" alt="">' +
+      '<h1>Tu ' + ANIO + ' está por escribirse</h1>' +
+      '<p>No encontramos lecturas de este año asociadas a <b>' + esc(correo) + '</b>.</p>' +
+      '<p style="margin-top:12px;font-size:.92rem">Si reservaste con otro correo, escríbenos a <b>contacto@matchbook.cl</b> y lo vinculamos.</p>' +
+      '<div class="botones"><a class="btn btn-sol" href="/#clubes">Reservar mi silla</a>' +
+      '<a class="btn btn-texto" href="/">Volver a Matchbook</a></div>');
+  }
+
+  // ---------- Datos ----------
+  function usuarioActual(){
+    const w = window.netlifyIdentity;
+    if (!w) return null;
+    return w.currentUser() || (w.gotrue && w.gotrue.currentUser()) || null;
+  }
+
+  async function pedirReservas(u){
+    const conCorte = (p, ms) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("tardó demasiado")), ms))]);
+    const token = await conCorte(u.jwt(), 8000);
+    const r = await conCorte(fetch("/.netlify/functions/mis-reservas", { headers:{ Authorization:"Bearer " + token } }), 14000);
+    const data = await r.json();
+    if (!r.ok) throw new Error(data.error || "respuesta " + r.status);
+    return data.reservas || [];
+  }
+
+  // La home guarda el historial en localStorage; si está fresco se usa directo
+  function cacheHome(email){
+    try {
+      const g = JSON.parse(localStorage.getItem("mb_lecturas_" + email) || "null");
+      if (g && Date.now() - g.ts < 86400000) return g.reservas;
+    } catch(e){}
+    return null;
+  }
+
+  async function cargarClubs(){
+    try {
+      const r = await fetch("/content/datos.json", { cache:"no-store" });
+      const d = await r.json();
+      CLUBS = d.clubs || [];
+    } catch(e){ CLUBS = []; }
+  }
+
+  function arrancar(reservas, nombre){
+    RESUMEN = calcular(reservas);
+    NOMBRE = nombre;
+    IMAGEN = null;
+    if (!RESUMEN.libros.length) return false;
+    const h = construir(RESUMEN, nombre);
+    PERFIL = h.perfil;
+    ocultarAviso();
+    montar(h.slides);
+    return true;
+  }
+
+  async function iniciar(u){
+    if (!u) return pedirSesion();
+    aviso('<div class="spinner"></div><p>Buscando tus lecturas…</p>');
+    const nombre = limpio((u.user_metadata && u.user_metadata.full_name) || "").split(" ")[0];
+    const email = limpio(u.email).toLowerCase();
+    const clubs = cargarClubs();
+
+    let reservas = cacheHome(email);
+    if (!reservas) {
+      try { reservas = await pedirReservas(u); }
+      catch(e1){
+        // Apps Script duerme si lleva rato sin uso; la primera llamada falla a veces
+        aviso('<div class="spinner"></div><p>Despertando el archivo…<br>La primera vez del día puede tardar.</p>');
+        try { reservas = await pedirReservas(u); }
+        catch(e2){
+          return aviso('<img class="logo" src="/favicon.svg" alt=""><h1>Ups</h1>' +
+            '<p>No pudimos leer tus lecturas en este momento. Intenta de nuevo en un rato.</p>' +
+            '<div class="botones"><button class="btn btn-sol" onclick="location.reload()">Reintentar</button>' +
+            '<a class="btn btn-texto" href="/">Volver a Matchbook</a></div>');
+        }
+      }
+      try { localStorage.setItem("mb_lecturas_" + email, JSON.stringify({ ts:Date.now(), reservas:reservas })); } catch(e){}
+    }
+    await clubs;
+    if (!arrancar(reservas, nombre)) sinLecturas(email);
+  }
+
+  // ---------- Demo ----------
+  const EJEMPLO = [
+    { libro:"Frankenstein", club:"Exploración Literaria", fecha:"Sábado 11 de Enero, 11:30 hrs", lugar:"Café Madrid, Viña del Mar", portada:"/portadas/Frankenstein - Mary Shelley.png" },
+    { libro:"Momo", club:"Exploración Literaria", fecha:"Sábado 8 de Marzo, 11:30 hrs", lugar:"Café Madrid, Viña del Mar", portada:"/portadas/Momo - Michael Ende.png" },
+    { libro:"Hábitos Atómicos", club:"Books Up", fecha:"Jueves 17 de Abril, 19:30 hrs", lugar:"Between Coffee & Bar", portada:"/portadas/Hábitos Atómicos - James Clear.png" },
+    { libro:"El cuento de la criada", club:"Exploración Literaria", fecha:"Sábado 10 de Mayo, 11:30 hrs", lugar:"Café Madrid, Viña del Mar", portada:"/portadas/El cuento de la criada - Margaret Atwood.jpeg" },
+    { libro:"Fahrenheit 451", club:"Utopías de Bolsillo", fecha:"Domingo 15 de Junio, 11:30 hrs", lugar:"La Pastora, Providencia", portada:"/portadas/Fahrenheit 451 - Ray Bradbury.png" },
+    { libro:"Mil soles espléndidos", club:"Exploración Literaria", fecha:"Sábado 9 de Agosto, 11:30 hrs", lugar:"La Florería, Viña del Mar", portada:"/portadas/Mil soles espléndidos - Khaled Hosseini.jpeg" },
+    { libro:"Tecnofeudalismo", club:"Utopías de Bolsillo", fecha:"Domingo 21 de Septiembre, 11:30 hrs", lugar:"La Pastora, Providencia", portada:"/portadas/Tecnofeudalismo - Yanis Varoufakis.webp" },
+    { libro:"La Buena Tierra", club:"Exploración Literaria", fecha:"Sábado 7 de Noviembre, 11:30 hrs", lugar:"Café Madrid, Viña del Mar", portada:"/portadas/La buena Tierra - Pearl S. Buck.webp" },
+    { libro:"Orgullo y Prejuicio", club:"Exploración Literaria", fecha:"domingo 8 de septiembre de 2024, 11:30 hrs", lugar:"Café Madrid, Viña del Mar", portada:"/portadas/Orgullo y Prejuicio - Jane Austen.png" },
+    { libro:"Jane Eyre", club:"Exploración Literaria", fecha:"2025-06-28T04:00:00.000Z", lugar:"Café Madrid, Viña del Mar", portada:"/portadas/Jane Eyre - Charlotte Bronte.png" }
+  ];
+
+  if (DEMO) {
+    // ?demo=3 muestra solo las primeras 3 lecturas del año, para ver casos chicos
+    const cuantas = parseInt(params.get("demo"), 10);
+    const ejemplo = cuantas > 0 ? EJEMPLO.slice(0, cuantas).concat(EJEMPLO.slice(-2)) : EJEMPLO;
+    cargarClubs().then(() => arrancar(ejemplo.map(x => {
+      // En la demo las fechas sin año se fijan al año pedido
+      return x.fecha.indexOf("T0") > 0 || /\d{4}/.test(x.fecha) ? x : Object.assign({}, x, { anio: ANIO });
+    }), "Cami"));
+    return;
+  }
+
+  if (window.netlifyIdentity) {
+    window.netlifyIdentity.on("init", u => iniciar(u || null));
+    window.netlifyIdentity.on("login", u => { window.netlifyIdentity.close(); iniciar(u); });
+    window.netlifyIdentity.on("logout", () => pedirSesion());
+  } else {
+    pedirSesion();
+  }
+})();
+</script>
+</body>
+</html>
