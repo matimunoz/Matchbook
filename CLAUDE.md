@@ -19,6 +19,7 @@ Sitio de Matchbook (clubes de lectura en Santiago, Viña y Valparaíso), publica
 ### Páginas personales (todas con `noindex`)
 - `alyn/`: hub instalable como app (PWA) que enlaza las páginas de abajo. `alyn/volver.js` agrega el botón para volver al hub; cada página nueva lo incluye con `<script src="/alyn/volver.js"></script>`.
 - `carta/`, `futuro/`, `futuros/`, `linea/`, `lista/`, `momentos/`, `razones/`, `playlist/`, `lectoravip/`: páginas que cuelgan del hub. `lista/` usa Apps Script (`lista/apps-script.gs`) como backend; `momentos/admin` y `razones/admin` son sus paneles de edición.
+- `alyn/wrapped/`: resumen del año en formato historia. Calcula todo desde los archivos de datos de las demás páginas (y lee las razones desde `razones/index.html`); lo que se elige a mano está en `alyn/wrapped/wrapped.js`.
 - `fichas/`: fichas de compromiso para Global Shapers Valparaíso.
 
 ## Convenciones
