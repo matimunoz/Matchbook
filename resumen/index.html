@@ -185,6 +185,10 @@
   @keyframes girar{from{transform:scale(.2) rotate(-120deg);opacity:0}}
 
   /* Final */
+  /* La última queda sobre las zonas de toque pero las deja pasar, salvo en
+     la tarjeta y los botones: así se puede volver tocando la izquierda. */
+  .slide.final.activa{z-index:11;pointer-events:none}
+  .slide.final .tarjeta,.slide.final .botones{pointer-events:auto}
   .final{justify-content:flex-start;padding-top:calc(78px + env(safe-area-inset-top));align-items:center;text-align:center}
   .final h2{font-size:1.7rem}
   .tarjeta{
@@ -294,11 +298,15 @@
 
     let anio = parseInt(x.anio, 10) || 0;
     if (!anio) { const a = s.match(/\b(19|20)\d{2}\b/); if (a) anio = +a[0]; }
-    // Las reservas web no traen año. Son siempre recientes, así que se asume
-    // el año en curso. Si el mes queda más allá del próximo (las sesiones se
-    // publican con un mes de anticipación), tiene que ser del año pasado:
-    // una reserva de diciembre vista en marzo.
-    if (!anio && mes >= 0) anio = mes > HOY.getMonth() + 1 ? HOY.getFullYear() - 1 : HOY.getFullYear();
+    // Las reservas web no traen año. Se elige el año más reciente que no deje
+    // la sesión a más de ~2 meses en el futuro, que es lo más lejos que se
+    // reserva. Así, en diciembre una sesión de enero cae en el año siguiente,
+    // y en marzo una de diciembre cae en el año pasado.
+    if (!anio && mes >= 0) {
+      const limite = HOY.getTime() + 75 * 86400000;
+      const y = HOY.getFullYear();
+      anio = [y + 1, y, y - 1].find(c => new Date(c, mes, dia || 1).getTime() <= limite);
+    }
     return { anio:anio, mes:mes, dia:dia };
   }
 
@@ -619,11 +627,9 @@
       setTimeout(() => { c.style.height = Math.max(4, +c.dataset.alto) + "%"; }, 450 + k * 60);
     });
 
-    // La última no avanza sola y deja tocar sus botones
-    const esFinal = !!SLIDES[i].final;
-    document.getElementById("toqueIzq").style.display = esFinal ? "none" : "";
-    document.getElementById("toqueDer").style.display = esFinal ? "none" : "";
-    if (esFinal) prepararTarjeta();
+    // La última no avanza sola. Sus botones quedan por encima de las zonas
+    // de toque (ver .slide.final en el CSS), así que igual se puede volver.
+    if (SLIDES[i].final) prepararTarjeta();
     programar();
   }
 
