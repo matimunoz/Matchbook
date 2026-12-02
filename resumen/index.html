@@ -296,8 +296,11 @@
     const m = s.match(/(\d{1,2})\s+de\s+([A-Za-zÁÉÍÓÚáéíóúñÑ]+)/i);
     if (m) { dia = +m[1]; mes = MESES.indexOf(m[2].toLowerCase()); }
 
-    let anio = parseInt(x.anio, 10) || 0;
-    if (!anio) { const a = s.match(/\b(19|20)\d{2}\b/); if (a) anio = +a[0]; }
+    // Manda el año escrito en la fecha de la sesión. El campo "anio" del
+    // historial puede ser el de cuándo se reservó: una sesión de enero de
+    // 2027 reservada en diciembre trae anio 2026.
+    const escrito = s.match(/\b(19|20)\d{2}\b/);
+    let anio = escrito ? +escrito[0] : (parseInt(x.anio, 10) || 0);
     // Las reservas web no traen año. Se elige el año más reciente que no deje
     // la sesión a más de ~2 meses en el futuro, que es lo más lejos que se
     // reserva. Así, en diciembre una sesión de enero cae en el año siguiente,

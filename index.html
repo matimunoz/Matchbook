@@ -2337,10 +2337,12 @@
     return m ? m[1].toLowerCase() : s.split(",")[0].trim();
   }
 
+  // Manda el año escrito en la fecha: "anio" puede ser el de la reserva, y una
+  // sesión de enero reservada en diciembre quedaría en el año equivocado.
   function anioDe(x){
-    if(x.anio) return String(x.anio).trim();
     const m = String(x.fecha || "").match(/\b(19|20)\d{2}\b/);
-    return m ? m[0] : "";
+    if(m) return m[0];
+    return x.anio ? String(x.anio).trim() : "";
   }
 
   function chipHtml(tipo, valor, etiqueta, n, color){
