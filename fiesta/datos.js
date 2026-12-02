@@ -24,7 +24,15 @@ window.FIESTA = {
       inicio: "2026-12-19T17:00:00-03:00",
       lugar: "Terraza Madrid",
       mapa: "https://www.google.com/maps/search/?api=1&query=Terraza+Madrid+Vi%C3%B1a+del+Mar",
-      cupoTotal: 35
+      cupoTotal: 35,
+      // Músico invitado. Mientras "nombre" esté vacío, la tarjeta dice
+      // "Pronto anunciaremos quién toca".
+      //   foto:      subir a fiesta/musicos/ (JPG o WebP liviano, ojalá horizontal)
+      //   estilo:    una línea corta, por ejemplo "Jazz y bossa nova"
+      //   texto:     dos o tres líneas sobre quién es
+      //   escuchar:  link a Spotify, YouTube o SoundCloud (opcional)
+      //   instagram: usuario sin @ (opcional)
+      musico: { nombre: "", foto: "", estilo: "", texto: "", escuchar: "", instagram: "" }
     },
     {
       id: "santiago",
@@ -35,7 +43,8 @@ window.FIESTA = {
       inicio: "2026-12-20T17:00:00-03:00",
       lugar: "Lugar por confirmar",
       mapa: "",
-      cupoTotal: 35
+      cupoTotal: 35,
+      musico: { nombre: "", foto: "", estilo: "", texto: "", escuchar: "", instagram: "" }
     }
   ],
 

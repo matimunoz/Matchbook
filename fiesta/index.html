@@ -154,6 +154,27 @@
   .trampa{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none}
 
   /* ---------- preguntas ---------- */
+  /* ---------- música en vivo ---------- */
+  #musica{background:var(--noche);color:var(--crema)}
+  #musica h2{color:var(--crema)}
+  #musica .sec-head p{color:rgba(251,242,226,.72)}
+  .musicos{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
+  .musico{background:var(--noche-2);border:1px solid rgba(251,242,226,.12);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+  .musico .m-foto{aspect-ratio:4/3;background:#0E2133;position:relative;overflow:hidden}
+  .musico .m-foto img{width:100%;height:100%;object-fit:cover}
+  .musico .m-foto .m-vacia{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4rem;opacity:.35}
+  .musico .m-cuerpo{padding:22px 22px 24px;flex:1;display:flex;flex-direction:column}
+  .musico .m-donde{font-weight:800;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ambar);margin-bottom:6px}
+  .musico h3{font-family:var(--serif);font-weight:700;font-size:1.45rem;line-height:1.2;margin-bottom:4px}
+  .musico .m-estilo{font-family:var(--serif);font-style:italic;color:rgba(251,242,226,.7);margin-bottom:12px}
+  .musico .m-texto{font-family:var(--serif);color:rgba(251,242,226,.85);font-size:.98rem}
+  .musico .m-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:18px}
+  .musico .m-links a{font-weight:800;font-size:.86rem;text-decoration:none;color:var(--noche);background:var(--ambar);
+                     padding:8px 16px;border-radius:999px;transition:box-shadow .2s}
+  .musico .m-links a.sec{background:transparent;color:var(--crema);border:1.5px solid rgba(251,242,226,.35)}
+  .musico .m-links a:hover{box-shadow:0 0 20px rgba(245,169,59,.45)}
+  .musico.pronto h3{opacity:.75}
+
   #preguntas{background:var(--crema-2)}
   details{background:#FFFDF7;border:1px solid rgba(94,122,82,.22);border-radius:16px;padding:16px 20px;margin-bottom:12px;max-width:720px}
   summary{cursor:pointer;font-weight:800;color:var(--noche)}
@@ -195,6 +216,16 @@
       <p>Una tarde para celebrar todo lo que leímos este año, y lo que viene.</p>
     </div>
     <div class="prog-grid" id="fPrograma"></div>
+  </div>
+</section>
+
+<section id="musica">
+  <div class="wrap">
+    <div class="sec-head">
+      <h2>Música en vivo</h2>
+      <p>Cada fiesta tiene su propio músico invitado.</p>
+    </div>
+    <div class="musicos" id="fMusicos"></div>
   </div>
 </section>
 
@@ -299,6 +330,35 @@
   $("fFoto").src = F.foto;
   $("fFoto").alt = F.fotoPie;
   $("fPie").textContent = F.fotoPie;
+  // Un músico por fiesta. Si todavía no tiene nombre, la tarjeta queda en "pronto".
+  $("fMusicos").innerHTML = F.fechas.map(f => {
+    const m = f.musico || {};
+    const donde = `${esc(f.ciudad)} · ${esc(f.fechaCorta || f.fechaTexto)}`;
+    if(!m.nombre) return `
+      <div class="musico pronto">
+        <div class="m-foto"><div class="m-vacia">🎶</div></div>
+        <div class="m-cuerpo">
+          <div class="m-donde">${donde}</div>
+          <h3>Pronto anunciaremos quién toca</h3>
+          <p class="m-texto">Síguenos en <a href="https://www.instagram.com/matchbook.cl/" target="_blank" rel="noopener" style="color:var(--ambar)">@matchbook.cl</a> para enterarte primero.</p>
+        </div>
+      </div>`;
+    const links = [];
+    if(m.escuchar) links.push(`<a href="${esc(m.escuchar)}" target="_blank" rel="noopener">▶ Escuchar</a>`);
+    if(m.instagram) links.push(`<a class="sec" href="https://www.instagram.com/${esc(m.instagram.replace(/^@/,""))}/" target="_blank" rel="noopener">@${esc(m.instagram.replace(/^@/,""))}</a>`);
+    return `
+      <div class="musico">
+        <div class="m-foto">${m.foto ? `<img src="${esc(m.foto)}" alt="${esc(m.nombre)}" loading="lazy">` : `<div class="m-vacia">🎶</div>`}</div>
+        <div class="m-cuerpo">
+          <div class="m-donde">${donde}</div>
+          <h3>${esc(m.nombre)}</h3>
+          ${m.estilo ? `<div class="m-estilo">${esc(m.estilo)}</div>` : ""}
+          ${m.texto ? `<p class="m-texto">${esc(m.texto)}</p>` : ""}
+          ${links.length ? `<div class="m-links">${links.join("")}</div>` : ""}
+        </div>
+      </div>`;
+  }).join("");
+
   $("fPrograma").innerHTML = F.programa.map(x =>
     `<div class="prog"><div class="ic">${esc(x.icono)}</div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div>`).join("");
   $("fPreguntas").innerHTML = F.preguntas.map(x =>
