@@ -1070,22 +1070,24 @@
     const email = limpio(u.email).toLowerCase();
     const clubs = cargarClubs();
 
-    let reservas = cacheHome(email);
-    if (!reservas) {
+    // Siempre se piden los datos al día: si alguien corrige la planilla, el
+    // resumen tiene que reflejarlo al tiro. Lo guardado en el teléfono queda
+    // solo como respaldo si el archivo no responde.
+    let reservas = null;
+    try { reservas = await pedirReservas(u); }
+    catch(e1){
+      // Apps Script duerme si lleva rato sin uso; la primera llamada falla a veces
+      aviso('<div class="spinner"></div><p>Despertando el archivo…<br>La primera vez del día puede tardar.</p>');
       try { reservas = await pedirReservas(u); }
-      catch(e1){
-        // Apps Script duerme si lleva rato sin uso; la primera llamada falla a veces
-        aviso('<div class="spinner"></div><p>Despertando el archivo…<br>La primera vez del día puede tardar.</p>');
-        try { reservas = await pedirReservas(u); }
-        catch(e2){
-          return aviso('<img class="logo" src="/favicon.svg" alt=""><h1>Ups</h1>' +
-            '<p>No pudimos leer tus lecturas en este momento. Intenta de nuevo en un rato.</p>' +
-            '<div class="botones"><button class="btn btn-sol" onclick="location.reload()">Reintentar</button>' +
-            '<a class="btn btn-texto" href="/">Volver a Matchbook</a></div>');
-        }
-      }
-      try { localStorage.setItem("mb_lecturas_" + email, JSON.stringify({ ts:Date.now(), reservas:reservas })); } catch(e){}
+      catch(e2){ reservas = cacheHome(email); }
     }
+    if (!reservas) {
+      return aviso('<img class="logo" src="/favicon.svg" alt=""><h1>Ups</h1>' +
+        '<p>No pudimos leer tus lecturas en este momento. Intenta de nuevo en un rato.</p>' +
+        '<div class="botones"><button class="btn btn-sol" onclick="location.reload()">Reintentar</button>' +
+        '<a class="btn btn-texto" href="/">Volver a Matchbook</a></div>');
+    }
+    try { localStorage.setItem("mb_lecturas_" + email, JSON.stringify({ ts:Date.now(), reservas:reservas })); } catch(e){}
     await clubs;
     if (!arrancar(reservas, nombre)) sinLecturas(email);
   }
