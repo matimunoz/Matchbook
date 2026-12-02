@@ -43,7 +43,7 @@ window.FIESTA = {
   //   hasta:      número acumulado de entradas vendidas (Preventa 1 = las 5 primeras)
   //   hastaFecha: fecha y hora en que termina, aunque queden entradas
   // Así: entradas 1 a 5 a $6.000; después $8.000 hasta el domingo 13 de
-  // diciembre; desde el lunes 14, $10.000. Hasta 35 por ciudad.
+  // diciembre; desde el lunes 14, $12.000. Hasta 35 por ciudad.
   // El último tramo tiene que llegar hasta el cupoTotal, o se agota antes.
   // mpLink: link de pago de Mercado Pago con el monto de ese tramo (sirve el
   // mismo para ambas ciudades). Mientras esté vacío, la persona igual aparta
@@ -51,7 +51,7 @@ window.FIESTA = {
   tramos: [
     { nombre: "Preventa 1", precio: 6000,  hasta: 5,  hastaFecha: "2026-12-14T00:00:00-03:00", nota: "Solo las primeras 5",          mpLink: "" },
     { nombre: "Preventa 2", precio: 8000,  hasta: 35, hastaFecha: "2026-12-14T00:00:00-03:00", nota: "Hasta el domingo 13 de diciembre", mpLink: "" },
-    { nombre: "General",    precio: 10000, hasta: 35,                                          nota: "Desde el lunes 14 de diciembre",   mpLink: "" }
+    { nombre: "General",    precio: 12000, hasta: 35,                                          nota: "Desde el lunes 14 de diciembre",   mpLink: "" }
   ],
 
   // Qué habrá. Cada línea es una tarjeta.
