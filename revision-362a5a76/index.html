@@ -172,6 +172,18 @@
   .stat { background: rgba(255,255,255,.4); border-radius: 16px; padding: 14px 16px; }
   .stat b { font-family: var(--serif); font-weight: normal; font-size: 2.2rem; display: block; line-height: 1; }
   .stat small { font-size: .8rem; font-weight: 600; opacity: .8; }
+  .stat .ico { display: block; font-size: 1.2rem; margin-bottom: 6px; }
+  .f-bosque .stat, .f-noche .stat, .f-salvia .stat { background: rgba(255,255,255,.1); }
+  .f-bosque .stats, .f-salvia .stats { gap: 10px; }
+
+  /* Futuros: el elegido se marca */
+  .ranking li.elegido b { color: #f1dc9c; }
+  .ranking li.elegido small::after { content: '  ·  el nuestro 💚'; }
+  .f-crema .ranking { gap: 10px; margin-top: 12px; }
+  .f-crema .ranking b { font-size: 1.15rem; }
+  .f-crema .ranking li:first-child b { font-size: 1.15rem; }
+  .f-salvia .cita { font-size: 1.05rem; border-left-color: var(--g4); }
+  .f-crema .cita { font-size: 1.05rem; margin-top: 18px; }
 
   /* Cita */
   .cita { font-family: var(--serif); font-style: italic; font-size: 1.3rem; line-height: 1.45; margin-top: 24px;
@@ -218,7 +230,10 @@
 </div>
 
 <script src="/momentos/momentos.js"></script>
+<script src="/linea/de-alyn.js"></script>
 <script src="/playlist/canciones.js"></script>
+<script src="/futuro/preguntas.js"></script>
+<script src="/futuros/escenarios.js"></script>
 <script src="wrapped.js"></script>
 <script>
 (function () {
@@ -226,10 +241,15 @@
   const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
   const CORTOS = ['E','F','M','A','M','J','J','A','S','O','N','D'];
 
-  // ── Datos ───────────────────────────────────────────────────────────
+  // ── Datos de cada página del hub ────────────────────────────────────
   const LISTA = (typeof MOMENTOS !== 'undefined' ? MOMENTOS : [])
     .map((m, i) => (m ? { n: i + 1, i, ...m } : null))
     .filter(Boolean);
+  const SUYOS      = typeof DE_ALYN !== 'undefined' ? DE_ALYN.filter(Boolean) : [];
+  const CANCIONES_ = typeof CANCIONES !== 'undefined' ? CANCIONES : [];
+  const TEMAS_     = typeof TEMAS !== 'undefined' ? TEMAS : [];
+  const FUTUROS_   = typeof FUTUROS !== 'undefined' ? FUTUROS : [];
+  let RAZONES_ = [], RAZONES_TOTAL = 0;   // se leen de /razones (van dentro de su HTML)
 
   function leer(clave, def) {
     try { const v = JSON.parse(localStorage.getItem(clave)); return v == null ? def : v; }
@@ -247,18 +267,21 @@
   function esc(s) {
     return String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   }
+  const plural = (n, uno, varios) => `${n} ${n === 1 ? uno : varios}`;
+  const palabrasDe = t => String(t || '').split(/\s+/).filter(Boolean).length;
+  const d = x => `--d:${x.toFixed(2)}s`;
 
   function hoyISO() {
-    const d = new Date();
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const f = new Date();
+    return `${f.getFullYear()}-${String(f.getMonth()+1).padStart(2,'0')}-${String(f.getDate()).padStart(2,'0')}`;
   }
   function diasEntre(a, b) {
     const [y1, m1, d1] = a.split('-').map(Number), [y2, m2, d2] = b.split('-').map(Number);
     return Math.round((Date.UTC(y2, m2 - 1, d2) - Date.UTC(y1, m1 - 1, d1)) / 86400000);
   }
   function shift(iso, delta) {
-    const [y, m, d] = iso.split('-').map(Number);
-    const dt = new Date(y, m - 1, d); dt.setDate(dt.getDate() + delta);
+    const [y, m, dd] = iso.split('-').map(Number);
+    const dt = new Date(y, m - 1, dd); dt.setDate(dt.getDate() + delta);
     return `${dt.getFullYear()}-${String(dt.getMonth()+1).padStart(2,'0')}-${String(dt.getDate()).padStart(2,'0')}`;
   }
 
@@ -266,8 +289,8 @@
   const RE_DIA = new RegExp('(\\d{1,2}) de (' + MESES.join('|') + ')', 'i');
   const RE_MES = new RegExp('en (' + MESES.join('|') + ')', 'i');
   function fechaDe(m) {
-    const extra = WRAPPED.fechasExtra[m.n];
-    if (extra) { const [y, mm, d] = extra.split('-').map(Number); return { y, m: mm - 1, d }; }
+    const extra = m.n ? WRAPPED.fechasExtra[m.n] : m.fecha;
+    if (extra) { const [y, mm, dd] = extra.split('-').map(Number); return { y, m: mm - 1, d: dd }; }
     const inicio = (m.texto || '').slice(0, 160);
     let r = inicio.match(RE_DIA);
     if (r) return { y: WRAPPED.anio, m: MESES.indexOf(r[2].toLowerCase()), d: +r[1] };
@@ -277,10 +300,6 @@
   }
   const porNumero = n => LISTA.find(m => m.n === n);
   const textoFecha = f => f ? (f.d ? `${f.d} de ${MESES[f.m]}` : MESES[f.m]) : '';
-
-  const TODO_TEXTO = LISTA.map(m => m.texto || '').join('\n');
-  const cuentaVeces    = re => (TODO_TEXTO.match(new RegExp(re, 'gi')) || []).length;
-  const cuentaMomentos = re => LISTA.filter(m => new RegExp(re, 'i').test(m.texto || '')).length;
 
   // Racha más larga, igual que en /momentos
   function mejorRacha() {
@@ -293,6 +312,19 @@
     const guardada = parseInt(localStorage.getItem('momentos_streak') || '0');
     const ganados  = leer('momentos_msAchieved', []);
     return Math.max(mejor, guardada, ...ganados, 0);
+  }
+
+  // Las razones viven dentro de /razones/index.html (así las edita su
+  // admin), de modo que se leen de ahí igual que lo hace el admin.
+  async function cargarRazones() {
+    try {
+      const html = await (await fetch('/razones/index.html', { cache: 'no-cache' })).text();
+      const m = html.match(/const RAZONES = \[([\s\S]*?)\n\];/);
+      if (!m) return;
+      const todas = new Function('return [' + m[1] + '];')();
+      RAZONES_TOTAL = todas.length;
+      RAZONES_ = todas.map((r, i) => (r ? { n: i + 1, ...r } : null)).filter(Boolean);
+    } catch (e) { /* sin razones: se salta su diapositiva */ }
   }
 
   // ── Diapositivas ────────────────────────────────────────────────────
@@ -311,39 +343,62 @@
     const s = [];
     const hoy = hoyISO();
 
+    // Texto de todo lo que te escribí (momentos y razones), y de todo lo nuestro
+    const MIO   = [...LISTA.map(m => m.texto), ...RAZONES_.map(r => r.texto)].join('\n');
+    const TODOS = [...VISTOS.map(m => ({ texto: m.texto, emoji: m.emoji, titulo: m.titulo, n: m.n })),
+                   ...SUYOS.map(m => ({ texto: m.texto, emoji: m.emoji, titulo: m.titulo, fecha: m.fecha }))];
+    const cuentaVeces = re => (MIO.match(new RegExp(re, 'gi')) || []).length;
+
     // 1. Portada
     s.push({ fondo: 'f-noche', html: hojas(14) + `
-      <div class="kicker a" style="--d:.1s">Nuestro Wrapped ${WRAPPED.anio}</div>
-      <h1 class="a" style="--d:.3s">Alyn, este fue nuestro año</h1>
-      <p class="texto a" style="--d:.7s">Contado con los momentos que te fui escribiendo, uno por uno.</p>
+      <div class="kicker a" style="${d(.1)}">Nuestro Wrapped ${WRAPPED.anio}</div>
+      <h1 class="a" style="${d(.3)}">Alyn, este fue nuestro año</h1>
+      <p class="texto a" style="${d(.7)}">Contado con todo lo que fuimos guardando en tu app.</p>
       <div class="pista">Toca para seguir <span>›</span></div>` });
 
     // 2. Días juntos
     const dias = diasEntre(WRAPPED.primeraCita, hoy);
     const pololos = diasEntre(WRAPPED.pololeo, hoy);
-    s.push({ fondo: 'f-menta', html: burbuja('-60px', '55%', '260px', '#fff') + `
-      <div class="kicker a" style="--d:.1s">Desde nuestra primera cita</div>
-      <div class="gigante a" style="--d:.25s" data-contar="${dias}">${dias}</div>
-      <h2 class="a" style="--d:.45s">días</h2>
-      <p class="texto a" style="--d:.8s">Desde aquel 20 de diciembre en que éramos los únicos en el bar.
+    s.push({ fondo: 'f-menta', claro: true, html: burbuja('-60px', '55%', '260px', '#fff') + `
+      <div class="kicker a" style="${d(.1)}">Desde nuestra primera cita</div>
+      <div class="gigante a" style="${d(.25)}" data-contar="${dias}">${dias}</div>
+      <h2 class="a" style="${d(.45)}">días</h2>
+      <p class="texto a" style="${d(.8)}">Desde aquel 20 de diciembre en que éramos los únicos en el bar.
         Y <b>${pololos}</b> de ellos, pololeando.</p>` });
 
-    // 3. Lo que te escribí
-    const palabras = TODO_TEXTO.split(/\s+/).filter(Boolean).length;
-    const paginas = Math.round(palabras / 250);
-    s.push({ fondo: 'f-bosque', html: burbuja('60%', '-90px', '240px', 'var(--g3)') + `
-      <div class="kicker a" style="--d:.1s">Este año te escribí</div>
-      <div class="gigante a" style="--d:.25s" data-contar="${LISTA.length}">${LISTA.length}</div>
-      <h2 class="a" style="--d:.45s">momentos</h2>
-      <p class="texto a" style="--d:.8s">Son <b>${palabras.toLocaleString('es-CL')}</b> palabras.
-        Unas <b>${paginas}</b> páginas de libro: casi un cuento entero, solo para ti.</p>` });
+    // 3. La app en números
+    const preguntas = TEMAS_.reduce((t, x) => t + (x.ligera || []).length + (x.media || []).length + (x.profunda || []).length, 0);
+    const piezas = [
+      ['🌿', LISTA.length, 'momentos'],
+      ['💚', RAZONES_.length, 'razones'],
+      ['🕰️', SUYOS.length, 'momentos tuyos'],
+      ['🎧', CANCIONES_.length, 'canciones con historia'],
+      ['💬', preguntas, 'preguntas del futuro'],
+      ['🧭', FUTUROS_.length, 'futuros posibles'],
+    ].filter(x => x[1] > 0);
+    s.push({ fondo: 'f-bosque', html: `
+      <div class="kicker a" style="${d(.1)}">Tu app, en números</div>
+      <h2 class="a" style="${d(.25)}">Un rincón que fue creciendo contigo</h2>
+      <div class="stats">${piezas.map((x, k) => `
+        <div class="stat a" style="${d(.45 + k * .12)}"><span class="ico">${x[0]}</span><b data-contar="${x[1]}">${x[1]}</b><small>${x[2]}</small></div>`).join('')}
+      </div>
+      <p class="texto a" style="${d(.6 + piezas.length * .12)}">Y una carta, escrita un 13 de octubre.</p>` });
 
-    // 4. Su racha (solo si abrió momentos en este navegador)
+    // 4. Momentos: lo que te escribí
+    const palabras = palabrasDe(MIO);
+    s.push({ fondo: 'f-salvia', html: burbuja('60%', '-90px', '240px', 'var(--g3)') + `
+      <div class="kicker a" style="${d(.1)}">100 Momentos</div>
+      <div class="gigante a" style="${d(.25)}" data-contar="${LISTA.length}">${LISTA.length}</div>
+      <h2 class="a" style="${d(.45)}">momentos escritos para ti</h2>
+      <p class="texto a" style="${d(.8)}">Entre momentos y razones son <b>${palabras.toLocaleString('es-CL')}</b> palabras.
+        Unas <b>${Math.round(palabras / 250)}</b> páginas de libro, solo para ti.</p>` });
+
+    // 5. Su racha (solo si abrió momentos en este navegador)
     if (HAY_PROGRESO) {
       const racha = mejorRacha();
       const premios = leer('momentos_msAchieved', [])
         .map(Number).sort((a, b) => a - b)
-        .map(d => WRAPPED.premios[d]).filter(Boolean);
+        .map(x => WRAPPED.premios[x]).filter(Boolean);
       const respuestas = Object.keys(leer('momentos_respuestas', {})).length;
       const stats = [
         [SEEN.length, SEEN.length === 1 ? 'momento descubierto' : 'momentos descubiertos'],
@@ -352,151 +407,231 @@
       ];
       if (respuestas) stats.push([respuestas, respuestas === 1 ? 'momento respondido' : 'momentos respondidos']);
       s.push({ fondo: 'f-oro', claro: true, html: `
-        <div class="kicker a" style="--d:.1s">Y tú, ¿cómo lo viviste?</div>
-        <h2 class="a" style="--d:.25s">Abriste uno cada día, como quien lee un libro de a poquito</h2>
+        <div class="kicker a" style="${d(.1)}">Y tú, ¿cómo lo viviste?</div>
+        <h2 class="a" style="${d(.25)}">Abriste uno cada día, como quien lee un libro de a poquito</h2>
         <div class="stats">${stats.map((x, k) => `
-          <div class="stat a" style="--d:${(.5 + k * .15).toFixed(2)}s"><b data-contar="${x[0]}">${x[0]}</b><small>${x[1]}</small></div>`).join('')}
+          <div class="stat a" style="${d(.5 + k * .15)}"><b data-contar="${x[0]}">${x[0]}</b><small>${x[1]}</small></div>`).join('')}
         </div>
         ${premios.length ? `<div class="chips">${premios.map((p, k) =>
-          `<span class="chip a" style="--d:${(1.2 + k * .12).toFixed(2)}s">🎁 ${esc(p)}</span>`).join('')}</div>` : ''}` });
+          `<span class="chip a" style="${d(1.2 + k * .12)}">🎁 ${esc(p)}</span>`).join('')}</div>` : ''}` });
     }
 
-    // 5. Meses
+    // 6. Lo que escribió ella (/linea)
+    if (SUYOS.length) {
+      const largo = SUYOS.slice().sort((a, b) => palabrasDe(b.texto) - palabrasDe(a.texto))[0];
+      const suyas = SUYOS.reduce((t, m) => t + palabrasDe(m.texto), 0);
+      s.push({ fondo: 'f-crema', claro: true, dur: 8000, html: `
+        <div class="kicker a" style="${d(.1)}">Nuestra línea de tiempo</div>
+        <h2 class="a" style="${d(.25)}">Tú también escribiste ${plural(SUYOS.length, 'momento', 'momentos')}</h2>
+        <p class="texto a" style="${d(.45)}"><b>${suyas.toLocaleString('es-CL')}</b> palabras tuyas. El más largo:
+          <b>${esc(largo.titulo)}</b>, con ${palabrasDe(largo.texto)}. Lo leí más de una vez.</p>
+        <div class="chips">${SUYOS.map((m, k) =>
+          `<span class="chip a" style="${d(.7 + k * .1)}">${m.emoji || '🌿'} ${esc(m.titulo)}</span>`).join('')}</div>` });
+    }
+
+    // 7. Meses (de los dos)
     const porMes = new Array(12).fill(0);
-    LISTA.forEach(m => { const f = fechaDe(m); if (f && f.y === WRAPPED.anio) porMes[f.m]++; });
+    TODOS.forEach(m => { const f = fechaDe(m); if (f && f.y === WRAPPED.anio && f.m >= 0) porMes[f.m]++; });
     const maxMes = Math.max(...porMes);
     if (maxMes > 0) {
       const top = porMes.indexOf(maxMes);
-      s.push({ fondo: 'f-salvia', html: `
-        <div class="kicker a" style="--d:.1s">Mes a mes</div>
-        <h2 class="a" style="--d:.25s">${MESES[top][0].toUpperCase() + MESES[top].slice(1)} fue nuestro mes</h2>
-        <p class="texto a" style="--d:.45s">${maxMes} momentos en un solo mes. Mientras más nos conocíamos, más había para contar.</p>
-        <div class="meses a" style="--d:.6s">${porMes.map((c, k) => `
+      s.push({ fondo: 'f-noche', html: `
+        <div class="kicker a" style="${d(.1)}">Mes a mes</div>
+        <h2 class="a" style="${d(.25)}">${MESES[top][0].toUpperCase() + MESES[top].slice(1)} fue nuestro mes</h2>
+        <p class="texto a" style="${d(.45)}">${maxMes} momentos entre los dos, en un solo mes. Mientras más nos conocíamos, más había para contar.</p>
+        <div class="meses a" style="${d(.6)}">${porMes.map((c, k) => `
           <div class="mes${k === top ? ' top' : ''}"><div class="col" data-alto="${(c / maxMes * 100).toFixed(0)}"></div><span>${CORTOS[k]}</span></div>`).join('')}
         </div>` });
     }
 
-    // 6. Primeras veces
+    // 8. Primeras veces
     const primeras = WRAPPED.primeras.filter(p => visto(p.momento) && porNumero(p.momento));
     if (primeras.length) {
       s.push({ fondo: 'f-crema', claro: true, dur: 9000, html: `
-        <div class="kicker a" style="--d:.1s">Las primeras veces</div>
-        <h2 class="a" style="--d:.25s">Así fuimos llegando hasta acá</h2>
+        <div class="kicker a" style="${d(.1)}">Las primeras veces</div>
+        <h2 class="a" style="${d(.25)}">Así fuimos llegando hasta acá</h2>
         <ul class="linea">${primeras.map((p, k) => `
-          <li class="a" style="--d:${(.5 + k * .2).toFixed(2)}s"><small>${textoFecha(fechaDe(porNumero(p.momento)))}</small><b>${esc(p.frase)}</b></li>`).join('')}
+          <li class="a" style="${d(.5 + k * .2)}"><small>${textoFecha(fechaDe(porNumero(p.momento)))}</small><b>${esc(p.frase)}</b></li>`).join('')}
         </ul>` });
     }
 
-    // 7. Lugares
+    // 9. Lugares (en los momentos de los dos)
     const lugares = WRAPPED.lugares
-      .map(l => ({ ...l, veces: VISTOS.filter(m => new RegExp(l.buscar, 'i').test(m.texto || '')).length }))
+      .map(l => ({ ...l, veces: TODOS.filter(m => new RegExp(l.buscar, 'i').test(m.texto || '')).length }))
       .filter(l => l.veces > 0)
       .sort((a, b) => b.veces - a.veces)
       .slice(0, 5);
     if (lugares.length) {
       s.push({ fondo: 'f-bosque', html: burbuja('-80px', '-60px', '220px', 'var(--g2)') + `
-        <div class="kicker a" style="--d:.1s">Nuestros lugares</div>
-        <h2 class="a" style="--d:.25s">Donde más pasaron cosas</h2>
+        <div class="kicker a" style="${d(.1)}">Nuestros lugares</div>
+        <h2 class="a" style="${d(.25)}">Donde más pasaron cosas</h2>
         <ol class="ranking">${lugares.map((l, k) => `
-          <li class="a" style="--d:${(.5 + k * .18).toFixed(2)}s"><span class="n">${k + 1}</span><span class="e">${l.emoji}</span>
-            <span><b>${esc(l.nombre)}</b><small>${l.veces} ${l.veces === 1 ? 'momento' : 'momentos'}</small></span></li>`).join('')}
+          <li class="a" style="${d(.5 + k * .18)}"><span class="n">${k + 1}</span><span class="e">${l.emoji}</span>
+            <span><b>${esc(l.nombre)}</b><small>${plural(l.veces, 'momento', 'momentos')}</small></span></li>`).join('')}
         </ol>` });
     }
 
-    // 8. Menú
+    // 10. Menú
     const menu = WRAPPED.menu.filter(x => visto(x.momento) && porNumero(x.momento));
     if (menu.length) {
       const rico = cuentaVeces('\\bric[oa]s?\\b');
       s.push({ fondo: 'f-menta', claro: true, html: `
-        <div class="kicker a" style="--d:.1s">El menú del año</div>
-        <h2 class="a" style="--d:.25s">Comimos rico. Muy rico.</h2>
+        <div class="kicker a" style="${d(.1)}">El menú del año</div>
+        <h2 class="a" style="${d(.25)}">Comimos rico. Muy rico.</h2>
         <div class="chips">${menu.map((x, k) =>
-          `<span class="chip a" style="--d:${(.45 + k * .1).toFixed(2)}s">${x.emoji} ${esc(x.nombre)}</span>`).join('')}</div>
-        ${rico ? `<p class="texto a" style="--d:${(.6 + menu.length * .1).toFixed(2)}s">La palabra "rico" aparece <b>${rico} veces</b> en tus momentos. No es casualidad.</p>` : ''}` });
+          `<span class="chip a" style="${d(.45 + k * .1)}">${x.emoji} ${esc(x.nombre)}</span>`).join('')}</div>
+        ${rico ? `<p class="texto a" style="${d(.6 + menu.length * .1)}">"Rico" aparece <b>${rico} veces</b> en lo que te escribí. Y una de las razones es tu comida.</p>` : ''}` });
     }
 
-    // 9. Cartelera
+    // 11. Cartelera
     const cartelera = WRAPPED.cartelera.filter(x => visto(x.momento) && porNumero(x.momento));
     if (cartelera.length) {
       s.push({ fondo: 'f-noche', html: `
-        <div class="kicker a" style="--d:.1s">Nuestra cartelera</div>
-        <h2 class="a" style="--d:.25s">Libros, películas, shows y una carta</h2>
+        <div class="kicker a" style="${d(.1)}">Nuestra cartelera</div>
+        <h2 class="a" style="${d(.25)}">Libros, películas, shows y una carta</h2>
         <div class="chips">${cartelera.map((x, k) =>
-          `<span class="chip a" style="--d:${(.45 + k * .09).toFixed(2)}s"><em>${esc(x.tipo)}</em>${esc(x.nombre)}</span>`).join('')}</div>` });
+          `<span class="chip a" style="${d(.45 + k * .09)}"><em>${esc(x.tipo)}</em>${esc(x.nombre)}</span>`).join('')}</div>` });
     }
 
-    // 10. Banda sonora (de /playlist)
-    const canciones = (typeof CANCIONES !== 'undefined' ? CANCIONES : []).slice(0, 3);
+    // 12. Razones
+    if (RAZONES_.length) {
+      const ocultas = WRAPPED.razones.ocultar || [];
+      const destacada = RAZONES_.find(r => r.n === WRAPPED.razones.destacada);
+      const titulos = RAZONES_.filter(r => !ocultas.includes(r.n) && r !== destacada).slice(0, 12);
+      const faltanR = RAZONES_TOTAL - RAZONES_.length;
+      s.push({ fondo: 'f-salvia', dur: 9000, html: `
+        <div class="kicker a" style="${d(.1)}">100 Razones</div>
+        <h2 class="a" style="${d(.25)}">${RAZONES_.length} razones por las que me gustas${faltanR > 0 ? ', y vienen más' : ''}</h2>
+        ${destacada ? `<p class="cita a" style="${d(.5)}"><b>${esc(destacada.titulo)}.</b> ${esc(destacada.texto)}</p>` : ''}
+        <div class="chips">${titulos.map((r, k) =>
+          `<span class="chip a" style="${d(.9 + k * .07)}">${esc(r.titulo)}</span>`).join('')}</div>` });
+    }
+
+    // 13. La carta
+    const c = WRAPPED.carta;
+    if (c) {
+      s.push({ fondo: 'f-crema', claro: true, dur: 8000, html: `
+        <div class="kicker a" style="${d(.1)}">💌 Una carta, un ${esc(c.fecha)}</div>
+        <h2 class="a" style="${d(.25)}">${esc(c.titulo)}</h2>
+        <p class="texto a" style="${d(.45)}">Te escribí tres sueños:</p>
+        <ol class="ranking">${c.suenos.map((x, k) => `
+          <li class="a" style="${d(.65 + k * .18)}"><span class="e">${x.emoji}</span><span><b>${esc(x.texto)}</b></span></li>`).join('')}
+        </ol>
+        <p class="cita a" style="${d(1.3)}">${esc(c.cita)}</p>` });
+    }
+
+    // 14. Banda sonora (de /playlist)
+    const canciones = CANCIONES_.slice(0, 3);
     if (canciones.length) {
-      s.push({ fondo: 'f-salvia', html: burbuja('65%', '50%', '260px', 'var(--g3)') + `
-        <div class="kicker a" style="--d:.1s">La banda sonora</div>
-        <h2 class="a" style="--d:.25s">Lo que más nos sonó</h2>
-        <div class="canciones">${canciones.map((c, k) => `
-          <div class="cancion a" style="--d:${(.5 + k * .2).toFixed(2)}s">
-            <div class="tapa" ${c.portada ? `style="background-image:url('${esc(c.portada)}')"` : ''}>${c.portada ? '' : '💿'}</div>
-            <span><b>${esc(c.titulo)}</b><small>${esc(c.artista || '')}</small></span>
+      s.push({ fondo: 'f-bosque', html: burbuja('65%', '50%', '260px', 'var(--g2)') + `
+        <div class="kicker a" style="${d(.1)}">La banda sonora</div>
+        <h2 class="a" style="${d(.25)}">Lo que más nos sonó</h2>
+        <div class="canciones">${canciones.map((x, k) => `
+          <div class="cancion a" style="${d(.5 + k * .2)}">
+            <div class="tapa" ${x.portada ? `style="background-image:url('${esc(x.portada)}')"` : ''}>${x.portada ? '' : '💿'}</div>
+            <span><b>${esc(x.titulo)}</b><small>${esc(x.artista || '')}</small></span>
           </div>`).join('')}
         </div>
-        <p class="texto a" style="--d:1.2s">Y la primera, la que sonará el día que nos unamos para siempre.</p>` });
+        <p class="texto a" style="${d(1.2)}">${CANCIONES_.length > 3 ? `Y ${CANCIONES_.length - 3} más con su historia. ` : ''}La primera, la que sonará el día que nos unamos para siempre.</p>` });
     }
 
-    // 11. Palabras
+    // 15. Conversemos del futuro
+    if (TEMAS_.length) {
+      const vistas = leer('futuro_vistas', []);
+      const guardados = leer('futuro_guardados', []);
+      const acuerdos = guardados.filter(g => g.tipo === 'acuerdo').length;
+      const porTema = {};
+      vistas.forEach(id => { const t = String(id).split('|')[0]; porTema[t] = (porTema[t] || 0) + 1; });
+      const fav = TEMAS_.slice().sort((a, b) => (porTema[b.id] || 0) - (porTema[a.id] || 0))[0];
+      const profundas = vistas.filter(id => String(id).split('|')[1] === 'profunda').length;
+      const conDatos = vistas.length > 0;
+      s.push({ fondo: 'f-oro', claro: true, dur: 8000, html: `
+        <div class="kicker a" style="${d(.1)}">Conversemos del futuro</div>
+        ${conDatos ? `
+          <h2 class="a" style="${d(.25)}">Nos hicimos ${plural(vistas.length, 'pregunta', 'preguntas')} sobre lo que viene</h2>
+          <div class="stats">
+            <div class="stat a" style="${d(.5)}"><span class="ico">${fav.emoji}</span><b style="font-size:1.5rem">${esc(fav.nombre)}</b><small>el tema al que más volvimos</small></div>
+            <div class="stat a" style="${d(.65)}"><b data-contar="${profundas}">${profundas}</b><small>${profundas === 1 ? 'pregunta profunda' : 'preguntas profundas'}</small></div>
+            ${guardados.length ? `<div class="stat a" style="${d(.8)}"><b data-contar="${guardados.length}">${guardados.length}</b><small>respuestas guardadas</small></div>` : ''}
+            ${acuerdos ? `<div class="stat a" style="${d(.95)}"><b data-contar="${acuerdos}">${acuerdos}</b><small>${acuerdos === 1 ? 'acuerdo' : 'acuerdos'} 🤝</small></div>` : ''}
+          </div>` : `
+          <h2 class="a" style="${d(.25)}">${TEMAS_.length} temas para conversar lo que viene</h2>
+          <p class="texto a" style="${d(.45)}">${preguntas} preguntas, de las ligeras a las profundas.</p>`}
+        <div class="chips">${TEMAS_.map((t, k) =>
+          `<span class="chip a" style="${d(1 + k * .07)}">${t.emoji} ${esc(t.nombre)}</span>`).join('')}</div>` });
+    }
+
+    // 16. Futuros posibles
+    if (FUTUROS_.length) {
+      s.push({ fondo: 'f-noche', dur: 8000, html: `
+        <div class="kicker a" style="${d(.1)}">Futuros posibles</div>
+        <h2 class="a" style="${d(.25)}">Imaginamos ${FUTUROS_.length} maneras en que esto puede terminar siendo</h2>
+        <ol class="ranking">${FUTUROS_.map((f, k) => `
+          <li class="a${f.titulo === WRAPPED.futuroElegido ? ' elegido' : ''}" style="${d(.5 + k * .18)}"><span class="e">${f.emoji}</span>
+            <span><b>${esc(f.titulo)}</b><small>desde ${esc(f.desde)}</small></span></li>`).join('')}
+        </ol>
+        <p class="texto a" style="${d(.7 + FUTUROS_.length * .18)}">Ninguno se decide de una vez. Yo elijo el primero, todos los días.</p>` });
+    }
+
+    // 17. Palabras
     const pals = WRAPPED.palabras.map(p => ({ ...p, veces: cuentaVeces(p.buscar) })).filter(p => p.veces > 0)
       .sort((a, b) => b.veces - a.veces);
     if (pals.length) {
       const maxP = pals[0].veces;
       const teamo = cuentaVeces('te amo');
-      s.push({ fondo: 'f-oro', claro: true, html: `
-        <div class="kicker a" style="--d:.1s">Las palabras del año</div>
-        <h2 class="a" style="--d:.25s">Lo que más te escribí</h2>
+      s.push({ fondo: 'f-menta', claro: true, html: `
+        <div class="kicker a" style="${d(.1)}">Las palabras del año</div>
+        <h2 class="a" style="${d(.25)}">Lo que más te escribí</h2>
         <div class="palabras">${pals.map((p, k) => `
-          <div class="palabra a" style="--d:${(.45 + k * .12).toFixed(2)}s"><b>${esc(p.palabra)}</b>
+          <div class="palabra a" style="${d(.45 + k * .12)}"><b>${esc(p.palabra)}</b>
             <div class="barrita"><i data-ancho="${(p.veces / maxP * 100).toFixed(0)}"></i></div><span>${p.veces}</span></div>`).join('')}
         </div>
-        ${teamo ? `<p class="texto a" style="--d:1.3s">${teamo} "te amo" escritos, y todos los que no alcancé a escribir.</p>` : ''}` });
+        ${teamo ? `<p class="texto a" style="${d(1.3)}">${teamo} "te amo" escritos, y todos los que no alcancé a escribir.</p>` : ''}` });
     }
 
-    // 12. Lo difícil también cuenta
+    // 18. Lo difícil también cuenta
     const dif = WRAPPED.dificiles;
     const difVistos = dif.momentos.filter(n => visto(n) && porNumero(n));
     if (difVistos.length >= 2) {
-      const conCita = visto(dif.deMomento);
       s.push({ fondo: 'f-lluvia', dur: 9000, html: `
-        <div class="kicker a" style="--d:.1s">No todo fue fácil</div>
-        <h2 class="a" style="--d:.25s">${difVistos.length} momentos difíciles, y seguimos acá</h2>
+        <div class="kicker a" style="${d(.1)}">No todo fue fácil</div>
+        <h2 class="a" style="${d(.25)}">${difVistos.length} momentos difíciles, y seguimos acá</h2>
         <div class="chips">${difVistos.map((n, k) => { const m = porNumero(n);
-          return `<span class="chip a" style="--d:${(.5 + k * .1).toFixed(2)}s">${m.emoji || ''} ${esc(m.titulo)}</span>`; }).join('')}</div>
-        ${conCita ? `<p class="cita a" style="--d:1.2s">${esc(dif.cita)}</p>` : ''}` });
+          return `<span class="chip a" style="${d(.5 + k * .1)}">${m.emoji || ''} ${esc(m.titulo)}</span>`; }).join('')}</div>
+        ${visto(dif.deMomento) ? `<p class="cita a" style="${d(1.2)}">${esc(dif.cita)}</p>` : ''}` });
     }
 
-    // 13. Emojis
-    if (VISTOS.length) {
+    // 19. Emojis (de los dos)
+    if (TODOS.length) {
       s.push({ fondo: 'f-crema', claro: true, html: `
-        <div class="kicker a" style="--d:.1s">Nuestro año en emojis</div>
-        <h2 class="a" style="--d:.25s">${VISTOS.length} momentos, de un vistazo</h2>
-        <div class="emojis">${VISTOS.map((m, k) =>
-          `<span style="--d:${(.4 + k * .04).toFixed(2)}s" title="${esc(m.titulo)}">${m.emoji || '🌿'}</span>`).join('')}</div>` });
+        <div class="kicker a" style="${d(.1)}">Nuestro año en emojis</div>
+        <h2 class="a" style="${d(.25)}">${TODOS.length} momentos de los dos, de un vistazo</h2>
+        <div class="emojis">${TODOS.map((m, k) =>
+          `<span style="${d(.4 + k * .035)}" title="${esc(m.titulo)}">${m.emoji || '🌿'}</span>`).join('')}</div>` });
     }
 
-    // 14. Perfil
+    // 20. Perfil
     const pf = WRAPPED.perfil;
     s.push({ fondo: 'f-menta', claro: true, dur: 8000, html: `
       <div class="sello">${pf.emoji}</div>
-      <div class="kicker a" style="--d:.5s">Tu perfil ${WRAPPED.anio}</div>
-      <h2 class="a" style="--d:.65s">${esc(pf.nombre)}</h2>
-      <ul class="rasgos">${pf.rasgos.map((r, k) => `<li class="a" style="--d:${(.9 + k * .15).toFixed(2)}s">${esc(r)}</li>`).join('')}</ul>` });
+      <div class="kicker a" style="${d(.5)}">Tu perfil ${WRAPPED.anio}</div>
+      <h2 class="a" style="${d(.65)}">${esc(pf.nombre)}</h2>
+      <ul class="rasgos">${pf.rasgos.map((r, k) => `<li class="a" style="${d(.9 + k * .15)}">${esc(r)}</li>`).join('')}</ul>` });
 
-    // 15. Final
-    const faltan = (typeof MOMENTOS !== 'undefined' ? MOMENTOS.length : 100) - LISTA.length;
+    // 21. Final
+    const faltanM = (typeof MOMENTOS !== 'undefined' ? MOMENTOS.length : 100) - LISTA.length;
+    // Son 100 razones, aunque el arreglo de /razones tenga algún espacio menos
+    const faltanR = RAZONES_.length ? Math.max(RAZONES_TOTAL, 100) - RAZONES_.length : 0;
+    const pendientes = [faltanM > 0 && plural(faltanM, 'momento', 'momentos'), faltanR > 0 && plural(faltanR, 'razón', 'razones')].filter(Boolean);
     s.push({ fondo: 'f-noche', final: true, html: hojas(10) + `
-      <div class="kicker a" style="--d:.1s">Y esto recién empieza</div>
-      <h1 class="a" style="--d:.3s">${faltan > 0 ? `Quedan ${faltan} momentos por escribir` : 'Gracias por cada momento'}</h1>
-      <p class="texto a" style="--d:.6s">Y ojalá muchos años más para llenarlos contigo.</p>
-      <div class="botones a" style="--d:.9s">
+      <div class="kicker a" style="${d(.1)}">Y esto recién empieza</div>
+      <h1 class="a" style="${d(.3)}">${pendientes.length ? `Quedan ${pendientes.join(' y ')} por escribir` : 'Gracias por cada momento'}</h1>
+      <p class="texto a" style="${d(.6)}">Y ojalá muchos años más para llenarlos contigo.</p>
+      <div class="botones a" style="${d(.9)}">
         <button class="btn btn-sol" id="deNuevo">Ver de nuevo</button>
-        <a class="btn btn-linea" href="/momentos/">Ir a los momentos</a>
+        <a class="btn btn-linea" href="/alyn/">Volver a tu app</a>
       </div>
-      <div class="foot-amor a" style="--d:1.2s">te amo 💚</div>` });
+      <div class="foot-amor a" style="${d(1.2)}">te amo 💚</div>` });
 
     return s;
   }
@@ -588,7 +723,8 @@
     if (e.key === 'ArrowLeft') ir(ACTUAL - 1);
   });
 
-  montar(construir());
+  // Las razones llegan por fetch; si tardan demasiado, se parte sin ellas
+  Promise.race([cargarRazones(), new Promise(r => setTimeout(r, 2500))]).then(() => montar(construir()));
 })();
 </script>
 <script src="/alyn/volver.js"></script>

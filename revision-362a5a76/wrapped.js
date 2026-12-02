@@ -1,9 +1,11 @@
 // ══════════════════════════════════════════════════════════════════════
 //  NUESTRO WRAPPED
 //
-//  El resumen del año sale de /momentos/momentos.js: los conteos, los
-//  meses, los emojis y las palabras se calculan solos, así que cada
-//  momento nuevo que escribas ya aparece acá sin tocar nada.
+//  El resumen del año sale de todo el hub: los momentos (los tuyos y los
+//  que escribió ella en /linea/de-alyn.js), las razones, la playlist,
+//  Conversemos del futuro y Futuros posibles. Los conteos, los meses, los
+//  emojis y las palabras se calculan solos, así que cada cosa nueva que
+//  escribas en cualquiera de esas páginas ya aparece acá sin tocar nada.
 //
 //  Lo de abajo es lo que no se puede calcular: qué es una "primera vez",
 //  qué lugares contar, qué comimos. Cada cosa lleva el número del momento
@@ -34,7 +36,7 @@ const WRAPPED = {
 
   // Se cuenta en cuántos momentos aparece cada uno. Salen los 5 primeros.
   lugares: [
-    { emoji: `🏠`, nombre: `El depa`,     buscar: `departamento` },
+    { emoji: `🏠`, nombre: `El depa`,     buscar: `departamento|\\bdepa\\b` },
     { emoji: `🌆`, nombre: `Placeres`,    buscar: `placeres` },
     { emoji: `⚓`, nombre: `Valparaíso`,  buscar: `valpara[ií]so` },
     { emoji: `🌙`, nombre: `Media Luna`,  buscar: `media luna` },
@@ -43,6 +45,7 @@ const WRAPPED = {
     { emoji: `📸`, nombre: `Cafeyna`,     buscar: `cafeyna` },
     { emoji: `🌊`, nombre: `Concón`,      buscar: `conc[oó]n` },
     { emoji: `📚`, nombre: `El Pasaje`,   buscar: `el pasaje` },
+    { emoji: `🫖`, nombre: `Fidelio`,     buscar: `fidelio` },
   ],
 
   menu: [
@@ -80,6 +83,26 @@ const WRAPPED = {
     { palabra: `te amo`,     buscar: `te amo` },
     { palabra: `afortunado`, buscar: `afortunad[oa]s?` },
   ],
+
+  // Razones que no se nombran en el wrapped (por número, como en el admin)
+  razones: {
+    ocultar:   [3, 17],
+    destacada: 1,
+  },
+
+  carta: {
+    titulo: `Hipnotizados por nuestros sueños`,
+    fecha:  `13 de octubre`,
+    suenos: [
+      { emoji: `👨‍👩‍👧`, texto: `Una familia contigo` },
+      { emoji: `🕊️`, texto: `Crecer en la fe a tu lado` },
+      { emoji: `🌱`, texto: `Seguir desarrollando nuestra vocación` },
+    ],
+    cita: `Sería, sin embargo, hermoso pasar la vida uno al lado del otro, hipnotizados en nuestros sueños.`,
+  },
+
+  // De los cuatro de /futuros, el que queremos
+  futuroElegido: `Nos elegimos`,
 
   dificiles: {
     momentos: [20, 23, 32, 33, 36],
