@@ -19,6 +19,7 @@ window.FIESTA = {
       id: "vina",
       ciudad: "Viña del Mar",
       fechaTexto: "Sábado 19 de diciembre",
+      fechaCorta: "Sáb 19 dic",           // la que va en el botón de la ciudad
       horaTexto: "17:00 hrs",
       inicio: "2026-12-19T17:00:00-03:00",
       lugar: "Terraza Madrid",
@@ -29,6 +30,7 @@ window.FIESTA = {
       id: "santiago",
       ciudad: "Santiago",
       fechaTexto: "Domingo 20 de diciembre",
+      fechaCorta: "Dom 20 dic",
       horaTexto: "Hora por confirmar",
       inicio: "2026-12-20T17:00:00-03:00",
       lugar: "Lugar por confirmar",

@@ -99,11 +99,12 @@
   .prog p{font-family:var(--serif);color:var(--tinta-suave);font-size:.96rem}
 
   /* ---------- entradas ---------- */
-  .selector{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
-  .selector button{font-family:var(--sans);font-weight:800;font-size:.95rem;cursor:pointer;
-                   padding:11px 20px;border-radius:999px;border:2px solid rgba(19,41,63,.2);
+  /* Botones de ciudad: siempre en una fila, cada uno con la misma parte del ancho */
+  .selector{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-bottom:22px;max-width:520px}
+  .selector button{font-family:var(--sans);font-weight:800;font-size:.95rem;cursor:pointer;min-width:0;
+                   padding:10px 12px;border-radius:16px;border:2px solid rgba(19,41,63,.2);line-height:1.25;
                    background:#FFFDF7;color:var(--noche);transition:background .2s,border-color .2s}
-  .selector button small{display:block;font-weight:600;font-size:.78rem;opacity:.7}
+  .selector button small{display:block;font-weight:600;font-size:.78rem;opacity:.7;margin-top:2px}
   .selector button[aria-pressed="true"]{background:var(--noche);border-color:var(--noche);color:var(--crema)}
   .selector button.cerrada{opacity:.55}
   .sel-detalle{font-family:var(--serif);color:var(--tinta-suave);margin:-6px 0 22px}
@@ -324,7 +325,7 @@
   function pintarSelector(){
     $("fSelector").innerHTML = F.fechas.map(f => {
       const v = vendidas[f.id];
-      let extra = f.fechaTexto;
+      let extra = f.fechaCorta || f.fechaTexto;
       if(terminada(f)) extra = "Venta terminada";
       else if(v !== null && v >= f.cupoTotal) extra = "Agotada";
       const cerrada = terminada(f) || (v !== null && v >= f.cupoTotal);
