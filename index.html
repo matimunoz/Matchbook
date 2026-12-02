@@ -659,6 +659,20 @@
   .info-leyendo b{color:var(--noche);font-weight:700}
   #infoReservar{margin-top:22px}
 
+  /* ---------- aviso de la fiesta (se esconde solo después del evento) ---------- */
+  .aviso-fiesta{background:var(--crema);padding:34px 0 0}
+  .aviso-fiesta a{
+    display:flex;align-items:center;gap:18px;flex-wrap:wrap;text-decoration:none;
+    background:var(--noche);color:var(--crema);border-radius:22px;padding:20px 26px;
+    box-shadow:0 12px 30px rgba(19,41,63,.18);transition:transform .2s,box-shadow .25s;
+  }
+  .aviso-fiesta a:hover{transform:translateY(-2px);box-shadow:0 16px 36px rgba(245,169,59,.35)}
+  .aviso-fiesta .af-emoji{font-size:2rem;line-height:1}
+  .aviso-fiesta .af-txt{flex:1;min-width:220px}
+  .aviso-fiesta .af-titulo{font-family:var(--serif);font-weight:700;font-size:1.2rem}
+  .aviso-fiesta .af-sub{font-size:.92rem;opacity:.8}
+  .aviso-fiesta .af-btn{background:var(--ambar);color:var(--noche);font-weight:800;font-size:.92rem;padding:10px 20px;border-radius:999px;white-space:nowrap}
+
   /* Campo trampa: invisible para personas, los bots lo llenan y se delatan */
   .trampa{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none}
 
@@ -831,6 +845,26 @@
     <path fill="currentColor" opacity=".7" d="M0 82 Q200 52 420 70 T840 66 T1260 72 T1440 62 V90 H0 Z"/>
   </svg>
 </header>
+
+<div class="aviso-fiesta" id="avisoFiesta" data-hasta="2026-12-19T17:00:00-03:00">
+  <div class="wrap">
+    <a href="/fiesta/">
+      <span class="af-emoji">🎉</span>
+      <span class="af-txt">
+        <span class="af-titulo">Fiesta de Cierre de Año</span><br>
+        <span class="af-sub">Sábado 19 de diciembre, 17:00 hrs · Terraza Madrid, Viña del Mar · Preventa desde $6.000</span>
+      </span>
+      <span class="af-btn">Comprar entrada →</span>
+    </a>
+  </div>
+</div>
+<script>
+  // Pasada la hora de inicio, el aviso desaparece solo.
+  (function(){
+    var a = document.getElementById("avisoFiesta");
+    if(a && Date.now() >= new Date(a.dataset.hasta).getTime()) a.remove();
+  })();
+</script>
 
 <section id="clubes">
   <div class="wrap">
