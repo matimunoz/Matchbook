@@ -70,12 +70,12 @@
     color:#fff;font-size:1.3rem;line-height:1;cursor:pointer;text-decoration:none;
     display:flex;align-items:center;justify-content:center;
   }
+  /* Solo el símbolo, sin el nombre */
   .marca{
-    position:absolute;z-index:21;top:calc(30px + env(safe-area-inset-top));left:16px;
-    display:flex;align-items:center;gap:7px;font-weight:800;font-size:.78rem;
-    letter-spacing:.08em;text-transform:uppercase;opacity:.9;pointer-events:none;
+    position:absolute;z-index:21;top:calc(26px + env(safe-area-inset-top));left:16px;
+    pointer-events:none;
   }
-  .marca img{width:20px;height:20px}
+  .marca img{width:28px;height:28px}
 
   /* Zonas de toque: izquierda retrocede, derecha avanza */
   .toque{position:absolute;top:0;bottom:0;z-index:10;cursor:pointer}
@@ -584,7 +584,7 @@
     const cont = document.getElementById("slides");
     cont.innerHTML = lista.map((x, i) =>
       '<section class="slide ' + (x.fondo || "") + ' ' + (x.clase || "") + '" style="' + (x.estilo || "") + '" data-i="' + i + '">' +
-        '<div class="marca a"><img src="/favicon.svg" alt="">Matchbook</div>' + x.html +
+        '<div class="marca a"><img src="/favicon.svg" alt="Matchbook"></div>' + x.html +
       '</section>').join('');
     document.getElementById("barras").innerHTML = lista.map(() => '<div class="barra"><i></i></div>').join('');
 
