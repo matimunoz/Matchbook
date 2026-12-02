@@ -4,6 +4,9 @@
 
 window.FIESTA = {
   nombre: "Fiesta de Cierre de Año",
+  // Cuántas entradas se pueden comprar de una vez
+  maxPorCompra: 6,
+
   bajada: "Despedimos el año como mejor sabemos: entre libros, música y la silla de al lado ocupada. Dos fiestas, dos ciudades.",
 
   // Una entrada por cada fiesta. Cada una tiene su propio cupo y su propio
@@ -79,8 +82,8 @@ window.FIESTA = {
   fotoPie: "Así fue nuestra última Fiesta de Lectura, en el Club de Jazz Estrella Negra.",
 
   preguntas: [
-    { p: "¿Tengo que llevar un libro?", r: "Sí, trae el que estés leyendo (o el que tengas ganas de empezar) para la lectura silenciosa." },
-    { p: "¿Puedo comprar entradas para otra persona?", r: "Cada entrada va a nombre de quien asiste. Si vienes con alguien, que saque la suya; así ambos participan en el sorteo." },
+    { p: "¿Tengo que llevar un libro?", r: "No es obligatorio. Si quieres, trae el que estés leyendo; si no, nosotros llevaremos libros para prestarte durante la lectura silenciosa." },
+    { p: "¿Puedo comprar entradas para otra persona?", r: "Sí. Puedes comprar varias entradas en una sola compra (hasta 6) para venir con amigos, pareja o familia. Cada entrada participa en el sorteo." },
     { p: "¿Las dos fiestas son iguales?", r: "Sí, misma propuesta y mismos precios: una el sábado en Viña del Mar y otra el domingo en Santiago. Elige la que te quede más cerca." },
     { p: "¿Cuándo queda confirmada mi entrada?", r: "Cuando completas el pago. Si no se paga en 24 horas, el cupo vuelve a quedar disponible." },
     { p: "¿Puedo devolver mi entrada?", r: "Escríbenos a contacto@matchbook.cl o por Instagram a @matchbook.cl y lo vemos caso a caso." }

@@ -152,6 +152,17 @@
   .campo input{width:100%;font-family:var(--sans);font-size:1rem;padding:12px 14px;border-radius:12px;
                border:1.5px solid rgba(19,41,63,.2);background:#fff;color:var(--tinta)}
   .campo input:focus{outline:none;border-color:var(--ambar);box-shadow:0 0 0 3px rgba(245,169,59,.25)}
+  .cantidad{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px}
+  .cantidad .c-txt{font-weight:800;font-size:.86rem;color:var(--noche)}
+  .cantidad .c-txt small{display:block;font-weight:600;color:var(--tinta-suave);font-size:.76rem}
+  .stepper{display:flex;align-items:center;border:1.5px solid rgba(19,41,63,.2);border-radius:999px;background:#fff;overflow:hidden}
+  .stepper button{width:42px;height:42px;border:none;background:none;font-size:1.3rem;font-weight:800;color:var(--noche);cursor:pointer}
+  .stepper button:disabled{opacity:.25;cursor:not-allowed}
+  .stepper output{min-width:30px;text-align:center;font-weight:900;font-size:1.1rem;color:var(--noche)}
+  .desglose{list-style:none;margin:14px 0 0;padding:0;font-size:.9rem;color:var(--tinta-suave)}
+  .desglose li{display:flex;justify-content:space-between;margin:0 0 4px}
+  .desglose:empty{display:none}
+  .pagos{display:flex;flex-direction:column;gap:10px;align-items:center;margin-top:6px}
   .resumen{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-weight:800;color:var(--noche);
            border-top:1px dashed rgba(19,41,63,.2);padding-top:16px;margin:20px 0 16px}
   .resumen b{font-family:var(--serif);font-size:1.4rem}
@@ -264,7 +275,7 @@
     </div>
 
     <div class="caja" id="cajaForm">
-      <h3>Compra tu entrada</h3>
+      <h3>Compra tus entradas</h3>
       <p class="sub" id="formSub">Una entrada por persona. Completa tus datos y luego paga con Mercado Pago.</p>
       <form id="formEntrada" novalidate>
         <div class="campo">
@@ -281,7 +292,17 @@
         </div>
         <input class="trampa" type="text" id="inWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
 
-        <div class="resumen"><span id="resTramo">Entrada</span><b id="resPrecio">—</b></div>
+        <div class="cantidad">
+          <span class="c-txt">Entradas<small id="cMax">Hasta 6 por compra</small></span>
+          <div class="stepper">
+            <button type="button" id="cMenos" aria-label="Una entrada menos">−</button>
+            <output id="cNum" aria-live="polite">1</output>
+            <button type="button" id="cMas" aria-label="Una entrada más">+</button>
+          </div>
+        </div>
+
+        <ul class="desglose" id="resDesglose"></ul>
+        <div class="resumen" style="margin-top:10px"><span id="resTramo">Entrada</span><b id="resPrecio">—</b></div>
         <div class="nota-pago" id="notaPago">💳 Al continuar te llevamos al pago seguro de Mercado Pago. Tu entrada queda confirmada al completar el pago.</div>
         <p class="error" id="fError"></p>
         <button class="btn btn-sol" type="submit" id="btnComprar" disabled>Continuar al pago →</button>
@@ -295,7 +316,7 @@
       <div class="codigo" id="okCodigo"></div>
       <p id="okDetalle"></p>
       <p id="okPaso">Completa el pago para confirmarla:</p>
-      <a class="btn btn-sol" id="okPagar" href="#" target="_blank" rel="noopener">Pagar con Mercado Pago</a>
+      <div class="pagos" id="okPagos"></div>
       <p class="chico" id="okNota">Si el pago no se completa en 24 horas, el cupo vuelve a quedar disponible.</p>
     </div>
 
@@ -441,6 +462,25 @@
     if(v >= f.cupoTotal) return null;
     return F.tramos.find(t => v < t.hasta && !vencido(t)) || null;
   }
+  // Precio de la entrada número n (contando desde 0) de una fiesta
+  const tramoEn = (f, n) => n >= f.cupoTotal ? null : (F.tramos.find(t => n < t.hasta && !vencido(t)) || null);
+
+  // Las entradas de una compra de "cant" entradas, cada una con su tramo.
+  // Si la compra cruza un cambio de precio, las primeras salen más baratas.
+  function entradasDe(f, cant){
+    const v = vendidas[f.id] || 0, lista = [];
+    for(let i = 0; i < cant; i++){ const t = tramoEn(f, v + i); if(!t) break; lista.push(t); }
+    return lista;
+  }
+  // Agrupa "3 × Preventa 1, 1 × Preventa 2"
+  function agrupar(lista){
+    const g = [];
+    lista.forEach(t => { const u = g.find(x => x.t === t); u ? u.n++ : g.push({t, n:1}); });
+    return g;
+  }
+  let cantidad = 1;
+  const maxCompra = f => Math.max(1, Math.min(F.maxPorCompra || 1, f.cupoTotal - (vendidas[f.id] || 0)));
+
   // Un tramo con "hastaFecha" se cierra a esa hora aunque le queden entradas
   const vencido = t => !!t.hastaFecha && Date.now() >= new Date(t.hastaFecha).getTime();
 
@@ -524,15 +564,32 @@
         : "Se llenó. Escríbenos a @matchbook.cl por si se libera algún cupo.";
     }
 
-    $("formSub").textContent = `Para ${sel.ciudad}, ${sel.fechaTexto.toLowerCase()}. Una entrada por persona. Completa tus datos y luego paga con Mercado Pago.`;
+    $("formSub").textContent = `Para ${sel.ciudad}, ${sel.fechaTexto.toLowerCase()}. Completa tus datos y luego paga con Mercado Pago.`;
+    const tope = maxCompra(sel);
+    cantidad = Math.min(Math.max(1, cantidad), tope);
+    $("cNum").textContent = cantidad;
+    $("cMenos").disabled = cantidad <= 1;
+    $("cMas").disabled = cantidad >= tope;
+    $("cMax").textContent = tope < (F.maxPorCompra || 1) ? `Quedan ${tope}` : `Hasta ${F.maxPorCompra} por compra`;
+
     if(actual){
-      $("resTramo").textContent = `${actual.nombre} · ${sel.ciudad}`;
-      $("resPrecio").textContent = clp(actual.precio);
+      const lista = entradasDe(sel, cantidad);
+      const grupos = agrupar(lista);
+      const total = lista.reduce((s, t) => s + t.precio, 0);
+      $("resDesglose").innerHTML = (grupos.length > 1 || cantidad > 1)
+        ? grupos.map(g => `<li><span>${g.n} × ${esc(g.t.nombre)}</span><span>${clp(g.n * g.t.precio)}</span></li>`).join("")
+        : "";
+      $("resTramo").textContent = cantidad > 1
+        ? `Total · ${cantidad} entradas`
+        : `${actual.nombre} · ${sel.ciudad}`;
+      $("resPrecio").textContent = clp(total);
       $("btnComprar").disabled = false;
-      $("notaPago").textContent = actual.mpLink
-        ? "💳 Al continuar te llevamos al pago seguro de Mercado Pago. Tu entrada queda confirmada al completar el pago."
-        : "💳 Al continuar apartamos tu entrada y te escribimos por WhatsApp con los datos de pago.";
+      const conLinks = lista.every(t => t.mpLink);
+      $("notaPago").textContent = conLinks
+        ? `💳 Al continuar te llevamos al pago seguro de Mercado Pago. ${cantidad > 1 ? "Tus entradas quedan confirmadas" : "Tu entrada queda confirmada"} al completar el pago.`
+        : `💳 Al continuar ${cantidad > 1 ? "apartamos tus entradas" : "apartamos tu entrada"} y te escribimos por WhatsApp con los datos de pago.`;
     } else {
+      $("resDesglose").innerHTML = "";
       $("resTramo").textContent = "Entrada";
       $("resPrecio").textContent = "—";
       $("btnComprar").disabled = true;
@@ -613,52 +670,70 @@
     const bot = $("inWeb").value.trim() || Date.now() - CARGA < 3000;
 
     const f = sel;
-    const t = tramoDe(f);
-    if(!t || terminada(f)) { pintar(); return; }
+    if(!tramoDe(f) || terminada(f)) { pintar(); return; }
+    const lista = entradasDe(f, cantidad);
+    if(!lista.length) { pintar(); return; }
+    const n = lista.length;
+    const total = lista.reduce((s, t) => s + t.precio, 0);
 
     const btn = $("btnComprar");
-    btn.disabled = true; btn.textContent = "Apartando tu entrada…";
+    btn.disabled = true; btn.textContent = n > 1 ? "Apartando tus entradas…" : "Apartando tu entrada…";
     const codigo = "MB-" + Math.random().toString(36).slice(2,7).toUpperCase();
 
+    // Una fila por entrada en el Sheet: así el conteo de cupos funciona igual
+    // que con las sillas. Todas con el mismo código y "1 de 3", "2 de 3"…
     if(!bot){
-      try{
-        await fetch(APPS_SCRIPT_URL, {
-          method:"POST", mode:"no-cors",
-          headers:{"Content-Type":"application/json"},
-          body: JSON.stringify({
-            nombre, email, telefono: fono,
-            club: F.nombre,
-            libro: "Entrada " + t.nombre,
-            fecha: f.fechaTexto,
-            lugar: f.lugar + ", " + f.ciudad,
-            codigo,
-            precio: clp(t.precio)
-          })
-        });
-      }catch(e){ console.warn("Entrada:", e); }
-      if(typeof gtag === "function") gtag("event","compra_entrada_fiesta",{ciudad:f.ciudad,tramo:t.nombre,value:t.precio,currency:"CLP"});
+      for(let i = 0; i < n; i++){
+        const t = lista[i];
+        try{
+          await fetch(APPS_SCRIPT_URL, {
+            method:"POST", mode:"no-cors",
+            headers:{"Content-Type":"application/json"},
+            body: JSON.stringify({
+              nombre, email, telefono: fono,
+              club: F.nombre,
+              libro: "Entrada " + t.nombre + (n > 1 ? ` (${i+1} de ${n})` : ""),
+              fecha: f.fechaTexto,
+              lugar: f.lugar + ", " + f.ciudad,
+              codigo: n > 1 ? `${codigo}-${i+1}` : codigo,
+              precio: clp(t.precio)
+            })
+          });
+        }catch(e){ console.warn("Entrada:", e); }
+      }
+      if(typeof gtag === "function") gtag("event","compra_entrada_fiesta",{ciudad:f.ciudad,cantidad:n,value:total,currency:"CLP"});
     }
 
-    vendidas[f.id]++;
+    vendidas[f.id] += n;
+    cantidad = 1;
     btn.textContent = "Continuar al pago →";
     ["inNombre","inEmail","inFono"].forEach(i => $(i).value = "");
     $("cajaForm").hidden = true;
     $("cajaOk").hidden = false;
+    $("okTitulo").textContent = n > 1 ? "¡Tus entradas están apartadas!" : "¡Tu entrada está apartada!";
     $("okCodigo").textContent = codigo;
     const donde = f.lugar.includes("por confirmar") ? f.ciudad : `${f.lugar}, ${f.ciudad}`;
     const hora = f.horaTexto.includes("por confirmar") ? "" : ` a las ${f.horaTexto}`;
-    $("okDetalle").textContent = `${nombre.split(" ")[0]}, apartamos tu entrada ${t.nombre} (${clp(t.precio)}) para el ${f.fechaTexto.toLowerCase()}${hora} en ${donde}.`;
-    if(t.mpLink){
-      $("okPaso").textContent = "Completa el pago para confirmarla:";
-      $("okPagar").href = t.mpLink.trim();
-      $("okPagar").style.display = "";
+    const que = agrupar(lista).map(g => `${g.n} ${g.n > 1 ? "entradas" : "entrada"} ${g.t.nombre}`).join(" y ");
+    const cuanto = n > 1 ? `${que} (${clp(total)} en total)` : `tu entrada ${lista[0].nombre} (${clp(total)})`;
+    $("okDetalle").textContent = `${nombre.split(" ")[0]}, apartamos ${cuanto} para el ${f.fechaTexto.toLowerCase()}${hora} en ${donde}.`;
+
+    // Pago: los links de Mercado Pago son de monto fijo, uno por precio.
+    // Con una entrada va un botón; con varias, un botón por entrada.
+    if(lista.every(t => t.mpLink)){
+      $("okPaso").textContent = n > 1 ? "Completa el pago de cada entrada para confirmarlas:" : "Completa el pago para confirmarla:";
+      $("okPagos").innerHTML = lista.map((t, i) =>
+        `<a class="btn btn-sol" href="${esc(t.mpLink.trim())}" target="_blank" rel="noopener">${n > 1 ? `Pagar entrada ${i+1} · ${clp(t.precio)}` : "Pagar con Mercado Pago"}</a>`).join("");
     } else {
       $("okPaso").textContent = "Te escribiremos por WhatsApp con los datos para pagar.";
-      $("okPagar").style.display = "none";
+      $("okPagos").innerHTML = "";
     }
     pintar();
     $("cajaOk").scrollIntoView({behavior:"smooth", block:"center"});
   });
+
+  $("cMenos").onclick = () => { cantidad--; pintar(); };
+  $("cMas").onclick = () => { cantidad++; pintar(); };
 
   // Tarjetas de cada fiesta (arriba): eligen la ciudad y bajan a comprar.
   // Los clics en "ver mapa" no cuentan.
