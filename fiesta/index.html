@@ -478,6 +478,8 @@
     lista.forEach(t => { const u = g.find(x => x.t === t); u ? u.n++ : g.push({t, n:1}); });
     return g;
   }
+  // Link de pago para una compra: primero el del monto total; si no, ninguno
+  const linkTotal = total => ((F.linksPorTotal || {})[String(total)] || "").trim();
   let cantidad = 1;
   const maxCompra = f => Math.max(1, Math.min(F.maxPorCompra || 1, f.cupoTotal - (vendidas[f.id] || 0)));
 
@@ -584,7 +586,7 @@
         : `${actual.nombre} · ${sel.ciudad}`;
       $("resPrecio").textContent = clp(total);
       $("btnComprar").disabled = false;
-      const conLinks = lista.every(t => t.mpLink);
+      const conLinks = !!linkTotal(total) || lista.every(t => t.mpLink);
       $("notaPago").textContent = conLinks
         ? `💳 Al continuar te llevamos al pago seguro de Mercado Pago. ${cantidad > 1 ? "Tus entradas quedan confirmadas" : "Tu entrada queda confirmada"} al completar el pago.`
         : `💳 Al continuar ${cantidad > 1 ? "apartamos tus entradas" : "apartamos tu entrada"} y te escribimos por WhatsApp con los datos de pago.`;
@@ -720,7 +722,10 @@
 
     // Pago: los links de Mercado Pago son de monto fijo, uno por precio.
     // Con una entrada va un botón; con varias, un botón por entrada.
-    if(lista.every(t => t.mpLink)){
+    if(linkTotal(total)){
+      $("okPaso").textContent = n > 1 ? "Completa el pago para confirmarlas:" : "Completa el pago para confirmarla:";
+      $("okPagos").innerHTML = `<a class="btn btn-sol" href="${esc(linkTotal(total))}" target="_blank" rel="noopener">Pagar ${clp(total)} con Mercado Pago</a>`;
+    } else if(lista.every(t => t.mpLink)){
       $("okPaso").textContent = n > 1 ? "Completa el pago de cada entrada para confirmarlas:" : "Completa el pago para confirmarla:";
       $("okPagos").innerHTML = lista.map((t, i) =>
         `<a class="btn btn-sol" href="${esc(t.mpLink.trim())}" target="_blank" rel="noopener">${n > 1 ? `Pagar entrada ${i+1} · ${clp(t.precio)}` : "Pagar con Mercado Pago"}</a>`).join("");

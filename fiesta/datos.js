@@ -70,6 +70,17 @@ window.FIESTA = {
     { nombre: "General",    precio: 12000, hasta: 35,                                          nota: "Desde el 14 de diciembre",        mpLink: "" }
   ],
 
+  // Links de Mercado Pago por MONTO TOTAL de la compra. Si existe el link del
+  // total, la persona paga todo con un solo botón. Si no existe, se usan los
+  // mpLink de cada tramo (un botón por entrada) o, si tampoco hay, se le avisa
+  // que le escribiremos por WhatsApp.
+  // Se escribe el monto sin puntos, entre comillas: "20000": "https://mpago.la/...".
+  // Montos posibles con hasta 6 entradas: 6000, 8000, 12000, 14000, 16000,
+  // 18000, 20000, 22000, 24000, 26000, 28000, 30000, 32000, 34000, 36000,
+  // 38000, 40000, 42000, 44000, 46000, 48000, 60000 y 72000.
+  linksPorTotal: {
+  },
+
   // Qué habrá. Cada línea es una tarjeta.
   programa: [
     { icono: "📖", titulo: "Lectura silenciosa", texto: "Un rato para leer juntos, cada uno con su libro, en el mismo lugar." },
