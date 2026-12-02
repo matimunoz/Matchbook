@@ -974,7 +974,7 @@
     cargarClubs().then(() => arrancar(ejemplo.map(x => {
       // En la demo las fechas sin año se fijan al año pedido
       return x.fecha.indexOf("T0") > 0 || /\d{4}/.test(x.fecha) ? x : Object.assign({}, x, { anio: ANIO });
-    }), "Cami"));
+    }), "Alyn"));
     return;
   }
 
