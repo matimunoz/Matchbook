@@ -223,8 +223,8 @@
   .ingreso .btn:disabled{opacity:.7;cursor:default}
   .ingreso-err{min-height:1.3em;font-size:.9rem;font-weight:700;color:var(--ambar-suave);margin:-4px 0 10px 4px}
   .ingreso-pie{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px;text-align:center}
-  .ingreso-pie .btn-texto,.ingreso-pie a{font-size:.9rem}
-  .ingreso-pie a{color:var(--crema);opacity:.75;font-weight:700;padding:6px}
+  .ingreso-pie .btn-texto{font-size:.9rem}
+  .ingreso-pie u{text-underline-offset:3px}
   .spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(251,242,226,.25);border-top-color:var(--ambar);animation:rodar .8s linear infinite;margin:0 auto 18px}
   @keyframes rodar{to{transform:rotate(360deg)}}
 
@@ -880,11 +880,14 @@
   }
   function ocultarAviso(){ document.getElementById("aviso").hidden = true; }
 
-  // ---------- Ingreso ----------
+  // ---------- Ingreso y registro ----------
   // Mismo formulario y mismos mensajes que la home, sin el widget de Netlify.
   const ERRORES_AUTH = [
+    [/already registered|already been registered|user already/i, "Ya existe una cuenta con ese correo. Entra con tu contraseña."],
     [/email not confirmed|not confirmed/i, "Todavía no confirmas tu correo. Busca el mensaje que te enviamos."],
     [/invalid.*(email|password|grant)|no user found|wrong password|bad credentials/i, "Correo o contraseña incorrectos."],
+    [/password.*(6|short|least|weak)/i, "La contraseña debe tener al menos 6 caracteres."],
+    [/signups? not allowed|disabled/i, "El registro está cerrado en este momento."],
     [/rate limit|too many|security purposes/i, "Demasiados intentos seguidos. Espera un minuto."],
     [/network|failed to fetch/i, "Problema de conexión. Revisa tu internet."]
   ];
@@ -892,50 +895,100 @@
     const txt = (e && (e.message || e.msg || e.error_description || e.error)) || String(e || "");
     for (let i = 0; i < ERRORES_AUTH.length; i++) if (ERRORES_AUTH[i][0].test(txt)) return ERRORES_AUTH[i][1];
     console.warn("Ingreso:", txt);
-    return "No pudimos entrar. Intenta de nuevo.";
+    return "No pudimos completar la operación. Intenta de nuevo.";
   }
   const gt = () => window.netlifyIdentity && window.netlifyIdentity.gotrue;
   const correoValido = m => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
 
-  function pedirSesion(){
+  // La home le avisa al Apps Script cuando alguien tiene cuenta (pestaña
+  // Usuarios). Una cuenta creada aquí tiene que quedar registrada igual.
+  const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2rj_n2EqFClmhlniEyGW9epy30nrI6xZVsEVw9aKEf23iC3hja4tm2U4xTL-rD70v0w/exec";
+  function avisarCuenta(u){
+    const md = (u && u.user_metadata) || {};
+    fetch(APPS_SCRIPT_URL, {
+      method:"POST", mode:"no-cors", headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({ tipo:"cuenta", email:u.email, nombre: md.full_name || "", telefono: md.telefono || "" })
+    }).catch(e => console.warn("Aviso de cuenta:", e));
+  }
+
+  let MODO = "entrar";
+
+  function pedirSesion(modo){
+    MODO = modo === "crear" ? "crear" : "entrar";
+    const crear = MODO === "crear";
+    const campo = (id, etiqueta, tipo, auto, ph, extra) =>
+      '<label for="' + id + '">' + etiqueta + '</label>' +
+      '<input id="' + id + '" type="' + tipo + '" autocomplete="' + auto + '" placeholder="' + ph + '"' + (extra || '') + '>';
     aviso('<img class="logo" src="/favicon.svg" alt="">' +
       '<h1>Tu ' + ANIO + ' en Matchbook</h1>' +
-      '<p>Los libros que conversaste, tu club, tu rincón favorito y tu perfil lector. Entra con tu cuenta para verlo.</p>' +
+      '<p>' + (crear
+        ? 'Crea tu cuenta con el correo con que reservas y verás todas tus lecturas.'
+        : 'Los libros que conversaste, tu club, tu rincón favorito y tu perfil lector. Entra con tu cuenta para verlo.') + '</p>' +
       '<form class="ingreso" id="ingreso" novalidate>' +
-        '<label for="inMail">Correo</label>' +
-        '<input id="inMail" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.cl">' +
-        '<label for="inClave">Contraseña</label>' +
-        '<input id="inClave" type="password" autocomplete="current-password" placeholder="Tu contraseña">' +
+        (crear ? campo("inNombre", "Nombre completo", "text", "name", "Tu nombre") : '') +
+        campo("inMail", "Correo", "email", "email", "tu@correo.cl", ' inputmode="email"') +
+        (crear ? campo("inFono", "Teléfono (WhatsApp)", "tel", "tel", "+56 9 ...") : '') +
+        campo("inClave", "Contraseña", "password", crear ? "new-password" : "current-password",
+              crear ? "Mínimo 6 caracteres" : "Tu contraseña") +
         '<p class="ingreso-err" id="inErr"></p>' +
-        '<button class="btn btn-sol" id="inBtn" type="submit">Ver mi año</button>' +
+        '<button class="btn btn-sol" id="inBtn" type="submit">' + (crear ? 'Crear cuenta y ver mi año' : 'Ver mi año') + '</button>' +
         '<div class="ingreso-pie">' +
-          '<button class="btn btn-texto" id="inOlvide" type="button">Olvidé mi contraseña</button>' +
-          '<a href="/">¿No tienes cuenta? Créala en matchbook.cl</a>' +
+          (crear ? '' : '<button class="btn btn-texto" id="inOlvide" type="button">Olvidé mi contraseña</button>') +
+          '<button class="btn btn-texto" id="inCambiar" type="button">' +
+            (crear ? '¿Ya tienes cuenta? <u>Entra</u>' : '¿No tienes cuenta? <u>Créala aquí</u>') + '</button>' +
         '</div>' +
       '</form>');
     document.getElementById("ingreso").addEventListener("submit", entrar);
-    document.getElementById("inOlvide").addEventListener("click", recuperar);
+    document.getElementById("inCambiar").addEventListener("click", () => pedirSesion(crear ? "entrar" : "crear"));
+    if (!crear) document.getElementById("inOlvide").addEventListener("click", recuperar);
   }
 
   async function entrar(e){
     e.preventDefault();
-    const mail = document.getElementById("inMail").value.trim();
+    const crear = MODO === "crear";
+    const val = id => { const el = document.getElementById(id); return el ? el.value.trim() : ""; };
+    const mail = val("inMail");
     const clave = document.getElementById("inClave").value;
+    const nombre = val("inNombre"), fono = val("inFono");
     const err = document.getElementById("inErr");
     const btn = document.getElementById("inBtn");
+    const textoBtn = btn.textContent;
+
+    if (crear && nombre.length < 2) { err.textContent = "Escribe tu nombre completo."; return; }
     if (!correoValido(mail)) { err.textContent = "Escribe un correo válido."; return; }
-    if (!clave) { err.textContent = "Escribe tu contraseña."; return; }
+    if (crear && fono.length < 8) { err.textContent = "Escribe un teléfono válido."; return; }
+    if (crear ? clave.length < 6 : !clave) {
+      err.textContent = crear ? "La contraseña debe tener al menos 6 caracteres." : "Escribe tu contraseña.";
+      return;
+    }
     const g = gt();
     if (!g) { err.textContent = "No pudimos conectar con las cuentas. Recarga la página."; return; }
+
     err.textContent = "";
-    btn.disabled = true; btn.textContent = "Entrando…";
+    btn.disabled = true; btn.textContent = crear ? "Creando tu cuenta…" : "Entrando…";
     try {
-      iniciar(await g.login(mail, clave, true));
+      if (crear) {
+        await g.signup(mail, clave, { full_name: nombre, telefono: fono });
+        let u;
+        // Si el sitio pide confirmar el correo, el login falla hasta entonces
+        try { u = await g.login(mail, clave, true); }
+        catch(sinConfirmar){
+          return aviso('<img class="logo" src="/favicon.svg" alt=""><h1>Revisa tu correo</h1>' +
+            '<p>Te enviamos a <b>' + esc(mail) + '</b> un enlace para confirmar tu cuenta. Ábrelo y después vuelve a esta página para ver tu año.</p>' +
+            '<div class="botones"><button class="btn btn-sol" id="inVolver">Ya lo confirmé</button></div>');
+        }
+        avisarCuenta(u);
+        iniciar(u);
+      } else {
+        iniciar(await g.login(mail, clave, true));
+      }
     } catch(x){
       err.textContent = mensajeError(x);
-      btn.disabled = false; btn.textContent = "Ver mi año";
+      btn.disabled = false; btn.textContent = textoBtn;
     }
   }
+
+  document.addEventListener("click", e => { if (e.target.id === "inVolver") pedirSesion("entrar"); });
 
   async function recuperar(){
     const mail = document.getElementById("inMail").value.trim();
@@ -953,7 +1006,6 @@
       aviso('<img class="logo" src="/favicon.svg" alt=""><h1>Revisa tu correo</h1>' +
         '<p>Te enviamos a <b>' + esc(mail) + '</b> un enlace para cambiar tu contraseña. Después vuelve a esta página.</p>' +
         '<div class="botones"><button class="btn btn-sol" id="inVolver">Volver a entrar</button></div>');
-      document.getElementById("inVolver").onclick = pedirSesion;
     } catch(x){ err.textContent = mensajeError(x); }
   }
 
