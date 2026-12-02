@@ -316,8 +316,10 @@
     const v = vendidas[f.id];
     if(v === null) return null;
     if(v >= f.cupoTotal) return null;
-    return F.tramos.find(t => v < t.hasta) || null;
+    return F.tramos.find(t => v < t.hasta && !vencido(t)) || null;
   }
+  // Un tramo con "hastaFecha" se cierra a esa hora aunque le queden entradas
+  const vencido = t => !!t.hastaFecha && Date.now() >= new Date(t.hastaFecha).getTime();
 
   function pintarSelector(){
     $("fSelector").innerHTML = F.fechas.map(f => {
@@ -348,6 +350,7 @@
       let clase = "", estado = "";
       if(!conocido){ estado = "…"; }
       else if(v >= t.hasta || v >= sel.cupoTotal){ clase = "agotado"; estado = "Agotada"; }
+      else if(vencido(t)){ clase = "agotado"; estado = "Terminó"; }
       else if(t === actual){ clase = "activo"; estado = "A la venta"; }
       else { estado = "Próximamente"; }
       return `<div class="tramo ${clase}">
@@ -363,7 +366,7 @@
       const ultimo = F.tramos[F.tramos.length-1];
       $("fQuedan").innerHTML = quedan > 0
         ? `Quedan <em>${quedan}</em> de ${sel.cupoTotal} entradas en ${esc(sel.ciudad)}` +
-          (actual && actual !== ultimo && actual.hasta - v <= 5 ? ` · solo ${actual.hasta - v} a precio ${esc(actual.nombre)}` : "")
+          (actual && actual !== ultimo && actual.hasta < sel.cupoTotal && actual.hasta - v <= 5 ? ` · solo ${actual.hasta - v} a precio ${esc(actual.nombre)}` : "")
         : `Entradas agotadas en ${esc(sel.ciudad)}`;
       $("fRiel").style.width = Math.min(100, v / sel.cupoTotal * 100) + "%";
     } else {
