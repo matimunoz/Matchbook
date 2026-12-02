@@ -202,12 +202,29 @@
   .btn-texto{background:none;color:var(--crema);opacity:.75;font-weight:700;padding:6px}
 
   /* Pantallas sin historia: cargando, sin sesión, sin lecturas */
-  .aviso{position:absolute;inset:0;z-index:30;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 30px}
+  .aviso{position:absolute;inset:0;z-index:30;overflow-y:auto;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:40px 30px}
   .aviso[hidden]{display:none}
   .aviso h1{font-size:2.2rem;margin:18px 0 12px}
   .aviso p{opacity:.85;line-height:1.55;max-width:320px}
   .aviso .botones{margin-top:26px}
   .aviso .logo{width:64px;height:64px}
+
+  /* Ingreso propio: el widget de Netlify es genérico y está en inglés */
+  .ingreso{width:100%;max-width:320px;margin-top:24px;text-align:left}
+  .ingreso label{display:block;font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;opacity:.75;margin:0 0 6px 4px}
+  .ingreso input{
+    width:100%;font:inherit;font-size:1rem;color:var(--crema);background:rgba(251,242,226,.08);
+    border:1.5px solid rgba(251,242,226,.22);border-radius:14px;padding:13px 16px;margin-bottom:14px;outline:none;
+    transition:border-color .2s,background .2s;
+  }
+  .ingreso input::placeholder{color:rgba(251,242,226,.4)}
+  .ingreso input:focus{border-color:var(--ambar);background:rgba(251,242,226,.12)}
+  .ingreso .btn{width:100%;margin-top:4px}
+  .ingreso .btn:disabled{opacity:.7;cursor:default}
+  .ingreso-err{min-height:1.3em;font-size:.9rem;font-weight:700;color:var(--ambar-suave);margin:-4px 0 10px 4px}
+  .ingreso-pie{display:flex;flex-direction:column;align-items:center;gap:2px;margin-top:14px;text-align:center}
+  .ingreso-pie .btn-texto,.ingreso-pie a{font-size:.9rem}
+  .ingreso-pie a{color:var(--crema);opacity:.75;font-weight:700;padding:6px}
   .spinner{width:34px;height:34px;border-radius:50%;border:3px solid rgba(251,242,226,.25);border-top-color:var(--ambar);animation:rodar .8s linear infinite;margin:0 auto 18px}
   @keyframes rodar{to{transform:rotate(360deg)}}
 
@@ -863,13 +880,81 @@
   }
   function ocultarAviso(){ document.getElementById("aviso").hidden = true; }
 
+  // ---------- Ingreso ----------
+  // Mismo formulario y mismos mensajes que la home, sin el widget de Netlify.
+  const ERRORES_AUTH = [
+    [/email not confirmed|not confirmed/i, "Todavía no confirmas tu correo. Busca el mensaje que te enviamos."],
+    [/invalid.*(email|password|grant)|no user found|wrong password|bad credentials/i, "Correo o contraseña incorrectos."],
+    [/rate limit|too many|security purposes/i, "Demasiados intentos seguidos. Espera un minuto."],
+    [/network|failed to fetch/i, "Problema de conexión. Revisa tu internet."]
+  ];
+  function mensajeError(e){
+    const txt = (e && (e.message || e.msg || e.error_description || e.error)) || String(e || "");
+    for (let i = 0; i < ERRORES_AUTH.length; i++) if (ERRORES_AUTH[i][0].test(txt)) return ERRORES_AUTH[i][1];
+    console.warn("Ingreso:", txt);
+    return "No pudimos entrar. Intenta de nuevo.";
+  }
+  const gt = () => window.netlifyIdentity && window.netlifyIdentity.gotrue;
+  const correoValido = m => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(m);
+
   function pedirSesion(){
     aviso('<img class="logo" src="/favicon.svg" alt="">' +
       '<h1>Tu ' + ANIO + ' en Matchbook</h1>' +
       '<p>Los libros que conversaste, tu club, tu rincón favorito y tu perfil lector. Entra con tu cuenta para verlo.</p>' +
-      '<div class="botones"><button class="btn btn-sol" id="btnEntrar">Entrar</button>' +
-      '<a class="btn btn-texto" href="/">Volver a Matchbook</a></div>');
-    document.getElementById("btnEntrar").onclick = () => window.netlifyIdentity && window.netlifyIdentity.open("login");
+      '<form class="ingreso" id="ingreso" novalidate>' +
+        '<label for="inMail">Correo</label>' +
+        '<input id="inMail" type="email" autocomplete="email" inputmode="email" placeholder="tu@correo.cl">' +
+        '<label for="inClave">Contraseña</label>' +
+        '<input id="inClave" type="password" autocomplete="current-password" placeholder="Tu contraseña">' +
+        '<p class="ingreso-err" id="inErr"></p>' +
+        '<button class="btn btn-sol" id="inBtn" type="submit">Ver mi año</button>' +
+        '<div class="ingreso-pie">' +
+          '<button class="btn btn-texto" id="inOlvide" type="button">Olvidé mi contraseña</button>' +
+          '<a href="/">¿No tienes cuenta? Créala en matchbook.cl</a>' +
+        '</div>' +
+      '</form>');
+    document.getElementById("ingreso").addEventListener("submit", entrar);
+    document.getElementById("inOlvide").addEventListener("click", recuperar);
+  }
+
+  async function entrar(e){
+    e.preventDefault();
+    const mail = document.getElementById("inMail").value.trim();
+    const clave = document.getElementById("inClave").value;
+    const err = document.getElementById("inErr");
+    const btn = document.getElementById("inBtn");
+    if (!correoValido(mail)) { err.textContent = "Escribe un correo válido."; return; }
+    if (!clave) { err.textContent = "Escribe tu contraseña."; return; }
+    const g = gt();
+    if (!g) { err.textContent = "No pudimos conectar con las cuentas. Recarga la página."; return; }
+    err.textContent = "";
+    btn.disabled = true; btn.textContent = "Entrando…";
+    try {
+      iniciar(await g.login(mail, clave, true));
+    } catch(x){
+      err.textContent = mensajeError(x);
+      btn.disabled = false; btn.textContent = "Ver mi año";
+    }
+  }
+
+  async function recuperar(){
+    const mail = document.getElementById("inMail").value.trim();
+    const err = document.getElementById("inErr");
+    const g = gt();
+    if (!correoValido(mail)) {
+      err.textContent = "Escribe tu correo arriba y vuelve a tocar aquí.";
+      document.getElementById("inMail").focus();
+      return;
+    }
+    if (!g) { err.textContent = "No pudimos conectar con las cuentas. Recarga la página."; return; }
+    err.textContent = "";
+    try {
+      await g.requestPasswordRecovery(mail);
+      aviso('<img class="logo" src="/favicon.svg" alt=""><h1>Revisa tu correo</h1>' +
+        '<p>Te enviamos a <b>' + esc(mail) + '</b> un enlace para cambiar tu contraseña. Después vuelve a esta página.</p>' +
+        '<div class="botones"><button class="btn btn-sol" id="inVolver">Volver a entrar</button></div>');
+      document.getElementById("inVolver").onclick = pedirSesion;
+    } catch(x){ err.textContent = mensajeError(x); }
   }
 
   function sinLecturas(correo){
