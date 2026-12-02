@@ -12,7 +12,7 @@
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Fiesta de Cierre de Año · Matchbook</title>
-<meta name="description" content="Fiesta de Cierre de Año de Matchbook: sábado 19 de diciembre, 17:00 hrs, en Terraza Madrid, Viña del Mar. Lectura silenciosa, música en vivo y sorteo de libros. Compra tu entrada.">
+<meta name="description" content="Fiesta de Cierre de Año de Matchbook: sábado 19 de diciembre en Viña del Mar y domingo 20 de diciembre en Santiago. Lectura silenciosa, música en vivo y sorteo de libros. Compra tu entrada.">
 <link rel="canonical" href="https://matchbook.cl/fiesta/">
 <meta name="theme-color" content="#F5A93B">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -21,7 +21,7 @@
 <meta property="og:site_name" content="Matchbook">
 <meta property="og:locale" content="es_CL">
 <meta property="og:title" content="Fiesta de Cierre de Año · Matchbook">
-<meta property="og:description" content="Sábado 19 de diciembre, 17:00 hrs · Terraza Madrid, Viña del Mar. Lectura silenciosa, música en vivo y sorteo de libros.">
+<meta property="og:description" content="Sábado 19 de diciembre en Viña del Mar · Domingo 20 de diciembre en Santiago. Lectura silenciosa, música en vivo y sorteo de libros.">
 <meta property="og:url" content="https://matchbook.cl/fiesta/">
 <meta property="og:image" content="https://matchbook.cl/registros/fiesta-estrella-negra.jpg">
 <meta property="og:image:width" content="1200">
@@ -75,10 +75,12 @@
   h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.3rem,5.4vw,3.6rem);line-height:1.08;
      letter-spacing:-.015em;color:var(--noche);margin-bottom:18px;text-wrap:balance}
   .bajada{font-family:var(--serif);font-size:1.12rem;color:#2E4257;max-width:44ch;margin-bottom:26px}
-  .datos{display:flex;flex-direction:column;gap:10px;margin-bottom:30px}
-  .dato{display:flex;gap:12px;align-items:baseline;font-weight:700;font-size:1.02rem;color:var(--noche)}
-  .dato span:first-child{width:24px;flex-shrink:0;text-align:center}
-  .dato a{color:var(--hoja)}
+  .sedes{display:grid;gap:12px;margin-bottom:30px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+  .sede{background:#FFFDF7;border:1px solid rgba(94,122,82,.28);border-radius:18px;padding:16px 18px}
+  .sede .s-ciudad{font-weight:800;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--hoja);margin-bottom:4px}
+  .sede .s-fecha{font-family:var(--serif);font-weight:700;font-size:1.12rem;color:var(--noche);line-height:1.3}
+  .sede .s-lugar{font-size:.92rem;color:var(--tinta-suave);margin-top:4px}
+  .sede .s-lugar a{color:var(--hoja);font-weight:700}
   .hero-foto{border-radius:26px;overflow:hidden;box-shadow:0 18px 40px rgba(19,41,63,.22);transform:rotate(1.2deg)}
   .hero-foto img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
   .pie{font-family:var(--serif);font-style:italic;font-size:.88rem;color:var(--tinta-suave);margin-top:14px;text-align:center}
@@ -97,6 +99,15 @@
   .prog p{font-family:var(--serif);color:var(--tinta-suave);font-size:.96rem}
 
   /* ---------- entradas ---------- */
+  .selector{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
+  .selector button{font-family:var(--sans);font-weight:800;font-size:.95rem;cursor:pointer;
+                   padding:11px 20px;border-radius:999px;border:2px solid rgba(19,41,63,.2);
+                   background:#FFFDF7;color:var(--noche);transition:background .2s,border-color .2s}
+  .selector button small{display:block;font-weight:600;font-size:.78rem;opacity:.7}
+  .selector button[aria-pressed="true"]{background:var(--noche);border-color:var(--noche);color:var(--crema)}
+  .selector button.cerrada{opacity:.55}
+  .sel-detalle{font-family:var(--serif);color:var(--tinta-suave);margin:-6px 0 22px}
+  .sel-detalle b{color:var(--noche)}
   .tramos{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));margin-bottom:26px}
   .tramo{position:relative;background:#FFFDF7;border:2px solid rgba(19,41,63,.12);border-radius:20px;padding:22px 20px;transition:transform .2s}
   .tramo .t-nombre{font-weight:800;font-size:.8rem;letter-spacing:.12em;text-transform:uppercase;color:var(--tinta-suave)}
@@ -166,11 +177,7 @@
       <span class="sello">Evento especial</span>
       <h1 id="fNombre"></h1>
       <p class="bajada" id="fBajada"></p>
-      <div class="datos">
-        <div class="dato"><span>📅</span><span id="fFecha"></span></div>
-        <div class="dato"><span>🕔</span><span id="fHora"></span></div>
-        <div class="dato"><span>📍</span><span id="fLugar"></span></div>
-      </div>
+      <div class="sedes" id="fSedes"></div>
       <a class="btn btn-sol" href="#entradas" id="fCta">Comprar mi entrada</a>
     </div>
     <div>
@@ -197,6 +204,9 @@
       <p>El precio sube a medida que se venden. Mientras antes la compres, menos pagas.</p>
     </div>
 
+    <div class="selector" id="fSelector" role="group" aria-label="Elige la ciudad"></div>
+    <p class="sel-detalle" id="fSelDetalle"></p>
+
     <div class="tramos" id="fTramos"></div>
 
     <div class="barra-cupo">
@@ -206,7 +216,7 @@
 
     <div class="caja" id="cajaForm">
       <h3>Compra tu entrada</h3>
-      <p class="sub">Una entrada por persona. Completa tus datos y luego paga con Mercado Pago.</p>
+      <p class="sub" id="formSub">Una entrada por persona. Completa tus datos y luego paga con Mercado Pago.</p>
       <form id="formEntrada" novalidate>
         <div class="campo">
           <label for="inNombre">Nombre y apellido</label>
@@ -264,22 +274,27 @@
   const F = window.FIESTA;
 
   // Mismo backend que las reservas de los clubes (ver index.html de la home).
-  // La entrada se anota como una fila más, con "club" = nombre de la fiesta,
-  // así el conteo de cupos funciona igual que con las sillas.
+  // Cada entrada se anota como una fila más, con "club" = nombre de la fiesta y
+  // "fecha" = la fecha de esa ciudad. Así el conteo de cupos funciona igual que
+  // con las sillas, y cada fiesta lleva el suyo.
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2rj_n2EqFClmhlniEyGW9epy30nrI6xZVsEVw9aKEf23iC3hja4tm2U4xTL-rD70v0w/exec";
   const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTH0MHAaKPlgoyrLgVDL_3j_tdrHwOgrYgLL7ZTPCKiPbu8PyNZ_Uu4Aa7eJXCAZfVhIEAk77YnWAvZ/pub?gid=394282392&single=true&output=csv";
-  const CLAVE = F.nombre + "||" + F.fechaTexto;
+  const clave = f => F.nombre + "||" + f.fechaTexto;
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const clp = n => "$" + Number(n).toLocaleString("es-CL");
+  const lugarHTML = f => esc(f.lugar) + (f.mapa ? ` · <a href="${esc(f.mapa)}" target="_blank" rel="noopener">ver mapa</a>` : "");
 
   // ---------- contenido fijo ----------
   $("fNombre").textContent = F.nombre;
   $("fBajada").textContent = F.bajada;
-  $("fFecha").textContent = F.fechaTexto;
-  $("fHora").textContent = F.horaTexto;
-  $("fLugar").innerHTML = `${esc(F.lugar)}, ${esc(F.ciudad)} · <a href="${esc(F.mapa)}" target="_blank" rel="noopener">ver mapa</a>`;
+  $("fSedes").innerHTML = F.fechas.map(f => `
+    <div class="sede">
+      <div class="s-ciudad">📍 ${esc(f.ciudad)}</div>
+      <div class="s-fecha">${esc(f.fechaTexto)} · ${esc(f.horaTexto)}</div>
+      <div class="s-lugar">${lugarHTML(f)}</div>
+    </div>`).join("");
   $("fFoto").src = F.foto;
   $("fFoto").alt = F.fotoPie;
   $("fPie").textContent = F.fotoPie;
@@ -289,22 +304,50 @@
     `<details><summary>${esc(x.p)}</summary><p>${esc(x.r)}</p></details>`).join("");
 
   // ---------- estado de la venta ----------
-  let vendidas = null;   // null mientras no se sepa
+  const vendidas = {};                       // id de la fiesta -> número, o null si no se sabe
+  F.fechas.forEach(f => vendidas[f.id] = null);
+  const terminada = f => Date.now() >= new Date(f.inicio).getTime();
 
-  function tramoActual(){
-    if(vendidas === null) return null;
-    return F.tramos.find(t => vendidas < t.hasta) || null;
+  // Ciudad elegida: la del link (?ciudad=santiago) o la primera que siga a la venta
+  const pedida = new URLSearchParams(location.search).get("ciudad");
+  let sel = F.fechas.find(f => f.id === pedida) || F.fechas.find(f => !terminada(f)) || F.fechas[0];
+
+  function tramoDe(f){
+    const v = vendidas[f.id];
+    if(v === null) return null;
+    if(v >= f.cupoTotal) return null;
+    return F.tramos.find(t => v < t.hasta) || null;
   }
-  const ventaTerminada = () => Date.now() >= new Date(F.inicio).getTime();
+
+  function pintarSelector(){
+    $("fSelector").innerHTML = F.fechas.map(f => {
+      const v = vendidas[f.id];
+      let extra = f.fechaTexto;
+      if(terminada(f)) extra = "Venta terminada";
+      else if(v !== null && v >= f.cupoTotal) extra = "Agotada";
+      const cerrada = terminada(f) || (v !== null && v >= f.cupoTotal);
+      return `<button type="button" data-id="${esc(f.id)}" aria-pressed="${f === sel}" class="${cerrada ? "cerrada" : ""}">
+        ${esc(f.ciudad)}<small>${esc(extra)}</small></button>`;
+    }).join("");
+    $("fSelector").querySelectorAll("button").forEach(b => b.onclick = () => {
+      sel = F.fechas.find(f => f.id === b.dataset.id);
+      // Si estaba mirando una confirmación, vuelve al formulario para la otra ciudad
+      $("cajaOk").hidden = true;
+      pintar();
+    });
+    $("fSelDetalle").innerHTML = `<b>${esc(sel.ciudad)}</b> · ${esc(sel.fechaTexto)}, ${esc(sel.horaTexto)} · ${lugarHTML(sel)}`;
+  }
 
   function pintar(){
-    const actual = tramoActual();
-    const conocido = vendidas !== null;
+    pintarSelector();
+    const v = vendidas[sel.id];
+    const actual = tramoDe(sel);
+    const conocido = v !== null;
 
     $("fTramos").innerHTML = F.tramos.map(t => {
       let clase = "", estado = "";
       if(!conocido){ estado = "…"; }
-      else if(vendidas >= t.hasta){ clase = "agotado"; estado = "Agotada"; }
+      else if(v >= t.hasta || v >= sel.cupoTotal){ clase = "agotado"; estado = "Agotada"; }
       else if(t === actual){ clase = "activo"; estado = "A la venta"; }
       else { estado = "Próximamente"; }
       return `<div class="tramo ${clase}">
@@ -316,37 +359,47 @@
     }).join("");
 
     if(conocido){
-      const quedan = Math.max(0, F.cupoTotal - vendidas);
+      const quedan = Math.max(0, sel.cupoTotal - v);
+      const ultimo = F.tramos[F.tramos.length-1];
       $("fQuedan").innerHTML = quedan > 0
-        ? `Quedan <em>${quedan}</em> de ${F.cupoTotal} entradas` + (actual && actual.hasta - vendidas <= 5 && actual !== F.tramos[F.tramos.length-1]
-            ? ` · solo ${actual.hasta - vendidas} a precio ${esc(actual.nombre)}` : "")
-        : `Entradas agotadas`;
-      $("fRiel").style.width = Math.min(100, vendidas / F.cupoTotal * 100) + "%";
+        ? `Quedan <em>${quedan}</em> de ${sel.cupoTotal} entradas en ${esc(sel.ciudad)}` +
+          (actual && actual !== ultimo && actual.hasta - v <= 5 ? ` · solo ${actual.hasta - v} a precio ${esc(actual.nombre)}` : "")
+        : `Entradas agotadas en ${esc(sel.ciudad)}`;
+      $("fRiel").style.width = Math.min(100, v / sel.cupoTotal * 100) + "%";
+    } else {
+      $("fQuedan").textContent = "Revisando cupos…";
+      $("fRiel").style.width = "0";
     }
 
-    // Formulario, agotado o venta cerrada
-    const cerrada = ventaTerminada();
-    const agotada = conocido && !actual;
     if(!$("cajaOk").hidden) return;
+
+    const cerrada = terminada(sel);
+    const agotada = conocido && !actual;
     $("cajaForm").hidden = cerrada || agotada;
     $("cajaCerrada").hidden = !(cerrada || agotada);
     if(cerrada){
       $("cerradaTitulo").textContent = "La venta terminó";
-      $("cerradaTexto").textContent = "¡Gracias a todos los que vinieron! Síguenos en Instagram para enterarte de la próxima.";
-      $("fCta").textContent = "Ver detalles";
+      $("cerradaTexto").textContent = `La fiesta de ${sel.ciudad} ya partió. ¡Gracias a todos los que vinieron! Síguenos en Instagram para enterarte de la próxima.`;
     } else if(agotada){
-      $("cerradaTitulo").textContent = "Entradas agotadas";
-      $("cerradaTexto").textContent = "Se llenó la terraza. Escríbenos a @matchbook.cl por si se libera algún cupo.";
-      $("fCta").textContent = "Ver detalles";
+      const otra = F.fechas.find(f => f !== sel && !terminada(f) && tramoDe(f));
+      $("cerradaTitulo").textContent = `Entradas agotadas en ${sel.ciudad}`;
+      $("cerradaTexto").textContent = otra
+        ? `Todavía quedan entradas para ${otra.ciudad} (${otra.fechaTexto.toLowerCase()}). Elígela arriba.`
+        : "Se llenó. Escríbenos a @matchbook.cl por si se libera algún cupo.";
     }
 
+    $("formSub").textContent = `Para ${sel.ciudad}, ${sel.fechaTexto.toLowerCase()}. Una entrada por persona. Completa tus datos y luego paga con Mercado Pago.`;
     if(actual){
-      $("resTramo").textContent = "Entrada · " + actual.nombre;
+      $("resTramo").textContent = `${actual.nombre} · ${sel.ciudad}`;
       $("resPrecio").textContent = clp(actual.precio);
       $("btnComprar").disabled = false;
       $("notaPago").textContent = actual.mpLink
         ? "💳 Al continuar te llevamos al pago seguro de Mercado Pago. Tu entrada queda confirmada al completar el pago."
         : "💳 Al continuar apartamos tu entrada y te escribimos por WhatsApp con los datos de pago.";
+    } else {
+      $("resTramo").textContent = "Entrada";
+      $("resPrecio").textContent = "—";
+      $("btnComprar").disabled = true;
     }
   }
 
@@ -390,7 +443,7 @@
   }
   function aplicar(counts){
     if(!counts) return;
-    vendidas = counts[CLAVE] || 0;
+    F.fechas.forEach(f => vendidas[f.id] = counts[clave(f)] || 0);
     pintar();
   }
   async function cargarCupos(){
@@ -399,7 +452,10 @@
     aplicar(await pVivo);
     // Si ninguna fuente respondió, se vende igual al primer tramo con cupo:
     // el precio queda anotado en el Sheet y se corrige a mano si hiciera falta.
-    if(vendidas === null){ vendidas = 0; pintar(); }
+    if(F.fechas.some(f => vendidas[f.id] === null)){
+      F.fechas.forEach(f => { if(vendidas[f.id] === null) vendidas[f.id] = 0; });
+      pintar();
+    }
   }
 
   // ---------- compra ----------
@@ -420,8 +476,9 @@
     // Bots: campo trampa lleno o envío instantáneo. Se les muestra éxito sin anotar nada.
     const bot = $("inWeb").value.trim() || Date.now() - CARGA < 3000;
 
-    const t = tramoActual();
-    if(!t || ventaTerminada()) { pintar(); return; }
+    const f = sel;
+    const t = tramoDe(f);
+    if(!t || terminada(f)) { pintar(); return; }
 
     const btn = $("btnComprar");
     btn.disabled = true; btn.textContent = "Apartando tu entrada…";
@@ -436,23 +493,29 @@
             nombre, email, telefono: fono,
             club: F.nombre,
             libro: "Entrada " + t.nombre,
-            fecha: F.fechaTexto,
-            lugar: F.lugar + ", " + F.ciudad,
+            fecha: f.fechaTexto,
+            lugar: f.lugar + ", " + f.ciudad,
             codigo,
             precio: clp(t.precio)
           })
         });
       }catch(e){ console.warn("Entrada:", e); }
-      if(typeof gtag === "function") gtag("event","compra_entrada_fiesta",{tramo:t.nombre,value:t.precio,currency:"CLP"});
+      if(typeof gtag === "function") gtag("event","compra_entrada_fiesta",{ciudad:f.ciudad,tramo:t.nombre,value:t.precio,currency:"CLP"});
     }
 
-    vendidas++;
+    vendidas[f.id]++;
+    btn.textContent = "Continuar al pago →";
+    ["inNombre","inEmail","inFono"].forEach(i => $(i).value = "");
     $("cajaForm").hidden = true;
     $("cajaOk").hidden = false;
     $("okCodigo").textContent = codigo;
-    $("okDetalle").textContent = `${nombre.split(" ")[0]}, apartamos tu entrada ${t.nombre} (${clp(t.precio)}) para el ${F.fechaTexto.toLowerCase()} a las ${F.horaTexto} en ${F.lugar}.`;
+    const donde = f.lugar.includes("por confirmar") ? f.ciudad : `${f.lugar}, ${f.ciudad}`;
+    const hora = f.horaTexto.includes("por confirmar") ? "" : ` a las ${f.horaTexto}`;
+    $("okDetalle").textContent = `${nombre.split(" ")[0]}, apartamos tu entrada ${t.nombre} (${clp(t.precio)}) para el ${f.fechaTexto.toLowerCase()}${hora} en ${donde}.`;
     if(t.mpLink){
+      $("okPaso").textContent = "Completa el pago para confirmarla:";
       $("okPagar").href = t.mpLink.trim();
+      $("okPagar").style.display = "";
     } else {
       $("okPaso").textContent = "Te escribiremos por WhatsApp con los datos para pagar.";
       $("okPagar").style.display = "none";
