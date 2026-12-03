@@ -35,8 +35,19 @@ window.FIESTA = {
       //   estilo:    una línea corta, por ejemplo "Jazz y bossa nova"
       //   texto:     dos o tres líneas sobre quién es
       //   escuchar:  link a Spotify, YouTube o SoundCloud (opcional)
+      //   spotify:   link de open.spotify.com (artista, canción, álbum o
+      //              playlist). Si está, la tarjeta muestra el reproductor
+      //              para escuchar sin salir de la página (opcional)
       //   instagram: usuario sin @ (opcional)
-      musico: { nombre: "", foto: "", estilo: "", texto: "", escuchar: "", instagram: "" }
+      musico: {
+        nombre: "Camila Leal Gómez",
+        foto: "/fiesta/musicos/camila-leal-gomez.jpg",
+        estilo: "Violoncello y composición",
+        texto: "Violoncellista, compositora y docente de Puerto Varas, radicada en Viña del Mar. Formada en la PUCV, cruza la música de cámara con creaciones inspiradas en el territorio. En 2026 fue compositora residente de la Orquesta Sinfónica de Antofagasta.",
+        escuchar: "https://tr.ee/bRYZKQ29z",
+        spotify: "",
+        instagram: ""
+      }
     },
     {
       id: "santiago",
@@ -49,7 +60,7 @@ window.FIESTA = {
       lugar: "Lugar por confirmar",
       mapa: "",
       cupoTotal: 35,
-      musico: { nombre: "", foto: "", estilo: "", texto: "", escuchar: "", instagram: "" }
+      musico: { nombre: "", foto: "", estilo: "", texto: "", escuchar: "", spotify: "", instagram: "" }
     }
   ],
 
