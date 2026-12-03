@@ -104,11 +104,6 @@ const WRAPPED = {
   perfil: {
     emoji:  `📖`,
     nombre: `La romántica que no sabía que lo era`,
-    rasgos: [
-      `Mantiene la calma cuando todo se mueve`,
-      `Convierte unos plátanos maduros en panorama`,
-      `Le agrega un corazón a mi nombre`,
-      `Escribe tan bien que gana concursos`,
-    ],
+    texto:  `Has hecho tantas cosas que nunca pensaste hacer con alguien, y lo valoro cada día.`,
   },
 };
