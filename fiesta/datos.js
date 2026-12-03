@@ -5,7 +5,7 @@
 window.FIESTA = {
   nombre: "Fiesta de Cierre de Año",
   // Cuántas entradas se pueden comprar de una vez
-  maxPorCompra: 6,
+  maxPorCompra: 4,
 
   bajada: "Despedimos el año como mejor sabemos: entre libros, música y la silla de al lado ocupada. Dos fiestas, dos ciudades.",
 
@@ -86,9 +86,8 @@ window.FIESTA = {
   // mpLink de cada tramo (un botón por entrada) o, si tampoco hay, se le avisa
   // que le escribiremos por WhatsApp.
   // Se escribe el monto sin puntos, entre comillas: "20000": "https://mpago.la/...".
-  // Montos posibles con hasta 6 entradas: 6000, 8000, 12000, 14000, 16000,
-  // 18000, 20000, 22000, 24000, 26000, 28000, 30000, 32000, 34000, 36000,
-  // 38000, 40000, 42000, 44000, 46000, 48000, 60000 y 72000.
+  // Montos posibles con hasta 4 entradas: 6000, 8000, 12000, 14000, 16000,
+  // 18000, 20000, 22000, 24000, 26000, 28000, 30000, 32000, 36000 y 48000.
   linksPorTotal: {
   },
 
@@ -105,9 +104,7 @@ window.FIESTA = {
 
   preguntas: [
     { p: "¿Tengo que llevar un libro?", r: "No es obligatorio. Si quieres, trae el que estés leyendo; si no, nosotros llevaremos libros para prestarte durante la lectura silenciosa." },
-    { p: "¿Puedo comprar entradas para otra persona?", r: "Sí. Puedes comprar varias entradas en una sola compra (hasta 6) para venir con amigos, pareja o familia. Cada entrada participa en el sorteo." },
-    { p: "¿Las dos fiestas son iguales?", r: "Sí, misma propuesta y mismos precios: una el sábado en Viña del Mar y otra el domingo en Santiago. Elige la que te quede más cerca." },
-    { p: "¿Cuándo queda confirmada mi entrada?", r: "Cuando completas el pago. Si no se paga en 24 horas, el cupo vuelve a quedar disponible." },
-    { p: "¿Puedo devolver mi entrada?", r: "Escríbenos a contacto@matchbook.cl o por Instagram a @matchbook.cl y lo vemos caso a caso." }
+    { p: "¿Puedo comprar entradas para otra persona?", r: "Sí. Puedes comprar varias entradas en una sola compra (hasta 4) para venir con amigos, pareja o familia. Cada entrada participa en el sorteo." },
+    { p: "¿Las dos fiestas son iguales?", r: "Sí, misma propuesta y mismos precios: una el sábado en Viña del Mar y otra el domingo en Santiago. Elige la que te quede más cerca." }
   ]
 };
