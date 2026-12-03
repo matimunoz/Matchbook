@@ -76,9 +76,9 @@ window.FIESTA = {
   // mismo para ambas ciudades). Mientras esté vacío, la persona igual aparta
   // su entrada y se le avisa que le escribiremos con los datos de pago.
   tramos: [
-    { nombre: "Preventa 1", precio: 6000,  hasta: 5,  hastaFecha: "2026-12-14T00:00:00-03:00", nota: "Solo las primeras 5",          mpLink: "" },
-    { nombre: "Preventa 2", precio: 8000,  hasta: 35, hastaFecha: "2026-12-14T00:00:00-03:00", nota: "Hasta el 13 de diciembre",        mpLink: "" },
-    { nombre: "General",    precio: 12000, hasta: 35,                                          nota: "Desde el 14 de diciembre",        mpLink: "" }
+    { nombre: "Preventa 1", precio: 6000,  hasta: 5,  hastaFecha: "2026-12-14T00:00:00-03:00", nota: "Solo las primeras 5",          mpLink: "https://mpago.la/2nn7FnL" },
+    { nombre: "Preventa 2", precio: 8000,  hasta: 35, hastaFecha: "2026-12-14T00:00:00-03:00", nota: "Hasta el 13 de diciembre",        mpLink: "https://mpago.la/2KQ1shs" },
+    { nombre: "General",    precio: 12000, hasta: 35,                                          nota: "Desde el 14 de diciembre",        mpLink: "https://mpago.la/2912ary" }
   ],
 
   // Links de Mercado Pago por MONTO TOTAL de la compra. Si existe el link del
@@ -88,7 +88,22 @@ window.FIESTA = {
   // Se escribe el monto sin puntos, entre comillas: "20000": "https://mpago.la/...".
   // Montos posibles con hasta 4 entradas: 6000, 8000, 12000, 14000, 16000,
   // 18000, 20000, 22000, 24000, 26000, 28000, 30000, 32000, 36000 y 48000.
+  // 26000 y 28000 no tienen link propio todavía: esas compras pagan con un
+  // botón por entrada (los mpLink de cada tramo).
   linksPorTotal: {
+    "6000":  "https://mpago.la/2nn7FnL",
+    "8000":  "https://mpago.la/2KQ1shs",
+    "12000": "https://mpago.la/2912ary",
+    "14000": "https://mpago.la/2Fc5xJx",
+    "16000": "https://mpago.la/2oWvToe",
+    "18000": "https://mpago.la/1VEy4Uf",
+    "20000": "https://mpago.la/1Um19yr",
+    "22000": "https://mpago.la/14PFJCo",
+    "24000": "https://mpago.la/2uZYjXj",
+    "30000": "https://mpago.la/2Beb1oo",
+    "32000": "https://mpago.la/2g4K13U",
+    "36000": "https://mpago.la/2XDpSLj",
+    "48000": "https://mpago.la/1cbRyvA"
   },
 
   // Qué habrá. Cada línea es una tarjeta.
