@@ -55,10 +55,10 @@ window.FIESTA = {
       region: "Región Metropolitana",
       fechaTexto: "Domingo 20 de diciembre",
       fechaCorta: "Dom 20 dic",
-      horaTexto: "Hora por confirmar",
+      horaTexto: "17:00 hrs",
       inicio: "2026-12-20T17:00:00-03:00",
-      lugar: "Lugar por confirmar",
-      mapa: "",
+      lugar: "Velvet Bar, Providencia",
+      mapa: "https://www.google.com/maps/search/?api=1&query=Velvet+Bar+Providencia+Santiago",
       cupoTotal: 35,
       musico: { nombre: "", foto: "", estilo: "", texto: "", escuchar: "", spotify: "", instagram: "" }
     }
