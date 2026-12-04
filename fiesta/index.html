@@ -152,6 +152,35 @@
   .campo input{width:100%;font-family:var(--sans);font-size:1rem;padding:12px 14px;border-radius:12px;
                border:1.5px solid rgba(19,41,63,.2);background:#fff;color:var(--tinta)}
   .campo input:focus{outline:none;border-color:var(--ambar);box-shadow:0 0 0 3px rgba(245,169,59,.25)}
+  /* Sesión de Matchbook: datos ya rellenados */
+  .cuenta-aviso{font-size:.88rem;color:var(--tinta-suave);background:rgba(94,122,82,.1);border-radius:12px;padding:10px 14px;margin-bottom:16px}
+  .cuenta-aviso button,.quien button,.invita-ok button,.entrar-panel .e-cancelar{background:none;border:none;cursor:pointer;font-family:var(--sans);font-weight:800;color:var(--hoja);text-decoration:underline;font-size:inherit;padding:0}
+  .quien{display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(94,122,82,.1);border:1px solid rgba(94,122,82,.3);border-radius:14px;padding:12px 14px;margin-bottom:16px}
+  .quien b{display:block;color:var(--noche)}
+  .quien span{font-size:.84rem;color:var(--tinta-suave);overflow-wrap:anywhere}
+  .entrar-panel{border:1.5px solid rgba(94,122,82,.35);border-radius:16px;padding:16px;margin-bottom:16px}
+  .entrar-panel .e-acciones{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .entrar-panel .e-acciones .btn{width:auto;padding:11px 22px;font-size:.92rem}
+  .entrar-panel .e-err{color:#B3412A;font-weight:700;font-size:.86rem;margin:0 0 10px;min-height:0}
+  .entrar-panel .e-err:empty{display:none}
+
+  /* Código de invitación (igual que en la reserva de clubes) */
+  .invita{margin:4px 0 14px}
+  .invita-check{display:flex;align-items:center;gap:10px;cursor:pointer;font-weight:800;font-size:.86rem;color:var(--noche);user-select:none}
+  .invita-check input{width:18px;height:18px;margin:0;accent-color:var(--hoja);cursor:pointer}
+  .invita-campo{margin-top:10px}
+  .invita-fila{display:flex;gap:8px}
+  .invita-fila input{flex:1;min-width:0;font-family:var(--sans);font-size:1rem;padding:12px 14px;border-radius:12px;border:1.5px solid rgba(19,41,63,.2);background:#fff;text-transform:uppercase;letter-spacing:.06em}
+  .invita-fila input::placeholder{text-transform:none;letter-spacing:normal}
+  .btn-invita{flex:0 0 auto;min-width:92px;border:1.5px solid var(--hoja);background:#fff;color:var(--hoja);border-radius:12px;padding:0 18px;cursor:pointer;font-family:var(--sans);font-weight:800;font-size:.86rem}
+  .btn-invita:hover:not(:disabled){background:var(--hoja);color:#fff}
+  .btn-invita:disabled{opacity:.55;cursor:default}
+  .invita-err{color:#B3412A;font-weight:700;font-size:.84rem;margin-top:6px}
+  .invita-err:empty{display:none}
+  .invita-ok{display:flex;align-items:center;gap:12px;background:rgba(94,122,82,.12);border:1px solid rgba(94,122,82,.35);border-radius:14px;padding:12px 14px;margin-top:10px}
+  .invita-ok span{flex:1;font-family:var(--serif);font-size:.9rem;color:var(--noche)}
+  .invita-ok button{font-size:.78rem}
+
   .cantidad{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:6px 0 4px}
   .cantidad .c-txt{font-weight:800;font-size:.86rem;color:var(--noche)}
   .cantidad .c-txt small{display:block;font-weight:600;color:var(--tinta-suave);font-size:.76rem}
@@ -280,19 +309,61 @@
       <h3>Compra tus entradas</h3>
       <p class="sub" id="formSub">Una entrada por persona. Completa tus datos y luego paga con Mercado Pago.</p>
       <form id="formEntrada" novalidate>
-        <div class="campo">
-          <label for="inNombre">Nombre y apellido</label>
-          <input id="inNombre" autocomplete="name" required>
+        <!-- Sin sesión: invitación a entrar. Con sesión: los datos en una línea. -->
+        <p class="cuenta-aviso" id="cuentaAviso" hidden>¿Tienes cuenta en Matchbook? <button type="button" id="btnEntrar">Entra</button> y no tienes que escribir tus datos.</p>
+        <div class="entrar-panel" id="entrarPanel" hidden>
+          <div class="campo">
+            <label for="auMail">Correo de tu cuenta</label>
+            <input id="auMail" type="email" autocomplete="email" placeholder="tu@correo.cl">
+          </div>
+          <div class="campo">
+            <label for="auClave">Contraseña</label>
+            <input id="auClave" type="password" autocomplete="current-password">
+          </div>
+          <p class="e-err" id="auErr"></p>
+          <div class="e-acciones">
+            <button type="button" class="btn btn-sol" id="auBtn">Entrar</button>
+            <button type="button" class="e-cancelar" id="auCancelar">Mejor escribo mis datos</button>
+          </div>
         </div>
-        <div class="campo">
-          <label for="inEmail">Correo</label>
-          <input id="inEmail" type="email" autocomplete="email" placeholder="tu@correo.cl" required>
+        <div class="quien" id="quien" hidden>
+          <div><b id="quienNombre"></b><span id="quienContacto"></span></div>
+          <button type="button" id="quienCambiar">Cambiar</button>
         </div>
-        <div class="campo">
-          <label for="inFono">WhatsApp</label>
-          <input id="inFono" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678" required>
+
+        <div id="camposPersonales">
+          <div class="campo">
+            <label for="inNombre">Nombre y apellido</label>
+            <input id="inNombre" autocomplete="name" required>
+          </div>
+          <div class="campo">
+            <label for="inEmail">Correo</label>
+            <input id="inEmail" type="email" autocomplete="email" placeholder="tu@correo.cl" required>
+          </div>
+          <div class="campo">
+            <label for="inFono">WhatsApp</label>
+            <input id="inFono" type="tel" autocomplete="tel" placeholder="+56 9 1234 5678" required>
+          </div>
         </div>
         <input class="trampa" type="text" id="inWeb" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+        <div class="invita">
+          <label class="invita-check">
+            <input type="checkbox" id="chkInvita">
+            <span>Tengo un código de invitación</span>
+          </label>
+          <div class="invita-campo" id="fCodigo" hidden>
+            <div class="invita-fila">
+              <input id="inCodigo" type="text" aria-label="Código de invitación" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="Escríbelo aquí">
+              <button type="button" class="btn-invita" id="btnInvita">Aplicar</button>
+            </div>
+            <p class="invita-err" id="invitaErr"></p>
+          </div>
+          <div class="invita-ok" id="invitaOk" hidden>
+            <span>🎟️ <b id="invitaCual"></b> aplicado. Tu entrada va por nuestra cuenta: no hay nada que pagar.</span>
+            <button type="button" id="invitaQuitar">Quitar</button>
+          </div>
+        </div>
 
         <div class="cantidad">
           <span class="c-txt">Entradas<small id="cMax">Hasta 4 por compra</small></span>
@@ -340,6 +411,8 @@
   <a href="https://www.instagram.com/matchbook.cl/" target="_blank" rel="noopener">@matchbook.cl</a> · contacto@matchbook.cl · pagos con Mercado Pago
 </footer>
 
+<!-- Sesión de Matchbook (la misma cuenta de la home: se comparte en matchbook.cl) -->
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
 <script src="/fiesta/datos.js"></script>
 <script>
 (function(){
@@ -573,15 +646,27 @@
         : "Se llenó. Escríbenos a @matchbook.cl por si se libera algún cupo.";
     }
 
-    $("formSub").textContent = `Para ${sel.ciudad}, ${sel.fechaTexto.toLowerCase()}. Completa tus datos y luego paga con Mercado Pago.`;
-    const tope = maxCompra(sel);
+    $("formSub").textContent = INVITACION
+      ? `Para ${sel.ciudad}, ${sel.fechaTexto.toLowerCase()}.`
+      : `Para ${sel.ciudad}, ${sel.fechaTexto.toLowerCase()}. Completa tus datos y luego paga con Mercado Pago.`;
+    // Una invitación vale por una entrada
+    if(INVITACION) cantidad = 1;
+    const tope = INVITACION ? 1 : maxCompra(sel);
     cantidad = Math.min(Math.max(1, cantidad), tope);
     $("cNum").textContent = cantidad;
     $("cMenos").disabled = cantidad <= 1;
     $("cMas").disabled = cantidad >= tope;
-    $("cMax").textContent = tope < (F.maxPorCompra || 1) ? `Quedan ${tope}` : `Hasta ${F.maxPorCompra} por compra`;
+    $("cMax").textContent = INVITACION ? "Una por invitación"
+      : tope < (F.maxPorCompra || 1) ? `Quedan ${tope}` : `Hasta ${F.maxPorCompra} por compra`;
+    $("notaPago").style.display = INVITACION ? "none" : "";
+    $("btnComprar").textContent = INVITACION ? "Confirmar mi entrada →" : "Continuar al pago →";
 
-    if(actual){
+    if(actual && INVITACION){
+      $("resDesglose").innerHTML = "";
+      $("resTramo").textContent = `Invitación · ${sel.ciudad}`;
+      $("resPrecio").textContent = clp(0);
+      $("btnComprar").disabled = false;
+    } else if(actual){
       const lista = entradasDe(sel, cantidad);
       const grupos = agrupar(lista);
       const total = lista.reduce((s, t) => s + t.precio, 0);
@@ -664,6 +749,12 @@
   const CARGA = Date.now();
   $("formEntrada").addEventListener("submit", async e => {
     e.preventDefault();
+    // Si escribieron un código y no alcanzaron a apretar "Aplicar", se aplica
+    // acá. Nadie debería terminar pagando por no haber visto ese botón.
+    if(!INVITACION && $("chkInvita").checked && $("inCodigo").value.trim()){
+      await aplicarCodigo();
+      if(!INVITACION){ $("inCodigo").focus(); return; }
+    }
     const err = $("fError");
     const nombre = $("inNombre").value.trim();
     const email = $("inEmail").value.trim();
@@ -671,19 +762,22 @@
     const mal = m => { err.textContent = m; err.style.display = "block"; };
     err.style.display = "none";
 
-    if(nombre.split(/\s+/).length < 2) return mal("Escribe tu nombre y apellido.");
-    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return mal("Revisa tu correo.");
-    if(fono.replace(/\D/g,"").length < 8) return mal("Revisa tu número de WhatsApp.");
+    // Si algo falla, se abren los campos (por si estaban resumidos) para que se vea
+    const malDato = m => { mostrarCampos(false); mal(m); };
+    if(nombre.split(/\s+/).length < 2) return malDato("Escribe tu nombre y apellido.");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return malDato("Revisa tu correo.");
+    if(fono.replace(/\D/g,"").length < 8) return malDato("Revisa tu número de WhatsApp.");
 
     // Bots: campo trampa lleno o envío instantáneo. Se les muestra éxito sin anotar nada.
     const bot = $("inWeb").value.trim() || Date.now() - CARGA < 3000;
 
     const f = sel;
     if(!tramoDe(f) || terminada(f)) { pintar(); return; }
-    const lista = entradasDe(f, cantidad);
+    const invitado = INVITACION;
+    const lista = entradasDe(f, invitado ? 1 : cantidad);
     if(!lista.length) { pintar(); return; }
     const n = lista.length;
-    const total = lista.reduce((s, t) => s + t.precio, 0);
+    const total = invitado ? 0 : lista.reduce((s, t) => s + t.precio, 0);
 
     const btn = $("btnComprar");
     btn.disabled = true; btn.textContent = n > 1 ? "Apartando tus entradas…" : "Apartando tu entrada…";
@@ -701,25 +795,29 @@
             body: JSON.stringify({
               nombre, email, telefono: fono,
               club: F.nombre,
-              libro: "Entrada " + t.nombre + (n > 1 ? ` (${i+1} de ${n})` : ""),
+              libro: invitado ? "Entrada con invitación" : "Entrada " + t.nombre + (n > 1 ? ` (${i+1} de ${n})` : ""),
               fecha: f.fechaTexto,
               lugar: f.lugar + ", " + f.ciudad,
               codigo: n > 1 ? `${codigo}-${i+1}` : codigo,
-              precio: clp(t.precio)
+              precio: invitado ? "INVITACIÓN · " + invitado : clp(t.precio)
             })
           });
         }catch(e){ console.warn("Entrada:", e); }
       }
-      if(typeof gtag === "function") gtag("event","compra_entrada_fiesta",{ciudad:f.ciudad,cantidad:n,value:total,currency:"CLP"});
+      if(typeof gtag === "function") gtag("event","compra_entrada_fiesta",{ciudad:f.ciudad,cantidad:n,value:total,currency:"CLP",invitacion:!!invitado});
+      guardarEnCuenta(nombre, fono);
     }
 
     vendidas[f.id] += n;
     cantidad = 1;
     btn.textContent = "Continuar al pago →";
     ["inNombre","inEmail","inFono"].forEach(i => $(i).value = "");
+    reiniciarInvita();
+    autocompletar();       // con sesión, la próxima compra ya viene rellenada
     $("cajaForm").hidden = true;
     $("cajaOk").hidden = false;
-    $("okTitulo").textContent = n > 1 ? "¡Tus entradas están apartadas!" : "¡Tu entrada está apartada!";
+    $("okTitulo").textContent = invitado ? "¡Nos vemos en la fiesta!"
+      : n > 1 ? "¡Tus entradas están apartadas!" : "¡Tu entrada está apartada!";
     $("okCodigo").textContent = codigo;
     const donde = f.lugar.includes("por confirmar") ? f.ciudad : `${f.lugar}, ${f.ciudad}`;
     const hora = f.horaTexto.includes("por confirmar") ? "" : ` a las ${f.horaTexto}`;
@@ -727,9 +825,18 @@
     const cuanto = n > 1 ? `${que} (${clp(total)} en total)` : `tu entrada ${lista[0].nombre} (${clp(total)})`;
     $("okDetalle").textContent = `${nombre.split(" ")[0]}, apartamos ${cuanto} para el ${f.fechaTexto.toLowerCase()}${hora} en ${donde}.`;
 
+    // Con invitación no hay nada que pagar: la entrada queda confirmada al tiro.
+    $("okPaso").style.display = invitado ? "none" : "";
+    $("okNota").textContent = invitado
+      ? "Te escribiremos antes de la fiesta con los últimos detalles."
+      : "Si el pago no se completa en 24 horas, el cupo vuelve a quedar disponible.";
+    if(invitado){
+      $("okDetalle").textContent = `${nombre.split(" ")[0]}, tu entrada con invitación para el ${f.fechaTexto.toLowerCase()}${hora} en ${donde} ya está confirmada.`;
+      $("okPagos").innerHTML = "";
+    }
     // Pago: los links de Mercado Pago son de monto fijo, uno por precio.
     // Con una entrada va un botón; con varias, un botón por entrada.
-    if(linkTotal(total)){
+    else if(linkTotal(total)){
       $("okPaso").textContent = n > 1 ? "Completa el pago para confirmarlas:" : "Completa el pago para confirmarla:";
       $("okPagos").innerHTML = `<a class="btn btn-sol" href="${esc(linkTotal(total))}" target="_blank" rel="noopener">Pagar ${clp(total)} con Mercado Pago</a>`;
     } else if(lista.every(t => t.mpLink)){
@@ -743,6 +850,142 @@
     pintar();
     $("cajaOk").scrollIntoView({behavior:"smooth", block:"center"});
   });
+
+  // ---------- código de invitación ----------
+  // Igual que en la reserva de clubes: el código no vive en esta página (cualquiera
+  // lo leería en el código fuente). Se le pregunta al Apps Script si es válido.
+  let INVITACION = null;   // el código ya validado, o null si se paga normal
+
+  function validarCodigo(codigo){
+    return new Promise(resolve => {
+      const cb = "mbCod_" + Math.random().toString(36).slice(2);
+      const sc = document.createElement("script");
+      let listo = false;
+      const limpiar = () => { window[cb] = () => {}; sc.remove(); };
+      window[cb] = d => { listo = true; resolve(!!(d && d.valido)); limpiar(); };
+      sc.onerror = () => { if(!listo){ resolve(null); limpiar(); } };
+      sc.src = APPS_SCRIPT_URL + "?action=validarcodigo&callback=" + cb
+             + "&codigo=" + encodeURIComponent(codigo) + "&_=" + Date.now();
+      document.head.appendChild(sc);
+      setTimeout(() => { if(!listo){ resolve(null); limpiar(); } }, 12000);
+    });
+  }
+
+  async function aplicarCodigo(){
+    const input = $("inCodigo"), btn = $("btnInvita"), err = $("invitaErr");
+    const codigo = input.value.trim();
+    err.textContent = "";
+    if(!codigo){ err.textContent = "Escribe el código que te pasaron."; input.focus(); return; }
+    btn.disabled = true; btn.textContent = "…";
+    const ok = await validarCodigo(codigo);
+    btn.disabled = false; btn.textContent = "Aplicar";
+    if(ok === null){ err.textContent = "No pudimos verificar el código ahora. Intenta de nuevo."; return; }
+    if(!ok){ err.textContent = "Ese código no es válido o ya no está activo. Si prefieres pagar, desmarca la casilla."; input.select(); return; }
+    // Normalizado, para que en la planilla quede siempre escrito igual
+    INVITACION = codigo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+    $("invitaCual").textContent = INVITACION;
+    $("fCodigo").hidden = true;
+    $("invitaOk").hidden = false;
+    pintar();
+  }
+
+  function reiniciarInvita(){
+    INVITACION = null;
+    $("chkInvita").checked = false;
+    $("fCodigo").hidden = true;
+    $("inCodigo").value = "";
+    $("invitaErr").textContent = "";
+    $("invitaOk").hidden = true;
+    pintar();
+  }
+
+  $("chkInvita").onchange = e => {
+    if(e.target.checked){ $("fCodigo").hidden = false; $("inCodigo").focus(); }
+    else reiniciarInvita();
+  };
+  $("btnInvita").onclick = aplicarCodigo;
+  $("invitaQuitar").onclick = () => { reiniciarInvita(); $("chkInvita").focus(); };
+  $("inCodigo").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); aplicarCodigo(); } });
+  $("inCodigo").addEventListener("input", () => { $("invitaErr").textContent = ""; });
+
+  // ---------- sesión de Matchbook ----------
+  // La cuenta es la misma de la home (Netlify Identity guarda la sesión para
+  // todo matchbook.cl). Con sesión, nombre, correo y teléfono se rellenan solos
+  // y, si están completos, se resumen en una línea con "Cambiar".
+  let USUARIO = null;
+  const ID = () => window.netlifyIdentity;
+
+  function autocompletar(){
+    const sinSesion = !USUARIO;
+    $("cuentaAviso").hidden = !sinSesion || !$("entrarPanel").hidden;
+    if(sinSesion){ $("quien").hidden = true; $("camposPersonales").hidden = false; return; }
+    $("entrarPanel").hidden = true;
+    const md = USUARIO.user_metadata || {};
+    if(!$("inNombre").value && md.full_name) $("inNombre").value = md.full_name;
+    if(!$("inEmail").value) $("inEmail").value = USUARIO.email || "";
+    if(!$("inFono").value && md.telefono) $("inFono").value = md.telefono;
+    const nom = $("inNombre").value.trim(), mail = $("inEmail").value.trim(), fono = $("inFono").value.trim();
+    const completo = nom.split(/\s+/).length >= 2 && mail && fono.replace(/\D/g,"").length >= 8;
+    $("quienNombre").textContent = nom;
+    // Correo y teléfono por separado, para que el número no se corte a la mitad
+    $("quienContacto").innerHTML = `${esc(mail)} · <span style="white-space:nowrap">${esc(fono)}</span>`;
+    $("quien").hidden = !completo;
+    $("camposPersonales").hidden = completo;
+  }
+  function mostrarCampos(enfocar){
+    $("quien").hidden = true;
+    $("camposPersonales").hidden = false;
+    if(enfocar !== false) $("inNombre").focus();
+  }
+  $("quienCambiar").onclick = () => mostrarCampos();
+
+  // Guarda nombre y teléfono en la cuenta para no volver a pedirlos (como la home)
+  function guardarEnCuenta(nombre, fono){
+    const u = USUARIO && ID() && ID().currentUser();
+    if(!u) return;
+    const md = u.user_metadata || {};
+    if(md.full_name === nombre && md.telefono === fono) return;
+    u.update({ data: Object.assign({}, md, { full_name: nombre, telefono: fono }) })
+     .then(nu => { USUARIO = nu; }).catch(() => {});
+  }
+
+  // Entrar desde el mismo formulario, sin salir de la página
+  $("btnEntrar").onclick = () => {
+    $("entrarPanel").hidden = false;
+    $("cuentaAviso").hidden = true;
+    $("auErr").textContent = "";
+    if(!$("auMail").value) $("auMail").value = $("inEmail").value.trim();
+    $("auMail").focus();
+  };
+  $("auCancelar").onclick = () => { $("entrarPanel").hidden = true; autocompletar(); $("inNombre").focus(); };
+  async function entrar(){
+    const mail = $("auMail").value.trim(), clave = $("auClave").value, err = $("auErr"), btn = $("auBtn");
+    const g = ID() && ID().gotrue;
+    if(!g){ ID() && ID().open("login"); return; }
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)){ err.textContent = "Escribe un correo válido."; return; }
+    if(!clave){ err.textContent = "Escribe tu contraseña."; return; }
+    btn.disabled = true; btn.textContent = "Entrando…"; err.textContent = "";
+    try{
+      USUARIO = await g.login(mail, clave, true);
+      $("auClave").value = "";
+      autocompletar();
+    }catch(e){
+      const txt = String((e && (e.message || e.error_description || e.json && e.json.error_description)) || e);
+      err.textContent = /not confirmed/i.test(txt) ? "Todavía no confirmas tu correo. Busca el mensaje que te enviamos."
+        : /network|failed to fetch/i.test(txt) ? "Problema de conexión. Revisa tu internet."
+        : "Correo o contraseña incorrectos.";
+    }
+    btn.disabled = false; btn.textContent = "Entrar";
+  }
+  $("auBtn").onclick = entrar;
+  $("auClave").addEventListener("keydown", e => { if(e.key === "Enter"){ e.preventDefault(); entrar(); } });
+
+  if(ID()){
+    ID().on("init", u => { USUARIO = u || null; autocompletar(); });
+    ID().on("login", u => { USUARIO = u; ID().close(); autocompletar(); });
+    ID().on("logout", () => { USUARIO = null; autocompletar(); });
+  }
+  autocompletar();
 
   $("cMenos").onclick = () => { cantidad--; pintar(); };
   $("cMas").onclick = () => { cantidad++; pintar(); };
