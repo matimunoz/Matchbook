@@ -46,7 +46,7 @@ window.FIESTA = {
         texto: "Violoncellista, compositora y docente de Puerto Varas, radicada en Viña del Mar. Formada en la PUCV, cruza la música de cámara con creaciones inspiradas en el territorio. En 2026 fue compositora residente de la Orquesta Sinfónica de Antofagasta.",
         escuchar: "",
         spotify: "https://open.spotify.com/playlist/3E8iDweb4nKPfkKDLN3awF",
-        instagram: ""
+        instagram: "camiferle"
       }
     },
     {
