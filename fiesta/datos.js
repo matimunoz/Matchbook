@@ -100,6 +100,8 @@ window.FIESTA = {
     "20000": "https://mpago.la/1Um19yr",
     "22000": "https://mpago.la/14PFJCo",
     "24000": "https://mpago.la/2uZYjXj",
+    "26000": "https://mpago.la/1SiYKwi",
+    "28000": "https://mpago.la/1k9cQD5",
     "30000": "https://mpago.la/2Beb1oo",
     "32000": "https://mpago.la/2g4K13U",
     "36000": "https://mpago.la/2XDpSLj",
