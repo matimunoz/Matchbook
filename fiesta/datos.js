@@ -125,7 +125,7 @@ window.FIESTA = {
   ],
 
   foto: "/registros/fiesta-estrella-negra.jpg",
-  fotoPie: "Así fue nuestra última Fiesta de Lectura, en el Club de Jazz Estrella Negra.",
+  fotoPie: "Una de nuestras Fiestas de Lectura, en el Club de Jazz Estrella Negra.",
 
   preguntas: [
     { p: "¿Tengo que llevar un libro?", r: "No es obligatorio. Si quieres, trae el que estés leyendo; si no, nosotros llevaremos libros para prestarte durante la lectura silenciosa." },
