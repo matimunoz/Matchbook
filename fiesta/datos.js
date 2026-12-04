@@ -60,7 +60,15 @@ window.FIESTA = {
       lugar: "Velvet Bar, Providencia",
       mapa: "https://www.google.com/maps/search/?api=1&query=Velvet+Bar+Providencia+Santiago",
       cupoTotal: 35,
-      musico: { nombre: "", foto: "", estilo: "", texto: "", escuchar: "", spotify: "", instagram: "" }
+      musico: {
+        nombre: "Joaquín Fuentes",
+        foto: "/fiesta/musicos/joaquin-fuentes.jpg",
+        estilo: "Piano y composición",
+        texto: "Pianista y compositor nacido en Viña del Mar y radicado en Santiago. Autodidacta, se formó en las jam sessions santiaguinas y cruza el jazz con el rock progresivo y la música contemporánea. Su disco más reciente es Quinta Temporada (2025), y en 2025 tocó en el Clubnight de Jazzahead! en Bremen, Alemania.",
+        escuchar: "",
+        spotify: "https://open.spotify.com/artist/7utRpzJu9mCUZ2PVgysdBt",
+        instagram: "joaquin.fuentes.romero"
+      }
     }
   ],
 
