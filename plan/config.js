@@ -20,13 +20,23 @@ const PERSONAS = ['Alyn', 'Matías'];
 // Período del plan. Las fechas de este año se muestran sin el año.
 const PERIODO = { desde: '2027-01', hasta: '2027-06' };
 
-// Color de cada frente, por su prefijo. Un frente nuevo sin color usa el gris.
-// N = Nuevos pacientes · A = Ampliación de oferta · R = Reducción de costos · O = Otros
-const COLORES_FRENTE = {
-  N: '#45856A',
-  A: '#5B7DAE',
-  R: '#A35F78',
-  O: '#8A8270',
+// Color de cada frente, según el orden en que aparecen en la hoja
+// (el primero toma el primer color, y así). Si hay más frentes, se repiten.
+const PALETA_FRENTES = ['#45856A', '#5B7DAE', '#A35F78', '#B0823A', '#6F8A3A', '#3F8F8F'];
+
+// Escala de color de esfuerzo e impacto. Poco esfuerzo es bueno (verde) y
+// mucho esfuerzo cuesta (terracota); el impacto va de gris a azul intenso.
+const COLORES_NIVEL = {
+  esfuerzo: {
+    Bajo:  { c: '#3F8A5E', bg: '#E3F2E7' },
+    Medio: { c: '#B07A1E', bg: '#FBF0DC' },
+    Alto:  { c: '#B4533F', bg: '#FAE6E1' },
+  },
+  impacto: {
+    Bajo:  { c: '#7D8B93', bg: '#EEF1F3' },
+    Medio: { c: '#4F7DB0', bg: '#E5EDF7' },
+    Alto:  { c: '#2B5795', bg: '#D9E4F4' },
+  },
 };
 
 // Matriz esfuerzo‑impacto. Las cuatro esquinas son los cuadrantes; lo que

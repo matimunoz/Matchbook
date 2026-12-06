@@ -252,6 +252,51 @@
   .hoja textarea { resize: vertical; line-height: 1.4; }
   .hoja input:focus, .hoja textarea:focus { outline: none; border-color: var(--g2); }
   .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dos > * { min-width: 0; }
+
+  /* Fechas: el input nativo de iPhone ignora el ancho si no se le quita la apariencia */
+  .fecha { position: relative; }
+  .hoja .fecha input {
+    -webkit-appearance: none; appearance: none; min-width: 0; width: 100%; height: 48px;
+    font-family: system-ui, -apple-system, sans-serif; font-size: .95rem; text-align: left;
+    padding: 0 34px 0 40px; position: relative;
+    background: var(--g5) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='18' fill='none' stroke='%2345856A' stroke-width='1.6' stroke-linecap='round'%3E%3Crect x='2.5' y='3.5' width='13' height='12' rx='2.5'/%3E%3Cpath d='M2.5 7.5h13M6 2v3M12 2v3'/%3E%3C/svg%3E") no-repeat 13px center;
+  }
+  .hoja .fecha input::-webkit-date-and-time-value { text-align: left; }
+  /* En el computador, todo el campo abre el calendario */
+  .hoja .fecha input::-webkit-calendar-picker-indicator {
+    position: absolute; inset: 0; width: auto; height: auto; opacity: 0; cursor: pointer;
+  }
+  .fecha-ph {
+    position: absolute; left: 40px; top: 50%; transform: translateY(-50%);
+    color: var(--t3); font-size: .92rem; pointer-events: none; display: none;
+  }
+  .fecha.vacia .fecha-ph { display: block; }
+  .fecha.vacia input { color: transparent; }
+  .fecha-x {
+    position: absolute; right: 6px; top: 50%; transform: translateY(-50%); z-index: 2;
+    width: 28px; height: 28px; border-radius: 50%; border: none; background: rgba(42,80,64,.08);
+    color: var(--t2); font-size: .75rem; cursor: pointer;
+  }
+  .fecha.vacia .fecha-x { display: none; }
+
+  /* Esfuerzo e impacto: barritas de nivel y color según la escala */
+  .barras { display: inline-flex; align-items: flex-end; gap: 2px; height: 12px; }
+  .barras i { width: 4px; border-radius: 1.5px; background: rgba(42,80,64,.16); }
+  .barras i:nth-child(1) { height: 5px; } .barras i:nth-child(2) { height: 8.5px; } .barras i:nth-child(3) { height: 12px; }
+  .barras.n1 i:nth-child(-n+1), .barras.n2 i:nth-child(-n+2), .barras.n3 i { background: var(--n); }
+  .seg.nivel button { gap: 8px; font-size: .86rem; padding: 10px 6px; }
+  .seg.nivel button.on { background: var(--n); border-color: var(--n); color: #fff; }
+  .seg.nivel button.on .barras i { background: rgba(255,255,255,.35); }
+  .seg.nivel button.on .barras.n1 i:nth-child(-n+1), .seg.nivel button.on .barras.n2 i:nth-child(-n+2),
+  .seg.nivel button.on .barras.n3 i { background: #fff; }
+  .cuadrante-prev {
+    display: flex; align-items: center; gap: 8px; margin: -2px 0 16px; padding: 10px 14px;
+    border-radius: var(--rsm); font-size: .84rem; color: var(--t2); background: var(--q, var(--g5));
+  }
+  .cuadrante-prev b { color: var(--qc, var(--g1)); }
+  .tag.niv { display: inline-flex; align-items: center; gap: 5px; background: var(--nb); color: var(--n); font-weight: 600; }
+
   .seg { display: flex; gap: 6px; flex-wrap: wrap; }
   .seg button {
     flex: 1; min-width: 64px; border: 1.5px solid var(--g4); background: var(--g5); border-radius: 50px;
@@ -260,7 +305,7 @@
   }
   .seg button.on { border-color: var(--g2); background: var(--g2); color: #fff; font-weight: 600; }
   .dos .seg button { min-width: 0; padding: 9px 4px; font-size: .78rem; }
-  .seg.frentes button { flex: 1 1 45%; justify-content: flex-start; padding-left: 12px; }
+  .seg.frentes button { flex: 1 1 45%; justify-content: flex-start; padding-left: 12px; text-align: left; line-height: 1.25; }
   .seg.frentes button.on { background: var(--c); border-color: var(--c); }
   .seg.frentes button.on .punto { background: #fff; }
   .seg.ayuda button.on[data-val="Sí"] { background: var(--ayuda); border-color: var(--ayuda); }
@@ -334,13 +379,18 @@
       <textarea id="fAccion" rows="2" maxlength="300" placeholder="Qué hay que hacer"></textarea>
     </label>
     <div class="dos">
-      <label class="campo"><span>Inicio</span><input id="fInicio" type="date" /></label>
-      <label class="campo"><span>Fecha límite</span><input id="fLimite" type="date" /></label>
+      <div class="campo"><span>Inicio</span>
+        <div class="fecha"><input id="fInicio" type="date" aria-label="Fecha de inicio" /><span class="fecha-ph">Sin fecha</span>
+          <button type="button" class="fecha-x" data-limpiar="fInicio" aria-label="Quitar fecha de inicio">✕</button></div>
+      </div>
+      <div class="campo"><span>Fecha límite</span>
+        <div class="fecha"><input id="fLimite" type="date" aria-label="Fecha límite" /><span class="fecha-ph">Sin fecha</span>
+          <button type="button" class="fecha-x" data-limpiar="fLimite" aria-label="Quitar fecha límite">✕</button></div>
+      </div>
     </div>
-    <div class="dos">
-      <div class="campo"><span>Esfuerzo</span><div class="seg" data-campo="esfuerzo"></div></div>
-      <div class="campo"><span>Impacto</span><div class="seg" data-campo="impacto"></div></div>
-    </div>
+    <div class="campo"><span>Esfuerzo</span><div class="seg nivel" data-campo="esfuerzo"></div></div>
+    <div class="campo"><span>Impacto</span><div class="seg nivel" data-campo="impacto"></div></div>
+    <div class="cuadrante-prev" id="prevCuadrante"></div>
     <div class="campo"><span>¿Necesito ayuda?</span><div class="seg ayuda" data-campo="ayuda"></div></div>
     <div class="campo" id="campoEstado"><span>Estado</span><div class="seg" data-campo="estado"></div></div>
     <div class="hoja-error" id="hojaError"></div>
@@ -424,7 +474,16 @@ function hoyISO() {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
-function colorDe(fid) { return COLORES_FRENTE[fid] || '#8AADA0'; }
+function colorDe(fid) {
+  const i = datos.frentes.findIndex(f => f.id === fid);
+  return i < 0 ? '#8AADA0' : PALETA_FRENTES[i % PALETA_FRENTES.length];
+}
+function nivel(tipo, v) { return COLORES_NIVEL[tipo][v] || COLORES_NIVEL[tipo].Medio; }
+function barras(v) { return `<span class="barras n${NIVELES.indexOf(v) + 1 || 2}"><i></i><i></i><i></i></span>`; }
+function tagNivel(tipo, v) {
+  const n = nivel(tipo, v);
+  return `<span class="tag niv" style="--n:${n.c};--nb:${n.bg}">${barras(v)}${tipo === 'esfuerzo' ? 'Esfuerzo' : 'Impacto'} ${esc(v).toLowerCase()}</span>`;
+}
 function frenteDe(fid) { return datos.frentes.find(f => f.id === fid); }
 function numCodigo(c) { return parseInt(String(c).replace(/^\D+/, ''), 10) || 0; }
 function claseEstado(e) { return 'e-' + String(e).toLowerCase().replace(/\s+/g, '-'); }
@@ -536,7 +595,7 @@ function tarjeta(a, extra) {
           ${pideAyuda(a) && !hecha ? `<span class="tag ayuda">🙋 Necesito ayuda</span>` : ''}
           ${extra || ''}
           ${rango ? `<span class="tag">📅 ${esc(rango)}</span>` : ''}
-          <span class="tag">Esfuerzo ${esc(a.esfuerzo).toLowerCase()} · impacto ${esc(a.impacto).toLowerCase()}</span>
+          ${tagNivel('esfuerzo', a.esfuerzo)}${tagNivel('impacto', a.impacto)}
         </div>
       </div>
     </div>`;
@@ -659,12 +718,36 @@ function pintarSeg() {
       s.innerHTML = datos.frentes.map(f =>
         `<button type="button" class="${form.frente === f.id ? 'on' : ''}" data-val="${esc(f.id)}" style="--c:${colorDe(f.id)}">
            <span class="punto"></span>${esc(f.nombre)}</button>`).join('');
+    } else if (campo === 'esfuerzo' || campo === 'impacto') {
+      s.innerHTML = NIVELES.map(o =>
+        `<button type="button" class="${form[campo] === o ? 'on' : ''}" data-val="${o}" style="--n:${nivel(campo, o).c}">
+           ${barras(o)}${o}</button>`).join('');
     } else {
       s.innerHTML = opciones[campo].map(o =>
         `<button type="button" class="${form[campo] === o ? 'on' : ''}" data-val="${esc(o)}">${esc(o)}</button>`).join('');
     }
   });
   pintarTitulo();
+  pintarCuadrante();
+}
+
+// Adelanta en qué parte de la matriz va a quedar la acción
+const COLOR_CUADRANTE = {
+  'Bajo|Alto': ['#E3F2E7', '#2F6B4D'], 'Alto|Alto': ['#E6EEF7', '#3D5F8C'],
+  'Bajo|Bajo': ['#F7F6EF', '#7D7A55'], 'Alto|Bajo': ['#F8EEEE', '#92555A'],
+};
+function pintarCuadrante() {
+  const k = `${form.esfuerzo}|${form.impacto}`;
+  const q = CUADRANTES[k];
+  const [bg, c] = COLOR_CUADRANTE[k] || ['#F1F5F2', '#466355'];
+  const p = $('prevCuadrante');
+  p.style.setProperty('--q', bg); p.style.setProperty('--qc', c);
+  p.innerHTML = `En la matriz: <b>${q.emoji ? q.emoji + ' ' : ''}${esc(q.nombre)}</b>`;
+}
+
+// Fechas: muestra "Sin fecha" y la ✕ para borrarla
+function pintarFechas() {
+  ['fInicio', 'fLimite'].forEach(id => $(id).parentNode.classList.toggle('vacia', !$(id).value));
 }
 
 function siguienteCodigo(fid) {
@@ -687,6 +770,7 @@ function abrir(id, frente) {
   $('fAccion').value = a ? a.accion : '';
   $('fInicio').value = a ? a.inicio : '';
   $('fLimite').value = a ? a.limite : '';
+  pintarFechas();
   form = a
     ? { frente: a.frente, esfuerzo: a.esfuerzo, impacto: a.impacto, estado: a.estado, ayuda: pideAyuda(a) ? 'Sí' : 'No' }
     : { frente: frente || (filtroFrente !== 'Todos' ? filtroFrente : datos.frentes[0].id),
@@ -813,8 +897,9 @@ async function borrar() {
 //  EVENTOS
 // ══════════════════════════════════════════════════════════════════════
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-check],[data-editar],[data-nueva],[data-vista],.seg button');
+  const t = e.target.closest('[data-check],[data-editar],[data-nueva],[data-vista],[data-limpiar],.seg button');
   if (!t) return;
+  if (t.dataset.limpiar) { $(t.dataset.limpiar).value = ''; pintarFechas(); return; }
   if (t.dataset.check)  return alternarHecha(t.dataset.check);
   if (t.dataset.editar) return abrir(t.dataset.editar);
   if (t.dataset.nueva)  return abrir(null, t.dataset.nueva);
@@ -826,6 +911,7 @@ document.addEventListener('keydown', e => {
   const t = e.target.closest && e.target.closest('[data-editar]');
   if (t && e.target === t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(t.dataset.editar); }
 });
+['fInicio', 'fLimite'].forEach(id => { $(id).addEventListener('input', pintarFechas); $(id).addEventListener('change', pintarFechas); });
 $('selFrente').onchange = e => { filtroFrente = e.target.value; pintar(); };
 $('selEstado').onchange = e => { filtroEstado = e.target.value; pintar(); };
 $('fab').onclick = () => abrir(null);
