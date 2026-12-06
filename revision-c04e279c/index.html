@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Plan 2027 de la consulta 📋</title>
+<meta name="robots" content="noindex">
+
+<style>
+  :root {
+    color-scheme: only light;
+    --bg: #EBF5ED; --card: #FFFFFF;
+    --g1: #2A5040; --g2: #45856A; --g3: #78B896; --g4: #C0DECA; --g5: #EAF5EE;
+    --t1: #1C3A2C; --t2: #466355; --t3: #8AADA0;
+    --rojo: #B5504F; --rojo-bg: #FBEAEA;
+    --shadow: 0 6px 32px rgba(42,80,64,.12);
+    --r: 18px; --rsm: 12px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  body {
+    background: var(--bg);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    min-height: 100vh; color: var(--t1);
+    padding: 34px 16px calc(48px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 620px; margin: 0 auto; }
+  button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+
+  .header { text-align: center; margin-bottom: 22px; }
+  .header-deco { font-size: 2rem; display: block; margin-bottom: 10px; }
+  .header h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.85rem; font-weight: normal; color: var(--g1); margin-bottom: 6px;
+  }
+  .header p { font-size: .83rem; color: var(--t3); }
+
+  /* ── Avisos ── */
+  .aviso { border-radius: var(--rsm); padding: 12px 15px; margin-bottom: 18px; font-size: .8rem; line-height: 1.5; }
+  .aviso.local { background: #FDF4E3; color: #7A5A1E; border: 1px solid #EBD9AE; }
+  .aviso.caido { background: var(--rojo-bg); color: #8A3A3A; border: 1px solid #EFC9C9; }
+
+  /* ── Clave ── */
+  .clave {
+    background: var(--card); border-radius: var(--r); padding: 24px 22px;
+    box-shadow: var(--shadow); text-align: center;
+  }
+  .clave p { font-size: .88rem; color: var(--t2); line-height: 1.55; margin-bottom: 14px; }
+  .clave input {
+    width: 100%; border: 1.5px solid var(--g4); border-radius: var(--rsm);
+    padding: 12px 13px; font-size: 1rem; background: var(--g5); color: var(--t1);
+    margin-bottom: 10px; text-align: center;
+  }
+  .clave input:focus { outline: none; border-color: var(--g2); }
+  .clave-error { color: var(--rojo); font-size: .8rem; min-height: 1.2em; margin-top: 8px; }
+
+  /* ── Progreso ── */
+  .prog { margin-bottom: 18px; }
+  .prog-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .prog-row span { font-size: .72rem; color: var(--t2); letter-spacing: .04em; text-transform: uppercase; font-weight: 600; }
+  .prog-row strong { font-family: Georgia, serif; font-size: 1.05rem; color: var(--g1); font-weight: normal; }
+  .prog-bar { height: 6px; background: var(--g4); border-radius: 3px; overflow: hidden; }
+  .prog-fill { height: 100%; background: var(--g2); border-radius: 3px; transition: width .7s cubic-bezier(.34,1.2,.64,1); }
+
+  /* ── Pestañas ── */
+  .tabs {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
+    background: var(--card); border: 1.5px solid var(--g4); border-radius: 50px;
+    padding: 4px; margin-bottom: 14px;
+  }
+  .tab {
+    border: none; background: none; border-radius: 50px; padding: 9px 4px;
+    font-size: .78rem; color: var(--t2); cursor: pointer; white-space: nowrap;
+  }
+  .tab.on { background: var(--g2); color: #fff; font-weight: 600; }
+
+  /* ── Filtros ── */
+  .filtros { margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
+  .fila-filtros { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+  .fila-filtros::-webkit-scrollbar { display: none; }
+  .filtro {
+    flex-shrink: 0; background: var(--card); border: 1.5px solid var(--g4); border-radius: 50px;
+    padding: 6px 12px; font-size: .76rem; color: var(--t2); cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+  }
+  .filtro.on { border-color: var(--g2); background: var(--g5); color: var(--g1); font-weight: 600; }
+  .punto { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
+
+  .refrescar {
+    display: block; margin: -6px auto 14px; background: none; border: none;
+    font-size: .72rem; color: var(--t3); cursor: pointer;
+  }
+
+  /* ── Frentes ── */
+  .frente {
+    background: var(--card); border-radius: var(--r); box-shadow: var(--shadow);
+    padding: 18px 18px 16px; margin: 22px 0 10px; border-top: 5px solid var(--c);
+  }
+  .frente-num { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--c); }
+  .frente h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.3rem; color: var(--g1); margin: 3px 0 10px; }
+  .frente dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: .82rem; line-height: 1.45; }
+  .frente dt { color: var(--t3); font-weight: 600; }
+  .frente dd { color: var(--t2); }
+  .frente-prog { margin-top: 12px; font-size: .72rem; color: var(--t3); }
+  .frente-prog .prog-bar { margin-top: 5px; height: 4px; }
+  .frente-prog .prog-fill { background: var(--c); }
+
+  /* ── Acción (tarjeta) ── */
+  .acciones { display: flex; flex-direction: column; gap: 8px; }
+  .accion {
+    display: block; width: 100%; text-align: left; cursor: pointer;
+    background: var(--card); border-radius: var(--rsm);
+    border: 1.5px solid var(--g4); border-left: 5px solid var(--c);
+    padding: 12px 14px; box-shadow: 0 2px 8px rgba(42,80,64,.05);
+    transition: border-color .2s;
+  }
+  .accion:hover { border-color: var(--g3); border-left-color: var(--c); }
+  .accion.e-hecha { background: var(--g5); }
+  .accion.e-hecha .accion-texto { color: var(--t3); text-decoration: line-through; }
+  .accion.e-postergada { opacity: .68; }
+  .accion-top { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
+  .codigo {
+    font-size: .7rem; font-weight: 700; color: #fff; background: var(--c);
+    border-radius: 6px; padding: 2px 7px; letter-spacing: .02em;
+  }
+  .accion-texto { font-family: Georgia, serif; font-size: .96rem; line-height: 1.42; color: var(--t1); }
+  .accion-meta { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-top: 7px; font-size: .7rem; color: var(--t3); align-items: center; }
+  .accion-notas { margin-top: 6px; font-size: .76rem; color: var(--t2); font-style: italic; line-height: 1.4; white-space: pre-line; }
+  .nivel b { color: var(--t2); font-weight: 600; }
+
+  .estado-pill {
+    margin-left: auto; font-size: .66rem; font-weight: 600; border-radius: 50px; padding: 3px 9px;
+    border: 1.5px solid transparent; white-space: nowrap;
+  }
+  .e-Pendiente  { background: #F1F5F2; color: var(--t2); border-color: var(--g4); }
+  .e-En-curso   { background: #E8EFF8; color: #3D5F8C; border-color: #C5D5EA; }
+  .e-Hecha      { background: var(--g2); color: #fff; }
+  .e-Postergada { background: #F6F2EA; color: #7D6A4A; border-color: #E2D7C1; border-style: dashed; }
+  .atrasada { color: var(--rojo); font-weight: 700; }
+
+  .vacio { text-align: center; color: var(--t3); font-size: .85rem; padding: 26px 10px; }
+
+  /* ── Matriz ── */
+  .matriz-wrap { display: grid; grid-template-columns: 22px 1fr; grid-template-rows: auto 22px; gap: 4px; }
+  .eje-y {
+    writing-mode: vertical-rl; transform: rotate(180deg);
+    display: flex; justify-content: space-around; font-size: .64rem; color: var(--t3);
+  }
+  .eje-x { grid-column: 2; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: .64rem; color: var(--t3); align-items: center; }
+  .eje-titulo { font-weight: 700; color: var(--t2); letter-spacing: .06em; text-transform: uppercase; }
+  .matriz {
+    position: relative; min-height: 380px; border-radius: var(--r); overflow: hidden;
+    box-shadow: var(--shadow); background: var(--card);
+  }
+  .mz-fondo { position: absolute; inset: 0; display: grid; grid-template: 1fr 1fr / 1fr 1fr; }
+  .mz-q { position: relative; padding: 9px 10px; }
+  .mz-q span {
+    position: absolute; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+  }
+  .mz-q:nth-child(1) { background: #E3F2E7; } .mz-q:nth-child(1) span { top: 9px; left: 10px; color: #2F6B4D; }
+  .mz-q:nth-child(2) { background: #E6EEF7; } .mz-q:nth-child(2) span { top: 9px; right: 10px; color: #3D5F8C; }
+  .mz-q:nth-child(3) { background: #F7F6EF; } .mz-q:nth-child(3) span { bottom: 9px; left: 10px; color: #7D7A55; }
+  .mz-q:nth-child(4) { background: #F8EEEE; } .mz-q:nth-child(4) span { bottom: 9px; right: 10px; color: #92555A; }
+  .mz-fondo::before, .mz-fondo::after { content: ''; position: absolute; background: rgba(42,80,64,.18); }
+  .mz-fondo::before { left: 50%; top: 0; bottom: 0; width: 1px; border-left: 1px dashed rgba(42,80,64,.25); background: none; }
+  .mz-fondo::after  { top: 50%; left: 0; right: 0; height: 1px; border-top: 1px dashed rgba(42,80,64,.25); background: none; }
+  .mz-celdas { position: relative; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); min-height: 380px; }
+  .mz-celda { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 5px; padding: 8px 4px; }
+  .mz-celda.arriba { padding-top: 30px; }
+  .mz-celda.abajo  { padding-bottom: 30px; }
+  .chip {
+    border: 2px solid #fff; background: var(--c); color: #fff; font-weight: 700; font-size: .74rem;
+    border-radius: 8px; padding: 5px 8px; cursor: pointer; box-shadow: 0 2px 6px rgba(42,80,64,.18);
+    transition: transform .12s;
+  }
+  .chip:active { transform: scale(.94); }
+  .chip.e-hecha { opacity: .45; text-decoration: line-through; }
+  .chip.e-postergada { background: #fff; color: var(--c); border: 2px dashed var(--c); box-shadow: none; }
+  .mz-ayuda { font-size: .72rem; color: var(--t3); text-align: center; margin: 10px 0 4px; line-height: 1.5; }
+
+  .grupo { margin-top: 20px; }
+  .grupo-tit {
+    font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t2);
+    display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
+  }
+  .grupo-tit::after { content: ''; flex: 1; height: 1px; background: var(--g4); }
+  .grupo-tit small { font-weight: 600; color: var(--t3); letter-spacing: 0; text-transform: none; font-size: .72rem; }
+  .vence { color: #7D6A4A; font-weight: 600; }
+
+  /* ── Botón flotante ── */
+  .fab {
+    position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 60;
+    background: var(--g2); color: #fff; border: none; border-radius: 50px;
+    padding: 12px 18px; font-size: .88rem; font-weight: 600; cursor: pointer;
+    box-shadow: 0 6px 20px rgba(42,80,64,.3);
+  }
+  .fab:active { transform: scale(.96); }
+
+  /* ── Hoja de edición ── */
+  .velo {
+    position: fixed; inset: 0; z-index: 100; background: rgba(28,58,44,.38);
+    display: flex; align-items: flex-end; justify-content: center;
+  }
+  .hoja {
+    background: var(--card); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
+    border-radius: 22px 22px 0 0; padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+    box-shadow: 0 -8px 40px rgba(28,58,44,.25);
+  }
+  @media (min-width: 600px) { .velo { align-items: center; } .hoja { border-radius: 22px; } }
+  .hoja-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .hoja-cab h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.3rem; color: var(--g1); }
+  .cerrar { background: var(--g5); border: none; border-radius: 50%; width: 34px; height: 34px; font-size: .95rem; color: var(--t2); cursor: pointer; }
+  .hoja label, .campo { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--t2); margin-bottom: 12px; }
+  .hoja input, .hoja select, .hoja textarea {
+    display: block; width: 100%; margin-top: 5px; border: 1.5px solid var(--g4); border-radius: var(--rsm);
+    padding: 10px 12px; font-size: .95rem; font-family: Georgia, serif; color: var(--t1); background: var(--g5);
+    text-transform: none; letter-spacing: 0; font-weight: normal; min-height: 44px;
+  }
+  .hoja textarea { resize: vertical; line-height: 1.4; }
+  .hoja input:focus, .hoja select:focus, .hoja textarea:focus { outline: none; border-color: var(--g2); }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .seg { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+  .seg button {
+    flex: 1; min-width: 70px; border: 1.5px solid var(--g4); background: var(--g5); border-radius: 50px;
+    padding: 9px 6px; font-size: .8rem; color: var(--t2); cursor: pointer; text-transform: none; letter-spacing: 0;
+  }
+  .seg button.on { border-color: var(--g2); background: var(--g2); color: #fff; font-weight: 600; }
+  .hoja-pista { font-size: .7rem; color: var(--t3); text-transform: none; letter-spacing: 0; font-weight: normal; margin-top: 4px; }
+  .hoja-error { color: var(--rojo); font-size: .82rem; margin: 4px 0 10px; min-height: 1em; }
+  .btn {
+    width: 100%; background: var(--g2); color: #fff; border: none;
+    border-radius: 50px; padding: 14px; font-size: .95rem; font-weight: 600; cursor: pointer;
+  }
+  .btn:hover { background: var(--g1); }
+  .btn:disabled { background: var(--g4); cursor: default; }
+  .btn-borrar {
+    width: 100%; background: none; border: none; color: var(--rojo); font-size: .82rem;
+    padding: 12px; margin-top: 6px; cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <span class="header-deco">📋</span>
+    <h1>Plan 2027 de la consulta</h1>
+    <p>lo que viene para la consulta, armado entre los dos</p>
+  </header>
+
+  <div class="aviso" id="aviso" hidden></div>
+
+  <section class="clave" id="clave" hidden>
+    <p>🔒 El plan es privado.<br>Escribe la clave que acordamos; este teléfono la recordará.</p>
+    <input id="claveInput" type="password" autocomplete="current-password" placeholder="Clave" />
+    <button class="btn" id="claveBtn">Entrar</button>
+    <div class="clave-error" id="claveError"></div>
+  </section>
+
+  <main id="app" hidden>
+    <div class="prog">
+      <div class="prog-row"><span>Acciones hechas</span><strong id="progTexto">—</strong></div>
+      <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    </div>
+
+    <nav class="tabs" id="tabs">
+      <button class="tab" data-vista="acciones">Acciones</button>
+      <button class="tab" data-vista="matriz">Matriz</button>
+      <button class="tab" data-vista="mes">Por mes</button>
+      <button class="tab" data-vista="limite">Por límite</button>
+    </nav>
+
+    <div class="filtros">
+      <div class="fila-filtros" id="filtroFrente"></div>
+      <div class="fila-filtros" id="filtroEstado"></div>
+    </div>
+    <button class="refrescar" id="refrescar">↻ Actualizar</button>
+
+    <div id="vista"></div>
+  </main>
+
+  <div class="foot-amor">te amo 💚</div>
+</div>
+
+<button class="fab" id="fab" hidden>＋ Acción</button>
+
+<datalist id="personas"></datalist>
+
+<div class="velo" id="velo" hidden>
+  <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaTitulo">
+    <div class="hoja-cab">
+      <h2 id="hojaTitulo">Nueva acción</h2>
+      <button class="cerrar" id="cerrar" aria-label="Cerrar">✕</button>
+    </div>
+    <label>Frente <select id="fFrente"></select></label>
+    <label>Acción <textarea id="fAccion" rows="3" maxlength="300" placeholder="Qué hay que hacer"></textarea></label>
+    <div class="dos">
+      <label>Código
+        <input id="fCodigo" maxlength="10" autocapitalize="characters" />
+        <div class="hoja-pista" id="pistaCodigo"></div>
+      </label>
+      <label>Responsable <input id="fResp" list="personas" maxlength="60" placeholder="Sin asignar" /></label>
+    </div>
+    <div class="dos">
+      <label>Inicio <input id="fInicio" type="date" /></label>
+      <label>Fecha límite <input id="fLimite" type="date" /></label>
+    </div>
+    <div class="campo">Esfuerzo <div class="seg" data-campo="esfuerzo"></div></div>
+    <div class="campo">Impacto <div class="seg" data-campo="impacto"></div></div>
+    <div class="campo">Estado <div class="seg" data-campo="estado"></div></div>
+    <label>Notas <textarea id="fNotas" rows="3" maxlength="1000" placeholder="Opcional"></textarea></label>
+    <div class="hoja-error" id="hojaError"></div>
+    <button class="btn" id="btnGuardar">Guardar</button>
+    <button class="btn-borrar" id="btnBorrar" hidden>Eliminar acción</button>
+  </div>
+</div>
+
+<script src="config.js"></script>
+<script>
+// ══════════════════════════════════════════════════════════════════════
+//  ESTADO
+// ══════════════════════════════════════════════════════════════════════
+const LS_CLAVE = 'plan_clave';   // la clave, para no pedirla cada vez
+const LS_CACHE = 'plan_cache';   // última copia de la hoja, por si no hay señal
+const LS_LOCAL = 'plan_local';   // datos cuando aún no hay hoja conectada
+
+const compartida = Boolean(API_URL);
+const AÑO = PERIODO.desde.slice(0, 4);
+const MESES   = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const MESES_C = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+
+let datos = { frentes: [], acciones: [] };
+let vista = 'acciones';
+let filtroFrente = 'Todos';
+let filtroEstado = 'Todos';
+let editando = null;          // id de la acción abierta, o null si es nueva
+let form = {};                // esfuerzo, impacto y estado elegidos en la hoja
+
+const $ = id => document.getElementById(id);
+
+// ══════════════════════════════════════════════════════════════════════
+//  CONEXIÓN (JSONP: Apps Script no permite fetch directo)
+// ══════════════════════════════════════════════════════════════════════
+function api(params) {
+  return new Promise((resolve, reject) => {
+    const cb = 'cb' + Date.now() + Math.floor(Math.random() * 1000);
+    const s  = document.createElement('script');
+    const corte = setTimeout(() => { limpiar(); reject(new Error('Sin respuesta. Revisa la conexión.')); }, 20000);
+
+    function limpiar() {
+      clearTimeout(corte);
+      delete window[cb];
+      if (s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[cb] = (data) => {
+      limpiar();
+      if (data && data.ok) resolve(data); else reject(new Error((data && data.error) || 'error'));
+    };
+    s.onerror = () => { limpiar(); reject(new Error('Sin conexión.')); };
+    const clave = localStorage.getItem(LS_CLAVE) || '';
+    s.src = API_URL + '?' + new URLSearchParams({ ...params, clave, cb }).toString();
+    document.head.appendChild(s);
+  });
+}
+
+function recibir(r) {
+  datos = { frentes: r.frentes || [], acciones: r.acciones || [] };
+  localStorage.setItem(LS_CACHE, JSON.stringify(datos));
+}
+
+function leerLS(k) {
+  try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; }
+}
+
+// ══════════════════════════════════════════════════════════════════════
+//  UTILIDADES
+// ══════════════════════════════════════════════════════════════════════
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+function hoyISO() {
+  const d = new Date();
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+function colorDe(fid) { return COLORES_FRENTE[fid] || '#8AADA0'; }
+function frenteDe(fid) { return datos.frentes.find(f => f.id === fid); }
+function numCodigo(c) { return parseInt(String(c).replace(/^\D+/, ''), 10) || 0; }
+function claseEstado(e) { return 'e-' + String(e).replace(/\s+/g, '-'); }
+
+function ordenar(lista) {
+  const pos = fid => { const i = datos.frentes.findIndex(f => f.id === fid); return i < 0 ? 99 : i; };
+  return [...lista].sort((a, b) => pos(a.frente) - pos(b.frente) || numCodigo(a.codigo) - numCodigo(b.codigo));
+}
+
+// Fechas: siempre texto AAAA-MM-DD, nunca objetos Date (evita líos de zona horaria)
+function ultimoDia(ym) { const [y, m] = ym.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate(); }
+function nombreMes(ym, corto) {
+  const [y, m] = ym.split('-');
+  const n = (corto ? MESES_C : MESES)[+m - 1];
+  return y === AÑO ? n : `${n} ${y}`;
+}
+function fmtDia(d) {
+  const [y, m, dd] = d.split('-');
+  return `${+dd} ${MESES_C[+m - 1]}${y === AÑO ? '' : ' ' + y}`;
+}
+function fmtRango(a) {
+  const i = a.inicio, f = a.limite;
+  if (!i && !f) return 'Sin fecha';
+  if (i && !f) return `desde ${fmtDia(i)}`;
+  if (!i && f) return `hasta ${fmtDia(f)}`;
+  if (i === f) return fmtDia(i);
+  const mesesEnteros = i.slice(8) === '01' && +f.slice(8) === ultimoDia(f.slice(0, 7));
+  if (mesesEnteros) {
+    const a1 = nombreMes(i.slice(0, 7)), a2 = nombreMes(f.slice(0, 7));
+    return a1 === a2 ? cap(a1) : `${cap(nombreMes(i.slice(0, 7), true))} → ${nombreMes(f.slice(0, 7), true)}`;
+  }
+  return `${fmtDia(i)} → ${fmtDia(f)}`;
+}
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+function atrasada(a) { return a.limite && a.limite < hoyISO() && a.estado !== 'Hecha' && a.estado !== 'Postergada'; }
+
+function mesesDelPeriodo() {
+  const out = [];
+  let [y, m] = PERIODO.desde.split('-').map(Number);
+  const [y2, m2] = PERIODO.hasta.split('-').map(Number);
+  while (y < y2 || (y === y2 && m <= m2)) {
+    out.push(`${y}-${String(m).padStart(2, '0')}`);
+    if (++m > 12) { m = 1; y++; }
+  }
+  return out;
+}
+
+// ══════════════════════════════════════════════════════════════════════
+//  PINTAR
+// ══════════════════════════════════════════════════════════════════════
+function visibles() {
+  return ordenar(datos.acciones.filter(a =>
+    (filtroFrente === 'Todos' || a.frente === filtroFrente) &&
+    (filtroEstado === 'Todos' || a.estado === filtroEstado)));
+}
+
+function pintar() {
+  // Progreso general (sin contar las postergadas)
+  const activas = datos.acciones.filter(a => a.estado !== 'Postergada');
+  const hechas  = activas.filter(a => a.estado === 'Hecha').length;
+  $('progTexto').textContent = `${hechas} de ${activas.length}`;
+  $('progFill').style.width = (activas.length ? Math.round(hechas / activas.length * 100) : 0) + '%';
+
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.vista === vista));
+
+  if (filtroFrente !== 'Todos' && !frenteDe(filtroFrente)) filtroFrente = 'Todos';
+  $('filtroFrente').innerHTML = [
+    `<button class="filtro ${filtroFrente === 'Todos' ? 'on' : ''}" data-ff="Todos">Todos los frentes</button>`,
+    ...datos.frentes.map(f =>
+      `<button class="filtro ${filtroFrente === f.id ? 'on' : ''}" data-ff="${esc(f.id)}">
+         <span class="punto" style="background:${colorDe(f.id)}"></span>${esc(f.nombre)}</button>`)
+  ].join('');
+  $('filtroEstado').innerHTML = ['Todos', ...ESTADOS].map(e => {
+    const n = e === 'Todos' ? '' : ` · ${datos.acciones.filter(a => a.estado === e).length}`;
+    return `<button class="filtro ${filtroEstado === e ? 'on' : ''}" data-fe="${esc(e)}">${e === 'Todos' ? 'Todos los estados' : esc(e) + n}</button>`;
+  }).join('');
+
+  const v = $('vista');
+  if (!datos.frentes.length) {
+    v.innerHTML = `<div class="vacio">Todavía no hay frentes cargados.</div>`;
+    return;
+  }
+  if (vista === 'matriz')      v.innerHTML = vistaMatriz();
+  else if (vista === 'mes')    v.innerHTML = vistaMes();
+  else if (vista === 'limite') v.innerHTML = vistaLimite();
+  else                         v.innerHTML = vistaAcciones();
+}
+
+function tarjeta(a) {
+  const resp = a.responsable ? `<span>👤 ${esc(a.responsable)}</span>` : '';
+  const tarde = atrasada(a) ? `<span class="atrasada">Atrasada</span>` : '';
+  return `
+    <button class="accion ${claseEstado(a.estado).toLowerCase()}" style="--c:${colorDe(a.frente)}" data-editar="${esc(a.id)}">
+      <div class="accion-top">
+        <span class="codigo">${esc(a.codigo)}</span>
+        <span class="estado-pill ${claseEstado(a.estado)}">${esc(a.estado)}</span>
+      </div>
+      <div class="accion-texto">${esc(a.accion)}</div>
+      <div class="accion-meta">
+        <span>📅 ${esc(fmtRango(a))}</span>${tarde}
+        <span class="nivel">Esfuerzo <b>${esc(a.esfuerzo)}</b></span>
+        <span class="nivel">Impacto <b>${esc(a.impacto)}</b></span>
+        ${resp}
+      </div>
+      ${a.notas ? `<div class="accion-notas">${esc(a.notas)}</div>` : ''}
+    </button>`;
+}
+
+function vistaAcciones() {
+  const lista = visibles();
+  const frentes = datos.frentes.filter(f => filtroFrente === 'Todos' || f.id === filtroFrente);
+  const html = frentes.map(f => {
+    const n = datos.frentes.indexOf(f) + 1;
+    const suyas = lista.filter(a => a.frente === f.id);
+    if (!suyas.length && filtroFrente === 'Todos' && filtroEstado !== 'Todos') return '';
+    const todas = datos.acciones.filter(a => a.frente === f.id && a.estado !== 'Postergada');
+    const hechas = todas.filter(a => a.estado === 'Hecha').length;
+    const pct = todas.length ? Math.round(hechas / todas.length * 100) : 0;
+    return `
+      <section class="frente" style="--c:${colorDe(f.id)}">
+        <div class="frente-num">Frente ${n}</div>
+        <h2>${esc(f.nombre)}</h2>
+        <dl>
+          ${f.objetivo  ? `<dt>Objetivo</dt><dd>${esc(f.objetivo)}</dd>` : ''}
+          ${f.meta      ? `<dt>Meta</dt><dd>${esc(f.meta)}</dd>` : ''}
+          ${f.resultado ? `<dt>Resultado</dt><dd>${esc(f.resultado)}</dd>` : ''}
+        </dl>
+        <div class="frente-prog">${hechas} de ${todas.length} acciones hechas
+          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+        </div>
+      </section>
+      <div class="acciones">
+        ${suyas.length ? suyas.map(tarjeta).join('') : `<div class="vacio">No hay acciones con este filtro.</div>`}
+      </div>`;
+  }).join('');
+  return html || `<div class="vacio">No hay acciones con este filtro.</div>`;
+}
+
+function filaCompacta(a, extra) {
+  return `
+    <button class="accion ${claseEstado(a.estado).toLowerCase()}" style="--c:${colorDe(a.frente)}" data-editar="${esc(a.id)}">
+      <div class="accion-top">
+        <span class="codigo">${esc(a.codigo)}</span>
+        <span class="estado-pill ${claseEstado(a.estado)}">${esc(a.estado)}</span>
+      </div>
+      <div class="accion-texto">${esc(a.accion)}</div>
+      <div class="accion-meta">
+        <span>📅 ${esc(fmtRango(a))}</span>
+        ${atrasada(a) ? `<span class="atrasada">Atrasada</span>` : ''}
+        ${extra || ''}
+        <span class="nivel">E <b>${esc(a.esfuerzo)}</b> · I <b>${esc(a.impacto)}</b></span>
+        ${a.responsable ? `<span>👤 ${esc(a.responsable)}</span>` : ''}
+      </div>
+    </button>`;
+}
+
+// ── Matriz esfuerzo‑impacto ──────────────────────────────────────────
+// 3×3 sobre un fondo de 2×2: la columna y la fila del medio quedan
+// montadas sobre las líneas que separan los cuadrantes.
+function zona(a) {
+  const e = NIVELES.includes(a.esfuerzo) ? a.esfuerzo : 'Medio';
+  const i = NIVELES.includes(a.impacto)  ? a.impacto  : 'Medio';
+  return { e, i, clave: `${e}|${i}` };
+}
+
+function vistaMatriz() {
+  const lista = visibles();
+  const celdas = [];
+  for (const imp of ['Alto', 'Medio', 'Bajo']) {
+    for (const esf of NIVELES) {
+      const aqui = lista.filter(a => zona(a).clave === `${esf}|${imp}`);
+      const borde = imp === 'Alto' ? 'arriba' : imp === 'Bajo' ? 'abajo' : '';
+      celdas.push(`<div class="mz-celda ${borde}">${aqui.map(a =>
+        `<button class="chip ${claseEstado(a.estado).toLowerCase()}" style="--c:${colorDe(a.frente)}"
+                 data-editar="${esc(a.id)}" title="${esc(a.accion)}">${esc(a.codigo)}</button>`).join('')}</div>`);
+    }
+  }
+
+  const orden = ['Bajo|Alto', 'Medio|Alto', 'Alto|Alto', 'Bajo|Medio', 'Medio|Medio',
+                 'Alto|Medio', 'Bajo|Bajo', 'Medio|Bajo', 'Alto|Bajo'];
+  const grupos = orden.map(k => {
+    const aqui = lista.filter(a => zona(a).clave === k);
+    if (!aqui.length) return '';
+    const c = CUADRANTES[k];
+    return `<div class="grupo">
+      <div class="grupo-tit">${c.emoji ? c.emoji + ' ' : ''}${esc(c.nombre)} <small>${aqui.length}</small></div>
+      <div class="acciones">${aqui.map(a => filaCompacta(a)).join('')}</div>
+    </div>`;
+  }).join('');
+
+  return `
+    <div class="matriz-wrap">
+      <div class="eje-y"><span>Bajo</span><span class="eje-titulo">Impacto</span><span>Alto</span></div>
+      <div class="matriz">
+        <div class="mz-fondo">
+          <div class="mz-q"><span>⚡ Hacer ya</span></div>
+          <div class="mz-q"><span>Proyectos clave</span></div>
+          <div class="mz-q"><span>Si sobra tiempo</span></div>
+          <div class="mz-q"><span>Postergar</span></div>
+        </div>
+        <div class="mz-celdas">${celdas.join('')}</div>
+      </div>
+      <div class="eje-x"><span>Bajo</span><span class="eje-titulo">Esfuerzo</span><span>Alto</span></div>
+    </div>
+    <p class="mz-ayuda">Las acciones con esfuerzo o impacto <b>Medio</b> quedan sobre la línea entre dos cuadrantes.<br>
+      Toca una para verla o editarla.</p>
+    ${grupos || `<div class="vacio">No hay acciones con este filtro.</div>`}`;
+}
+
+// ── Por mes ──────────────────────────────────────────────────────────
+// Una acción aparece en todos los meses que dura, de inicio a límite.
+function vistaMes() {
+  const meses = mesesDelPeriodo();
+  const desde = meses[0], hasta = meses[meses.length - 1];
+  const grupos = { antes: [], despues: [], sinFecha: [] };
+  meses.forEach(m => grupos[m] = []);
+
+  visibles().forEach(a => {
+    const ini = (a.inicio || a.limite || '').slice(0, 7);
+    const fin = (a.limite || a.inicio || '').slice(0, 7);
+    if (!ini) return grupos.sinFecha.push(a);
+    if (fin < desde) return grupos.antes.push(a);
+    if (ini > hasta) return grupos.despues.push(a);
+    meses.forEach(m => { if (m >= ini && m <= fin) grupos[m].push(a); });
+    if (fin > hasta) grupos.despues.push(a);
+  });
+
+  const seccion = (titulo, lista, mes) => `
+    <div class="grupo">
+      <div class="grupo-tit">${esc(titulo)} <small>${lista.length || ''}</small></div>
+      ${lista.length
+        ? `<div class="acciones">${lista.map(a => filaCompacta(a,
+            mes && a.limite && a.limite.slice(0, 7) === mes ? `<span class="vence">Vence el ${+a.limite.slice(8)}</span>` : ''
+          )).join('')}</div>`
+        : `<div class="vacio" style="padding:10px">Nada este mes.</div>`}
+    </div>`;
+
+  return [
+    grupos.antes.length ? seccion(`Antes de ${nombreMes(desde)}`, grupos.antes) : '',
+    ...meses.map(m => seccion(cap(nombreMes(m)) + (m.slice(0, 4) === AÑO ? ' ' + AÑO : ''), grupos[m], m)),
+    grupos.despues.length ? seccion(`Después de ${nombreMes(hasta)}`, grupos.despues) : '',
+    grupos.sinFecha.length ? seccion('Sin fecha', grupos.sinFecha) : '',
+  ].join('');
+}
+
+// ── Por fecha límite ─────────────────────────────────────────────────
+function vistaLimite() {
+  const lista = visibles();
+  const con = lista.filter(a => a.limite).sort((a, b) => a.limite.localeCompare(b.limite)); // estable: conserva el orden por frente
+  const sin = lista.filter(a => !a.limite);
+  const porFecha = {};
+  con.forEach(a => (porFecha[a.limite] = porFecha[a.limite] || []).push(a));
+
+  const html = Object.keys(porFecha).map(d => {
+    const [y, m, dd] = d.split('-');
+    return `<div class="grupo">
+      <div class="grupo-tit">${+dd} de ${MESES[+m - 1]}${y === AÑO ? '' : ' de ' + y} <small>${porFecha[d].length}</small></div>
+      <div class="acciones">${porFecha[d].map(a => filaCompacta(a)).join('')}</div>
+    </div>`;
+  }).join('') + (sin.length ? `<div class="grupo">
+      <div class="grupo-tit">Sin fecha límite <small>${sin.length}</small></div>
+      <div class="acciones">${sin.map(a => filaCompacta(a)).join('')}</div>
+    </div>` : '');
+  return html || `<div class="vacio">No hay acciones con este filtro.</div>`;
+}
+
+// ══════════════════════════════════════════════════════════════════════
+//  HOJA DE EDICIÓN
+// ══════════════════════════════════════════════════════════════════════
+function pintarSeg() {
+  const opciones = { esfuerzo: NIVELES, impacto: NIVELES, estado: ESTADOS };
+  document.querySelectorAll('.seg').forEach(s => {
+    const campo = s.dataset.campo;
+    s.innerHTML = opciones[campo].map(o =>
+      `<button type="button" class="${form[campo] === o ? 'on' : ''}" data-val="${esc(o)}">${esc(o)}</button>`).join('');
+  });
+}
+
+function abrir(id) {
+  const a = id ? datos.acciones.find(x => x.id === id) : null;
+  if (id && !a) return;
+  editando = a ? a.id : null;
+
+  $('hojaTitulo').textContent = a ? `Editar ${a.codigo}` : 'Nueva acción';
+  $('fFrente').innerHTML = datos.frentes.map((f, i) =>
+    `<option value="${esc(f.id)}">${i + 1}. ${esc(f.nombre)}</option>`).join('');
+  $('fFrente').value = a ? a.frente : (filtroFrente !== 'Todos' ? filtroFrente : datos.frentes[0].id);
+  $('fAccion').value = a ? a.accion : '';
+  $('fCodigo').value = a ? a.codigo : '';
+  $('fResp').value   = a ? a.responsable : '';
+  $('fInicio').value = a ? a.inicio : '';
+  $('fLimite').value = a ? a.limite : '';
+  $('fNotas').value  = a ? a.notas : '';
+  form = a ? { esfuerzo: a.esfuerzo, impacto: a.impacto, estado: a.estado }
+           : { esfuerzo: 'Medio', impacto: 'Medio', estado: 'Pendiente' };
+  pintarSeg();
+  pistaCodigo();
+  $('hojaError').textContent = '';
+  $('btnBorrar').hidden = !a;
+  $('btnGuardar').disabled = false;
+  $('btnGuardar').textContent = a ? 'Guardar cambios' : 'Agregar acción';
+
+  $('velo').hidden = false;
+  document.body.style.overflow = 'hidden';
+  document.querySelector('.hoja').scrollTop = 0;
+  if (!a) setTimeout(() => $('fAccion').focus(), 50);
+}
+
+function cerrar() {
+  $('velo').hidden = true;
+  document.body.style.overflow = '';
+  editando = null;
+}
+
+function siguienteCodigo(fid) {
+  const usados = datos.acciones.filter(a => a.codigo.indexOf(fid) === 0).map(a => numCodigo(a.codigo));
+  return fid + (Math.max(0, ...usados) + 1);
+}
+function pistaCodigo() {
+  $('pistaCodigo').textContent = editando ? '' : `Vacío = ${siguienteCodigo($('fFrente').value)}`;
+}
+
+async function guardar() {
+  const p = {
+    frente:      $('fFrente').value,
+    accionTexto: $('fAccion').value.trim(),
+    codigo:      $('fCodigo').value.trim().toUpperCase(),
+    responsable: $('fResp').value.trim(),
+    inicio:      $('fInicio').value,
+    limite:      $('fLimite').value,
+    esfuerzo:    form.esfuerzo,
+    impacto:     form.impacto,
+    estado:      form.estado,
+    notas:       $('fNotas').value.trim(),
+  };
+  if (!p.accionTexto) { $('hojaError').textContent = 'Escribe qué hay que hacer.'; return; }
+  if (p.inicio && p.limite && p.inicio > p.limite) {
+    $('hojaError').textContent = 'La fecha de inicio no puede ser posterior a la fecha límite.'; return;
+  }
+  const otra = p.codigo && datos.acciones.find(a => a.codigo === p.codigo && a.id !== editando);
+  if (otra) { $('hojaError').textContent = `El código ${p.codigo} ya lo usa otra acción.`; return; }
+
+  if (!compartida) {
+    guardarLocal(p);
+    cerrar(); pintar();
+    return;
+  }
+
+  const btn = $('btnGuardar');
+  btn.disabled = true; btn.textContent = 'Guardando…';
+  $('hojaError').textContent = '';
+  try {
+    const r = await api({ accion: 'guardar', id: editando || '', ...p });
+    recibir(r);
+    cerrar(); pintar();
+  } catch (e) {
+    $('hojaError').textContent = 'No se pudo guardar: ' + e.message;
+    btn.disabled = false; btn.textContent = 'Intentar de nuevo';
+  }
+}
+
+// Sin hoja conectada: mismo resultado que daría el servidor, pero en este teléfono
+function guardarLocal(p) {
+  const previa = editando ? datos.acciones.find(a => a.id === editando) : null;
+  let codigo = p.codigo;
+  if (!codigo || (previa && previa.frente !== p.frente && codigo === previa.codigo)) codigo = siguienteCodigo(p.frente);
+  const obj = {
+    id: previa ? previa.id : 'l' + Date.now(), codigo, frente: p.frente, accion: p.accionTexto,
+    inicio: p.inicio, limite: p.limite, responsable: p.responsable,
+    esfuerzo: p.esfuerzo, impacto: p.impacto, estado: p.estado, notas: p.notas,
+  };
+  if (previa) Object.assign(previa, obj); else datos.acciones.push(obj);
+  localStorage.setItem(LS_LOCAL, JSON.stringify(datos));
+}
+
+async function borrar() {
+  const a = datos.acciones.find(x => x.id === editando);
+  if (!a || !confirm(`¿Eliminar ${a.codigo}: "${a.accion}"?`)) return;
+
+  if (!compartida) {
+    datos.acciones = datos.acciones.filter(x => x.id !== a.id);
+    localStorage.setItem(LS_LOCAL, JSON.stringify(datos));
+    cerrar(); pintar();
+    return;
+  }
+  const btn = $('btnBorrar');
+  btn.disabled = true; btn.textContent = 'Eliminando…';
+  try {
+    recibir(await api({ accion: 'borrar', id: a.id }));
+    cerrar(); pintar();
+  } catch (e) {
+    $('hojaError').textContent = 'No se pudo eliminar: ' + e.message;
+  } finally {
+    btn.disabled = false; btn.textContent = 'Eliminar acción';
+  }
+}
+
+// ══════════════════════════════════════════════════════════════════════
+//  EVENTOS
+// ══════════════════════════════════════════════════════════════════════
+document.addEventListener('click', e => {
+  const t = e.target.closest('[data-editar],[data-ff],[data-fe],[data-vista],.seg button');
+  if (!t) return;
+  if (t.dataset.editar) return abrir(t.dataset.editar);
+  if (t.dataset.ff)     { filtroFrente = t.dataset.ff; return pintar(); }
+  if (t.dataset.fe)     { filtroEstado = t.dataset.fe; return pintar(); }
+  if (t.dataset.vista)  { irA(t.dataset.vista); return; }
+  if (t.dataset.val)    { form[t.parentNode.dataset.campo] = t.dataset.val; pintarSeg(); }
+});
+$('fab').onclick = () => abrir(null);
+$('cerrar').onclick = cerrar;
+$('velo').addEventListener('click', e => { if (e.target === $('velo')) cerrar(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('velo').hidden) cerrar(); });
+$('fFrente').onchange = pistaCodigo;
+$('btnGuardar').onclick = guardar;
+$('btnBorrar').onclick = borrar;
+$('refrescar').onclick = () => cargar(false);
+$('claveBtn').onclick = entrar;
+$('claveInput').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
+
+// La vista va en la dirección (#matriz, #mes, #limite) para poder abrirla directo
+const VISTAS = ['acciones', 'matriz', 'mes', 'limite'];
+function irA(v) {
+  vista = VISTAS.includes(v) ? v : 'acciones';
+  history.replaceState(null, '', vista === 'acciones' ? location.pathname : '#' + vista);
+  pintar();
+}
+window.addEventListener('hashchange', () => irA(location.hash.slice(1)));
+
+// Al volver a la app, trae lo que el otro haya cambiado
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && compartida && !$('app').hidden && $('velo').hidden) cargar(true);
+});
+
+// ══════════════════════════════════════════════════════════════════════
+//  INICIO
+// ══════════════════════════════════════════════════════════════════════
+function avisar(clase, html) {
+  const a = $('aviso');
+  if (!clase) { a.hidden = true; return; }
+  a.className = 'aviso ' + clase; a.innerHTML = html; a.hidden = false;
+}
+function mostrarApp() {
+  $('clave').hidden = true;
+  $('app').hidden = false;
+  $('fab').hidden = !datos.frentes.length;
+  pintar();
+}
+function pedirClave(error) {
+  $('app').hidden = true; $('fab').hidden = true;
+  $('clave').hidden = false;
+  $('claveError').textContent = error || '';
+  $('claveInput').focus();
+}
+
+async function entrar() {
+  const v = $('claveInput').value.trim();
+  if (!v) return;
+  localStorage.setItem(LS_CLAVE, v);
+  $('claveBtn').disabled = true; $('claveBtn').textContent = 'Revisando…';
+  await cargar(false);
+  $('claveBtn').disabled = false; $('claveBtn').textContent = 'Entrar';
+}
+
+async function cargar(silencioso) {
+  if (!silencioso) $('refrescar').textContent = '↻ Actualizando…';
+  try {
+    recibir(await api({ accion: 'listar' }));
+    avisar(null);
+    mostrarApp();
+  } catch (e) {
+    if (/clave/i.test(e.message)) {
+      const recienEscrita = !$('clave').hidden && $('claveInput').value;
+      localStorage.removeItem(LS_CLAVE);
+      localStorage.removeItem(LS_CACHE);
+      datos = { frentes: [], acciones: [] };
+      pedirClave(recienEscrita ? 'Esa no es la clave.' : '');
+    } else if (!silencioso) {
+      const copia = $('app').hidden ? leerLS(LS_CACHE) : datos;
+      if (copia && copia.frentes && copia.frentes.length) {
+        datos = copia;
+        avisar('caido', '<b>No pude conectar con la hoja.</b> Te muestro lo último que tenía guardado; los cambios no se van a guardar hasta que vuelva la conexión.');
+        mostrarApp();
+      } else {
+        avisar('caido', '<b>No pude conectar con la hoja.</b> ' + esc(e.message));
+      }
+    }
+  } finally {
+    $('refrescar').textContent = '↻ Actualizar';
+  }
+}
+
+(function init() {
+  $('personas').innerHTML = PERSONAS.map(p => `<option value="${esc(p)}">`).join('');
+  vista = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'acciones';
+
+  if (!compartida) {
+    datos = leerLS(LS_LOCAL) || { frentes: [], acciones: [] };
+    $('refrescar').hidden = true;
+    avisar('local', '<b>Todavía no está conectada a la hoja.</b> Lo que hagas acá queda solo en este teléfono. Para compartirla, sigue los pasos de <code>apps-script.gs</code> y pega la URL en <code>config.js</code>.');
+    mostrarApp();
+    return;
+  }
+
+  // Muestra al tiro la última copia y después la actualiza
+  const cache = leerLS(LS_CACHE);
+  if (!localStorage.getItem(LS_CLAVE)) return pedirClave();
+  if (cache) { datos = cache; mostrarApp(); }
+  cargar(false);
+})();
+</script>
+<script src="/alyn/volver.js"></script>
+</body>
+</html>
