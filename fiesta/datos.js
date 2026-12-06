@@ -129,7 +129,7 @@ window.FIESTA = {
   fotoPie: "Una de nuestras Fiestas de Lectura, en el Club de Jazz Estrella Negra.",
 
   preguntas: [
-    { p: "¿Tengo que llevar un libro?", r: "No es obligatorio. Si quieres, trae el que estés leyendo; si no, nosotros llevaremos libros para prestarte durante la lectura silenciosa." },
+    { p: "¿Tengo que llevar un libro?", r: "Sí, la idea es que traigas el que estés leyendo para la lectura silenciosa. Si no tienes o prefieres no traerlo, nosotros llevaremos libros para prestarte." },
     { p: "¿Puedo comprar entradas para otra persona?", r: "Sí. Puedes comprar varias entradas en una sola compra (hasta 4) para venir con amigos, pareja o familia. Cada entrada participa en el sorteo." },
     { p: "¿Las dos fiestas son iguales?", r: "Sí, misma propuesta y mismos precios: una el sábado en Viña del Mar y otra el domingo en Santiago. Elige la que te quede más cerca." }
   ]
