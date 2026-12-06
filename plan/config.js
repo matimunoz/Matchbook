@@ -9,7 +9,7 @@
 //  (apps-script.gs). No es secreta: sin la clave no devuelve nada.
 //  Mientras esté vacía, la página funciona sola en este teléfono.
 // ══════════════════════════════════════════════════════════════════════
-const API_URL = '';
+const API_URL = 'https://script.google.com/macros/s/AKfycbxL7Y0mXFpp3O3wZa-Chlbbe8sDxW6ywb-SiavhToiTR2fMndqAEYJTx24H4o-GYOvuxw/exec';
 
 const NIVELES = ['Bajo', 'Medio', 'Alto'];
 const ESTADOS = ['Pendiente', 'En curso', 'Hecha', 'Postergada'];
