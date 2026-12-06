@@ -804,7 +804,13 @@
               fecha: fechaSheet(f),
               lugar: f.lugar + ", " + f.ciudad,
               codigo: n > 1 ? `${codigo}-${i+1}` : codigo,
-              precio: invitado ? "INVITACIÓN · " + invitado : clp(t.precio)
+              precio: invitado ? "INVITACIÓN · " + invitado : clp(t.precio),
+              // Datos de la compra completa: el Apps Script junta las filas
+              // por "compra" y manda un solo correo, con el link de pago del total.
+              compra: codigo,
+              cantidad: n,
+              total,
+              pago: invitado ? "" : linkTotal(total)
             })
           });
         }catch(e){ console.warn("Entrada:", e); }
