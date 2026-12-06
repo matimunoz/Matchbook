@@ -13,7 +13,8 @@
     --g1: #2A5040; --g2: #45856A; --g3: #78B896; --g4: #C0DECA; --g5: #EAF5EE;
     --t1: #1C3A2C; --t2: #466355; --t3: #8AADA0;
     --rojo: #B5504F; --rojo-bg: #FBEAEA;
-    --shadow: 0 6px 32px rgba(42,80,64,.12);
+    --ayuda: #B0702A; --ayuda-bg: #FDF1E2;
+    --shadow: 0 6px 28px rgba(42,80,64,.10);
     --r: 18px; --rsm: 12px;
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -22,21 +23,22 @@
     background: var(--bg);
     font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
     min-height: 100vh; color: var(--t1);
-    padding: 34px 16px calc(48px + env(safe-area-inset-bottom));
+    padding: 28px 16px calc(96px + env(safe-area-inset-bottom));
   }
   .wrap { max-width: 620px; margin: 0 auto; }
-  button { font-family: inherit; -webkit-tap-highlight-color: transparent; }
+  button, select, input, textarea { font-family: inherit; -webkit-tap-highlight-color: transparent; }
 
-  .header { text-align: center; margin-bottom: 22px; }
-  .header-deco { font-size: 2rem; display: block; margin-bottom: 10px; }
+  /* ── Encabezado ── */
+  .header { text-align: center; margin-bottom: 18px; }
+  .header-deco { font-size: 1.7rem; display: block; margin-bottom: 6px; }
   .header h1 {
     font-family: Georgia, 'Times New Roman', serif;
-    font-size: 1.85rem; font-weight: normal; color: var(--g1); margin-bottom: 6px;
+    font-size: 1.7rem; font-weight: normal; color: var(--g1);
   }
-  .header p { font-size: .83rem; color: var(--t3); }
+  .header p { font-size: .8rem; color: var(--t3); margin-top: 4px; }
 
   /* ── Avisos ── */
-  .aviso { border-radius: var(--rsm); padding: 12px 15px; margin-bottom: 18px; font-size: .8rem; line-height: 1.5; }
+  .aviso { border-radius: var(--rsm); padding: 12px 15px; margin-bottom: 16px; font-size: .8rem; line-height: 1.5; }
   .aviso.local { background: #FDF4E3; color: #7A5A1E; border: 1px solid #EBD9AE; }
   .aviso.caido { background: var(--rojo-bg); color: #8A3A3A; border: 1px solid #EFC9C9; }
 
@@ -54,91 +56,108 @@
   .clave input:focus { outline: none; border-color: var(--g2); }
   .clave-error { color: var(--rojo); font-size: .8rem; min-height: 1.2em; margin-top: 8px; }
 
-  /* ── Progreso ── */
-  .prog { margin-bottom: 18px; }
-  .prog-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
-  .prog-row span { font-size: .72rem; color: var(--t2); letter-spacing: .04em; text-transform: uppercase; font-weight: 600; }
-  .prog-row strong { font-family: Georgia, serif; font-size: 1.05rem; color: var(--g1); font-weight: normal; }
-  .prog-bar { height: 6px; background: var(--g4); border-radius: 3px; overflow: hidden; }
+  /* ── Resumen ── */
+  .resumen {
+    background: var(--card); border-radius: var(--r); box-shadow: var(--shadow);
+    padding: 14px 16px; margin-bottom: 14px;
+  }
+  .resumen-fila { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 8px; }
+  .resumen-fila span { font-size: .7rem; color: var(--t2); letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
+  .resumen-fila strong { font-family: Georgia, serif; font-size: 1.05rem; color: var(--g1); font-weight: normal; }
+  .prog-bar { height: 6px; background: var(--g5); border-radius: 3px; overflow: hidden; }
   .prog-fill { height: 100%; background: var(--g2); border-radius: 3px; transition: width .7s cubic-bezier(.34,1.2,.64,1); }
+  .stats { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+  .stat { font-size: .72rem; border-radius: 50px; padding: 4px 10px; background: var(--g5); color: var(--t2); }
+  .stat.curso  { background: #E8EFF8; color: #3D5F8C; }
+  .stat.tarde  { background: var(--rojo-bg); color: var(--rojo); }
+  .stat.ayuda  { background: var(--ayuda-bg); color: var(--ayuda); }
 
   /* ── Pestañas ── */
   .tabs {
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px;
-    background: var(--card); border: 1.5px solid var(--g4); border-radius: 50px;
-    padding: 4px; margin-bottom: 14px;
+    position: sticky; top: 8px; z-index: 20;
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+    background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+    border: 1.5px solid var(--g4); border-radius: 50px;
+    padding: 4px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(42,80,64,.08);
   }
   .tab {
-    border: none; background: none; border-radius: 50px; padding: 9px 4px;
-    font-size: .78rem; color: var(--t2); cursor: pointer; white-space: nowrap;
+    border: none; background: none; border-radius: 50px; padding: 9px 2px;
+    font-size: .8rem; color: var(--t2); cursor: pointer; white-space: nowrap;
   }
   .tab.on { background: var(--g2); color: #fff; font-weight: 600; }
 
   /* ── Filtros ── */
-  .filtros { margin-bottom: 18px; display: flex; flex-direction: column; gap: 8px; }
-  .fila-filtros { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-  .fila-filtros::-webkit-scrollbar { display: none; }
-  .filtro {
-    flex-shrink: 0; background: var(--card); border: 1.5px solid var(--g4); border-radius: 50px;
-    padding: 6px 12px; font-size: .76rem; color: var(--t2); cursor: pointer;
-    display: inline-flex; align-items: center; gap: 6px;
+  .filtros { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 16px; }
+  .filtros select {
+    appearance: none; -webkit-appearance: none; width: 100%;
+    background: var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23466355' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 12px center;
+    border: 1.5px solid var(--g4); border-radius: 50px; padding: 9px 30px 9px 14px;
+    font-size: .8rem; color: var(--t2); cursor: pointer;
   }
-  .filtro.on { border-color: var(--g2); background: var(--g5); color: var(--g1); font-weight: 600; }
-  .punto { width: 8px; height: 8px; border-radius: 50%; display: inline-block; flex-shrink: 0; }
-
-  .refrescar {
-    display: block; margin: -6px auto 14px; background: none; border: none;
-    font-size: .72rem; color: var(--t3); cursor: pointer;
+  .filtros select.activo { border-color: var(--g2); background-color: var(--g5); color: var(--g1); font-weight: 600; }
+  .icono {
+    width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--g4);
+    background: var(--card); color: var(--t2); font-size: 1rem; cursor: pointer;
   }
+  .icono.girando { animation: girar .8s linear infinite; }
+  @keyframes girar { to { transform: rotate(360deg); } }
 
   /* ── Frentes ── */
-  .frente {
-    background: var(--card); border-radius: var(--r); box-shadow: var(--shadow);
-    padding: 18px 18px 16px; margin: 22px 0 10px; border-top: 5px solid var(--c);
+  .frente { margin: 22px 0 10px; }
+  .frente:first-child { margin-top: 4px; }
+  .frente-cab { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+  .frente-cab h2 {
+    font-family: Georgia, serif; font-weight: normal; font-size: 1.18rem; color: var(--g1); flex: 1;
   }
-  .frente-num { font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; font-weight: 700; color: var(--c); }
-  .frente h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.3rem; color: var(--g1); margin: 3px 0 10px; }
-  .frente dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; font-size: .82rem; line-height: 1.45; }
-  .frente dt { color: var(--t3); font-weight: 600; }
-  .frente dd { color: var(--t2); }
-  .frente-prog { margin-top: 12px; font-size: .72rem; color: var(--t3); }
-  .frente-prog .prog-bar { margin-top: 5px; height: 4px; }
-  .frente-prog .prog-fill { background: var(--c); }
+  .frente-cab small { font-size: .72rem; color: var(--t3); }
+  .frente-bar { height: 3px; background: var(--g4); border-radius: 2px; overflow: hidden; margin-bottom: 10px; }
+  .frente-bar div { height: 100%; background: var(--c); border-radius: 2px; transition: width .5s; }
+  .punto { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; background: var(--c); }
 
   /* ── Acción (tarjeta) ── */
   .acciones { display: flex; flex-direction: column; gap: 8px; }
   .accion {
-    display: block; width: 100%; text-align: left; cursor: pointer;
+    display: flex; align-items: flex-start; gap: 12px; cursor: pointer;
     background: var(--card); border-radius: var(--rsm);
     border: 1.5px solid var(--g4); border-left: 5px solid var(--c);
-    padding: 12px 14px; box-shadow: 0 2px 8px rgba(42,80,64,.05);
-    transition: border-color .2s;
+    padding: 12px 14px 12px 12px; box-shadow: 0 2px 8px rgba(42,80,64,.05);
+    transition: border-color .2s, opacity .2s;
   }
   .accion:hover { border-color: var(--g3); border-left-color: var(--c); }
+  .accion:focus-visible { outline: 2px solid var(--g2); outline-offset: 2px; }
   .accion.e-hecha { background: var(--g5); }
   .accion.e-hecha .accion-texto { color: var(--t3); text-decoration: line-through; }
-  .accion.e-postergada { opacity: .68; }
-  .accion-top { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; }
-  .codigo {
-    font-size: .7rem; font-weight: 700; color: #fff; background: var(--c);
-    border-radius: 6px; padding: 2px 7px; letter-spacing: .02em;
+  .accion.e-postergada { opacity: .7; }
+  .accion.enviando { opacity: .55; }
+
+  .check {
+    width: 26px; height: 26px; flex-shrink: 0; margin-top: 1px;
+    border-radius: 50%; border: 2px solid var(--g4); background: var(--card);
+    color: #fff; font-size: .8rem; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    transition: background .2s, border-color .2s;
   }
+  .check:hover { border-color: var(--g2); }
+  .accion.e-hecha .check { background: var(--g2); border-color: var(--g2); }
+
+  .accion-cuerpo { flex: 1; min-width: 0; }
   .accion-texto { font-family: Georgia, serif; font-size: .96rem; line-height: 1.42; color: var(--t1); }
-  .accion-meta { display: flex; flex-wrap: wrap; gap: 5px 10px; margin-top: 7px; font-size: .7rem; color: var(--t3); align-items: center; }
-  .accion-notas { margin-top: 6px; font-size: .76rem; color: var(--t2); font-style: italic; line-height: 1.4; white-space: pre-line; }
-  .nivel b { color: var(--t2); font-weight: 600; }
+  .accion-meta { display: flex; flex-wrap: wrap; gap: 5px 6px; margin-top: 8px; align-items: center; }
+  .tag { font-size: .68rem; border-radius: 6px; padding: 2px 7px; background: var(--g5); color: var(--t2); white-space: nowrap; }
+  .tag.codigo { background: var(--c); color: #fff; font-weight: 700; }
+  .tag.curso  { background: #E8EFF8; color: #3D5F8C; font-weight: 600; }
+  .tag.poster { background: #F6F2EA; color: #7D6A4A; font-weight: 600; }
+  .tag.tarde  { background: var(--rojo-bg); color: var(--rojo); font-weight: 700; }
+  .tag.ayuda  { background: var(--ayuda-bg); color: var(--ayuda); font-weight: 700; }
 
-  .estado-pill {
-    margin-left: auto; font-size: .66rem; font-weight: 600; border-radius: 50px; padding: 3px 9px;
-    border: 1.5px solid transparent; white-space: nowrap;
+  .agregar-aqui {
+    width: 100%; margin-top: 8px; padding: 11px; border-radius: var(--rsm);
+    border: 1.5px dashed var(--g4); background: transparent; color: var(--t2);
+    font-size: .82rem; cursor: pointer; transition: border-color .2s, background .2s;
   }
-  .e-Pendiente  { background: #F1F5F2; color: var(--t2); border-color: var(--g4); }
-  .e-En-curso   { background: #E8EFF8; color: #3D5F8C; border-color: #C5D5EA; }
-  .e-Hecha      { background: var(--g2); color: #fff; }
-  .e-Postergada { background: #F6F2EA; color: #7D6A4A; border-color: #E2D7C1; border-style: dashed; }
-  .atrasada { color: var(--rojo); font-weight: 700; }
+  .agregar-aqui:hover { border-color: var(--g3); background: rgba(255,255,255,.5); }
 
-  .vacio { text-align: center; color: var(--t3); font-size: .85rem; padding: 26px 10px; }
+  .vacio { text-align: center; color: var(--t3); font-size: .85rem; padding: 22px 10px; line-height: 1.5; }
 
   /* ── Matriz ── */
   .matriz-wrap { display: grid; grid-template-columns: 22px 1fr; grid-template-rows: auto 22px; gap: 4px; }
@@ -149,22 +168,20 @@
   .eje-x { grid-column: 2; display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; font-size: .64rem; color: var(--t3); align-items: center; }
   .eje-titulo { font-weight: 700; color: var(--t2); letter-spacing: .06em; text-transform: uppercase; }
   .matriz {
-    position: relative; min-height: 380px; border-radius: var(--r); overflow: hidden;
+    position: relative; min-height: 360px; border-radius: var(--r); overflow: hidden;
     box-shadow: var(--shadow); background: var(--card);
   }
   .mz-fondo { position: absolute; inset: 0; display: grid; grid-template: 1fr 1fr / 1fr 1fr; }
-  .mz-q { position: relative; padding: 9px 10px; }
-  .mz-q span {
-    position: absolute; font-size: .66rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
-  }
+  .mz-q { position: relative; }
+  .mz-q span { position: absolute; font-size: .64rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; }
   .mz-q:nth-child(1) { background: #E3F2E7; } .mz-q:nth-child(1) span { top: 9px; left: 10px; color: #2F6B4D; }
   .mz-q:nth-child(2) { background: #E6EEF7; } .mz-q:nth-child(2) span { top: 9px; right: 10px; color: #3D5F8C; }
   .mz-q:nth-child(3) { background: #F7F6EF; } .mz-q:nth-child(3) span { bottom: 9px; left: 10px; color: #7D7A55; }
   .mz-q:nth-child(4) { background: #F8EEEE; } .mz-q:nth-child(4) span { bottom: 9px; right: 10px; color: #92555A; }
-  .mz-fondo::before, .mz-fondo::after { content: ''; position: absolute; background: rgba(42,80,64,.18); }
-  .mz-fondo::before { left: 50%; top: 0; bottom: 0; width: 1px; border-left: 1px dashed rgba(42,80,64,.25); background: none; }
-  .mz-fondo::after  { top: 50%; left: 0; right: 0; height: 1px; border-top: 1px dashed rgba(42,80,64,.25); background: none; }
-  .mz-celdas { position: relative; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); min-height: 380px; }
+  .mz-fondo::before, .mz-fondo::after { content: ''; position: absolute; }
+  .mz-fondo::before { left: 50%; top: 0; bottom: 0; border-left: 1px dashed rgba(42,80,64,.25); }
+  .mz-fondo::after  { top: 50%; left: 0; right: 0; border-top: 1px dashed rgba(42,80,64,.25); }
+  .mz-celdas { position: relative; display: grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); min-height: 360px; }
   .mz-celda { display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 5px; padding: 8px 4px; }
   .mz-celda.arriba { padding-top: 30px; }
   .mz-celda.abajo  { padding-bottom: 30px; }
@@ -177,24 +194,37 @@
   .chip.e-hecha { opacity: .45; text-decoration: line-through; }
   .chip.e-postergada { background: #fff; color: var(--c); border: 2px dashed var(--c); box-shadow: none; }
   .mz-ayuda { font-size: .72rem; color: var(--t3); text-align: center; margin: 10px 0 4px; line-height: 1.5; }
+  .leyenda { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 14px; font-size: .72rem; color: var(--t2); margin-top: 6px; }
+  .leyenda span { display: inline-flex; align-items: center; gap: 5px; }
 
-  .grupo { margin-top: 20px; }
+  .grupo { margin-top: 18px; }
   .grupo-tit {
     font-size: .72rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--t2);
     display: flex; align-items: center; gap: 8px; margin-bottom: 8px;
   }
   .grupo-tit::after { content: ''; flex: 1; height: 1px; background: var(--g4); }
   .grupo-tit small { font-weight: 600; color: var(--t3); letter-spacing: 0; text-transform: none; font-size: .72rem; }
-  .vence { color: #7D6A4A; font-weight: 600; }
+  .grupo.vacio-mes .grupo-tit { color: var(--t3); }
+  .vence { background: #F6F2EA; color: #7D6A4A; font-weight: 600; }
 
   /* ── Botón flotante ── */
   .fab {
     position: fixed; right: 16px; bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 60;
     background: var(--g2); color: #fff; border: none; border-radius: 50px;
-    padding: 12px 18px; font-size: .88rem; font-weight: 600; cursor: pointer;
+    padding: 13px 20px; font-size: .9rem; font-weight: 600; cursor: pointer;
     box-shadow: 0 6px 20px rgba(42,80,64,.3);
   }
   .fab:active { transform: scale(.96); }
+
+  /* ── Aviso breve ── */
+  .toast {
+    position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 120;
+    transform: translate(-50%, 20px); opacity: 0; pointer-events: none;
+    background: var(--g1); color: #fff; font-size: .84rem; padding: 10px 18px; border-radius: 50px;
+    box-shadow: 0 6px 20px rgba(28,58,44,.3); transition: opacity .25s, transform .25s; white-space: nowrap;
+  }
+  .toast.on { opacity: 1; transform: translate(-50%, 0); }
+  .toast.error { background: var(--rojo); }
 
   /* ── Hoja de edición ── */
   .velo {
@@ -203,30 +233,40 @@
   }
   .hoja {
     background: var(--card); width: 100%; max-width: 560px; max-height: 92vh; overflow-y: auto;
-    border-radius: 22px 22px 0 0; padding: 20px 20px calc(22px + env(safe-area-inset-bottom));
+    border-radius: 22px 22px 0 0; padding: 18px 20px calc(22px + env(safe-area-inset-bottom));
     box-shadow: 0 -8px 40px rgba(28,58,44,.25);
   }
   @media (min-width: 600px) { .velo { align-items: center; } .hoja { border-radius: 22px; } }
-  .hoja-cab { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-  .hoja-cab h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.3rem; color: var(--g1); }
-  .cerrar { background: var(--g5); border: none; border-radius: 50%; width: 34px; height: 34px; font-size: .95rem; color: var(--t2); cursor: pointer; }
-  .hoja label, .campo { display: block; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--t2); margin-bottom: 12px; }
-  .hoja input, .hoja select, .hoja textarea {
-    display: block; width: 100%; margin-top: 5px; border: 1.5px solid var(--g4); border-radius: var(--rsm);
-    padding: 10px 12px; font-size: .95rem; font-family: Georgia, serif; color: var(--t1); background: var(--g5);
-    text-transform: none; letter-spacing: 0; font-weight: normal; min-height: 44px;
+  .hoja-cab { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+  .hoja-cab h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.3rem; color: var(--g1); display: flex; align-items: center; gap: 8px; }
+  .hoja-cab .tag.codigo { font-size: .8rem; padding: 3px 9px; font-family: system-ui, sans-serif; }
+  .cerrar { background: var(--g5); border: none; border-radius: 50%; width: 34px; height: 34px; font-size: .95rem; color: var(--t2); cursor: pointer; flex-shrink: 0; }
+  .campo { display: block; margin-bottom: 14px; }
+  .campo > span {
+    display: block; font-size: .72rem; font-weight: 700; letter-spacing: .05em; text-transform: uppercase;
+    color: var(--t2); margin-bottom: 6px;
+  }
+  .hoja input, .hoja textarea {
+    display: block; width: 100%; border: 1.5px solid var(--g4); border-radius: var(--rsm);
+    padding: 10px 12px; font-size: 1rem; font-family: Georgia, serif; color: var(--t1); background: var(--g5);
+    min-height: 44px;
   }
   .hoja textarea { resize: vertical; line-height: 1.4; }
-  .hoja input:focus, .hoja select:focus, .hoja textarea:focus { outline: none; border-color: var(--g2); }
+  .hoja input:focus, .hoja textarea:focus { outline: none; border-color: var(--g2); }
   .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .seg { display: flex; gap: 6px; margin-top: 5px; flex-wrap: wrap; }
+  .seg { display: flex; gap: 6px; flex-wrap: wrap; }
   .seg button {
-    flex: 1; min-width: 70px; border: 1.5px solid var(--g4); background: var(--g5); border-radius: 50px;
-    padding: 9px 6px; font-size: .8rem; color: var(--t2); cursor: pointer; text-transform: none; letter-spacing: 0;
+    flex: 1; min-width: 64px; border: 1.5px solid var(--g4); background: var(--g5); border-radius: 50px;
+    padding: 9px 8px; font-size: .82rem; color: var(--t2); cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
   }
   .seg button.on { border-color: var(--g2); background: var(--g2); color: #fff; font-weight: 600; }
-  .hoja-pista { font-size: .7rem; color: var(--t3); text-transform: none; letter-spacing: 0; font-weight: normal; margin-top: 4px; }
-  .hoja-error { color: var(--rojo); font-size: .82rem; margin: 4px 0 10px; min-height: 1em; }
+  .dos .seg button { min-width: 0; padding: 9px 4px; font-size: .78rem; }
+  .seg.frentes button { flex: 1 1 45%; justify-content: flex-start; padding-left: 12px; }
+  .seg.frentes button.on { background: var(--c); border-color: var(--c); }
+  .seg.frentes button.on .punto { background: #fff; }
+  .seg.ayuda button.on[data-val="Sí"] { background: var(--ayuda); border-color: var(--ayuda); }
+  .hoja-error { color: var(--rojo); font-size: .82rem; margin: 2px 0 10px; min-height: 1em; }
   .btn {
     width: 100%; background: var(--g2); color: #fff; border: none;
     border-radius: 50px; padding: 14px; font-size: .95rem; font-weight: 600; cursor: pointer;
@@ -258,23 +298,24 @@
   </section>
 
   <main id="app" hidden>
-    <div class="prog">
-      <div class="prog-row"><span>Acciones hechas</span><strong id="progTexto">—</strong></div>
+    <section class="resumen">
+      <div class="resumen-fila"><span>Avance del plan</span><strong id="progTexto">—</strong></div>
       <div class="prog-bar"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
-    </div>
+      <div class="stats" id="stats"></div>
+    </section>
 
     <nav class="tabs" id="tabs">
-      <button class="tab" data-vista="acciones">Acciones</button>
+      <button class="tab" data-vista="acciones">Lista</button>
       <button class="tab" data-vista="matriz">Matriz</button>
-      <button class="tab" data-vista="mes">Por mes</button>
-      <button class="tab" data-vista="limite">Por límite</button>
+      <button class="tab" data-vista="mes">Meses</button>
+      <button class="tab" data-vista="limite">Plazos</button>
     </nav>
 
     <div class="filtros">
-      <div class="fila-filtros" id="filtroFrente"></div>
-      <div class="fila-filtros" id="filtroEstado"></div>
+      <select id="selFrente" aria-label="Filtrar por frente"></select>
+      <select id="selEstado" aria-label="Filtrar por estado"></select>
+      <button class="icono" id="refrescar" title="Actualizar" aria-label="Actualizar">↻</button>
     </div>
-    <button class="refrescar" id="refrescar">↻ Actualizar</button>
 
     <div id="vista"></div>
   </main>
@@ -283,8 +324,7 @@
 </div>
 
 <button class="fab" id="fab" hidden>＋ Acción</button>
-
-<datalist id="personas"></datalist>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
 
 <div class="velo" id="velo" hidden>
   <div class="hoja" role="dialog" aria-modal="true" aria-labelledby="hojaTitulo">
@@ -292,23 +332,20 @@
       <h2 id="hojaTitulo">Nueva acción</h2>
       <button class="cerrar" id="cerrar" aria-label="Cerrar">✕</button>
     </div>
-    <label>Frente <select id="fFrente"></select></label>
-    <label>Acción <textarea id="fAccion" rows="3" maxlength="300" placeholder="Qué hay que hacer"></textarea></label>
+    <div class="campo"><span>Frente</span><div class="seg frentes" data-campo="frente"></div></div>
+    <label class="campo"><span>Acción</span>
+      <textarea id="fAccion" rows="2" maxlength="300" placeholder="Qué hay que hacer"></textarea>
+    </label>
     <div class="dos">
-      <label>Código
-        <input id="fCodigo" maxlength="10" autocapitalize="characters" />
-        <div class="hoja-pista" id="pistaCodigo"></div>
-      </label>
-      <label>Responsable <input id="fResp" list="personas" maxlength="60" placeholder="Sin asignar" /></label>
+      <label class="campo"><span>Inicio</span><input id="fInicio" type="date" /></label>
+      <label class="campo"><span>Fecha límite</span><input id="fLimite" type="date" /></label>
     </div>
     <div class="dos">
-      <label>Inicio <input id="fInicio" type="date" /></label>
-      <label>Fecha límite <input id="fLimite" type="date" /></label>
+      <div class="campo"><span>Esfuerzo</span><div class="seg" data-campo="esfuerzo"></div></div>
+      <div class="campo"><span>Impacto</span><div class="seg" data-campo="impacto"></div></div>
     </div>
-    <div class="campo">Esfuerzo <div class="seg" data-campo="esfuerzo"></div></div>
-    <div class="campo">Impacto <div class="seg" data-campo="impacto"></div></div>
-    <div class="campo">Estado <div class="seg" data-campo="estado"></div></div>
-    <label>Notas <textarea id="fNotas" rows="3" maxlength="1000" placeholder="Opcional"></textarea></label>
+    <div class="campo"><span>¿Necesito ayuda?</span><div class="seg ayuda" data-campo="ayuda"></div></div>
+    <div class="campo" id="campoEstado"><span>Estado</span><div class="seg" data-campo="estado"></div></div>
     <div class="hoja-error" id="hojaError"></div>
     <button class="btn" id="btnGuardar">Guardar</button>
     <button class="btn-borrar" id="btnBorrar" hidden>Eliminar acción</button>
@@ -320,6 +357,11 @@
 <script>
 // ══════════════════════════════════════════════════════════════════════
 //  ESTADO
+//
+//  "¿Necesito ayuda?" se guarda en la columna `responsable` de la hoja
+//  ("Sí" o vacío). Así no hubo que cambiar ni volver a implementar el
+//  Apps Script. Las columnas de notas y de objetivo, meta y resultado
+//  siguen en la hoja, pero la página ya no las usa.
 // ══════════════════════════════════════════════════════════════════════
 const LS_CLAVE = 'plan_clave';   // la clave, para no pedirla cada vez
 const LS_CACHE = 'plan_cache';   // última copia de la hoja, por si no hay señal
@@ -329,13 +371,14 @@ const compartida = Boolean(API_URL);
 const AÑO = PERIODO.desde.slice(0, 4);
 const MESES   = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const MESES_C = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+const FILTRO_AYUDA = '🙋 Piden ayuda';
 
 let datos = { frentes: [], acciones: [] };
 let vista = 'acciones';
 let filtroFrente = 'Todos';
 let filtroEstado = 'Todos';
 let editando = null;          // id de la acción abierta, o null si es nueva
-let form = {};                // esfuerzo, impacto y estado elegidos en la hoja
+let form = {};                // frente, esfuerzo, impacto, ayuda y estado elegidos
 
 const $ = id => document.getElementById(id);
 
@@ -387,7 +430,9 @@ function hoyISO() {
 function colorDe(fid) { return COLORES_FRENTE[fid] || '#8AADA0'; }
 function frenteDe(fid) { return datos.frentes.find(f => f.id === fid); }
 function numCodigo(c) { return parseInt(String(c).replace(/^\D+/, ''), 10) || 0; }
-function claseEstado(e) { return 'e-' + String(e).replace(/\s+/g, '-'); }
+function claseEstado(e) { return 'e-' + String(e).toLowerCase().replace(/\s+/g, '-'); }
+function pideAyuda(a) { return a.responsable === 'Sí'; }
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
 function ordenar(lista) {
   const pos = fid => { const i = datos.frentes.findIndex(f => f.id === fid); return i < 0 ? 99 : i; };
@@ -407,7 +452,7 @@ function fmtDia(d) {
 }
 function fmtRango(a) {
   const i = a.inicio, f = a.limite;
-  if (!i && !f) return 'Sin fecha';
+  if (!i && !f) return '';
   if (i && !f) return `desde ${fmtDia(i)}`;
   if (!i && f) return `hasta ${fmtDia(f)}`;
   if (i === f) return fmtDia(i);
@@ -418,7 +463,6 @@ function fmtRango(a) {
   }
   return `${fmtDia(i)} → ${fmtDia(f)}`;
 }
-function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 function atrasada(a) { return a.limite && a.limite < hoyISO() && a.estado !== 'Hecha' && a.estado !== 'Postergada'; }
 
 function mesesDelPeriodo() {
@@ -432,35 +476,53 @@ function mesesDelPeriodo() {
   return out;
 }
 
+let toastCorte;
+function toast(texto, error) {
+  const t = $('toast');
+  t.textContent = texto;
+  t.className = 'toast on' + (error ? ' error' : '');
+  clearTimeout(toastCorte);
+  toastCorte = setTimeout(() => { t.className = 'toast' + (error ? ' error' : ''); }, error ? 3600 : 1800);
+}
+
 // ══════════════════════════════════════════════════════════════════════
 //  PINTAR
 // ══════════════════════════════════════════════════════════════════════
 function visibles() {
   return ordenar(datos.acciones.filter(a =>
     (filtroFrente === 'Todos' || a.frente === filtroFrente) &&
-    (filtroEstado === 'Todos' || a.estado === filtroEstado)));
+    (filtroEstado === 'Todos' || (filtroEstado === FILTRO_AYUDA ? pideAyuda(a) : a.estado === filtroEstado))));
 }
 
 function pintar() {
-  // Progreso general (sin contar las postergadas)
+  // Resumen (las postergadas no cuentan para el avance)
   const activas = datos.acciones.filter(a => a.estado !== 'Postergada');
   const hechas  = activas.filter(a => a.estado === 'Hecha').length;
-  $('progTexto').textContent = `${hechas} de ${activas.length}`;
+  $('progTexto').textContent = activas.length ? `${hechas} de ${activas.length} hechas` : 'Sin acciones todavía';
   $('progFill').style.width = (activas.length ? Math.round(hechas / activas.length * 100) : 0) + '%';
+  const nCurso = datos.acciones.filter(a => a.estado === 'En curso').length;
+  const nTarde = datos.acciones.filter(atrasada).length;
+  const nAyuda = datos.acciones.filter(a => pideAyuda(a) && a.estado !== 'Hecha').length;
+  $('stats').innerHTML = [
+    nCurso ? `<span class="stat curso">${nCurso} en curso</span>` : '',
+    nTarde ? `<span class="stat tarde">${nTarde} atrasada${nTarde > 1 ? 's' : ''}</span>` : '',
+    nAyuda ? `<span class="stat ayuda">🙋 ${nAyuda} con ayuda pedida</span>` : '',
+  ].join('');
+  $('stats').hidden = !(nCurso || nTarde || nAyuda);
 
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', t.dataset.vista === vista));
 
   if (filtroFrente !== 'Todos' && !frenteDe(filtroFrente)) filtroFrente = 'Todos';
-  $('filtroFrente').innerHTML = [
-    `<button class="filtro ${filtroFrente === 'Todos' ? 'on' : ''}" data-ff="Todos">Todos los frentes</button>`,
-    ...datos.frentes.map(f =>
-      `<button class="filtro ${filtroFrente === f.id ? 'on' : ''}" data-ff="${esc(f.id)}">
-         <span class="punto" style="background:${colorDe(f.id)}"></span>${esc(f.nombre)}</button>`)
-  ].join('');
-  $('filtroEstado').innerHTML = ['Todos', ...ESTADOS].map(e => {
-    const n = e === 'Todos' ? '' : ` · ${datos.acciones.filter(a => a.estado === e).length}`;
-    return `<button class="filtro ${filtroEstado === e ? 'on' : ''}" data-fe="${esc(e)}">${e === 'Todos' ? 'Todos los estados' : esc(e) + n}</button>`;
-  }).join('');
+  const sf = $('selFrente');
+  sf.innerHTML = `<option value="Todos">Frente: todos</option>` +
+    datos.frentes.map(f => `<option value="${esc(f.id)}">${esc(f.nombre)}</option>`).join('');
+  sf.value = filtroFrente;
+  sf.classList.toggle('activo', filtroFrente !== 'Todos');
+  const se = $('selEstado');
+  se.innerHTML = `<option value="Todos">Estado: todos</option>` +
+    [...ESTADOS, FILTRO_AYUDA].map(e => `<option value="${esc(e)}">${esc(e)}</option>`).join('');
+  se.value = filtroEstado;
+  se.classList.toggle('activo', filtroEstado !== 'Todos');
 
   const v = $('vista');
   if (!datos.frentes.length) {
@@ -473,72 +535,54 @@ function pintar() {
   else                         v.innerHTML = vistaAcciones();
 }
 
-function tarjeta(a) {
-  const resp = a.responsable ? `<span>👤 ${esc(a.responsable)}</span>` : '';
-  const tarde = atrasada(a) ? `<span class="atrasada">Atrasada</span>` : '';
+function tarjeta(a, extra) {
+  const rango = fmtRango(a);
+  const hecha = a.estado === 'Hecha';
   return `
-    <button class="accion ${claseEstado(a.estado).toLowerCase()}" style="--c:${colorDe(a.frente)}" data-editar="${esc(a.id)}">
-      <div class="accion-top">
-        <span class="codigo">${esc(a.codigo)}</span>
-        <span class="estado-pill ${claseEstado(a.estado)}">${esc(a.estado)}</span>
+    <div class="accion ${claseEstado(a.estado)}" style="--c:${colorDe(a.frente)}" data-editar="${esc(a.id)}" role="button" tabindex="0">
+      <button class="check" data-check="${esc(a.id)}" aria-label="${hecha ? 'Marcar como pendiente' : 'Marcar como hecha'}">${hecha ? '✓' : ''}</button>
+      <div class="accion-cuerpo">
+        <div class="accion-texto">${esc(a.accion)}</div>
+        <div class="accion-meta">
+          <span class="tag codigo">${esc(a.codigo)}</span>
+          ${a.estado === 'En curso'   ? `<span class="tag curso">En curso</span>` : ''}
+          ${a.estado === 'Postergada' ? `<span class="tag poster">Postergada</span>` : ''}
+          ${atrasada(a) ? `<span class="tag tarde">Atrasada</span>` : ''}
+          ${pideAyuda(a) && !hecha ? `<span class="tag ayuda">🙋 Necesito ayuda</span>` : ''}
+          ${extra || ''}
+          ${rango ? `<span class="tag">📅 ${esc(rango)}</span>` : ''}
+          <span class="tag">Esfuerzo ${esc(a.esfuerzo).toLowerCase()} · impacto ${esc(a.impacto).toLowerCase()}</span>
+        </div>
       </div>
-      <div class="accion-texto">${esc(a.accion)}</div>
-      <div class="accion-meta">
-        <span>📅 ${esc(fmtRango(a))}</span>${tarde}
-        <span class="nivel">Esfuerzo <b>${esc(a.esfuerzo)}</b></span>
-        <span class="nivel">Impacto <b>${esc(a.impacto)}</b></span>
-        ${resp}
-      </div>
-      ${a.notas ? `<div class="accion-notas">${esc(a.notas)}</div>` : ''}
-    </button>`;
+    </div>`;
 }
 
 function vistaAcciones() {
   const lista = visibles();
+  const filtrando = filtroEstado !== 'Todos';
   const frentes = datos.frentes.filter(f => filtroFrente === 'Todos' || f.id === filtroFrente);
   const html = frentes.map(f => {
-    const n = datos.frentes.indexOf(f) + 1;
     const suyas = lista.filter(a => a.frente === f.id);
-    if (!suyas.length && filtroFrente === 'Todos' && filtroEstado !== 'Todos') return '';
+    if (filtrando && !suyas.length && filtroFrente === 'Todos') return '';
     const todas = datos.acciones.filter(a => a.frente === f.id && a.estado !== 'Postergada');
     const hechas = todas.filter(a => a.estado === 'Hecha').length;
     const pct = todas.length ? Math.round(hechas / todas.length * 100) : 0;
     return `
       <section class="frente" style="--c:${colorDe(f.id)}">
-        <div class="frente-num">Frente ${n}</div>
-        <h2>${esc(f.nombre)}</h2>
-        <dl>
-          ${f.objetivo  ? `<dt>Objetivo</dt><dd>${esc(f.objetivo)}</dd>` : ''}
-          ${f.meta      ? `<dt>Meta</dt><dd>${esc(f.meta)}</dd>` : ''}
-          ${f.resultado ? `<dt>Resultado</dt><dd>${esc(f.resultado)}</dd>` : ''}
-        </dl>
-        <div class="frente-prog">${hechas} de ${todas.length} acciones hechas
-          <div class="prog-bar"><div class="prog-fill" style="width:${pct}%"></div></div>
+        <div class="frente-cab">
+          <span class="punto"></span>
+          <h2>${esc(f.nombre)}</h2>
+          <small>${todas.length ? `${hechas}/${todas.length}` : ''}</small>
         </div>
-      </section>
-      <div class="acciones">
-        ${suyas.length ? suyas.map(tarjeta).join('') : `<div class="vacio">No hay acciones con este filtro.</div>`}
-      </div>`;
+        <div class="frente-bar"><div style="width:${pct}%"></div></div>
+        <div class="acciones">
+          ${suyas.length ? suyas.map(a => tarjeta(a)).join('')
+            : filtrando ? `<div class="vacio">Nada con este filtro.</div>` : ''}
+        </div>
+        ${filtrando ? '' : `<button class="agregar-aqui" data-nueva="${esc(f.id)}">＋ ${suyas.length ? 'Agregar acción' : 'Agregar la primera acción'}</button>`}
+      </section>`;
   }).join('');
-  return html || `<div class="vacio">No hay acciones con este filtro.</div>`;
-}
-
-function filaCompacta(a, extra) {
-  return `
-    <button class="accion ${claseEstado(a.estado).toLowerCase()}" style="--c:${colorDe(a.frente)}" data-editar="${esc(a.id)}">
-      <div class="accion-top">
-        <span class="codigo">${esc(a.codigo)}</span>
-        <span class="estado-pill ${claseEstado(a.estado)}">${esc(a.estado)}</span>
-      </div>
-      <div class="accion-texto">${esc(a.accion)}</div>
-      <div class="accion-meta">
-        <span>📅 ${esc(fmtRango(a))}</span>
-        ${atrasada(a) ? `<span class="atrasada">Atrasada</span>` : ''}
-        ${extra || ''}
-        <span class="nivel">E <b>${esc(a.esfuerzo)}</b> · I <b>${esc(a.impacto)}</b></span>
-        ${a.responsable ? `<span>👤 ${esc(a.responsable)}</span>` : ''}
-      </div>
-    </button>`;
+  return html || `<div class="vacio">Nada con este filtro.</div>`;
 }
 
 // ── Matriz esfuerzo‑impacto ──────────────────────────────────────────
@@ -547,7 +591,7 @@ function filaCompacta(a, extra) {
 function zona(a) {
   const e = NIVELES.includes(a.esfuerzo) ? a.esfuerzo : 'Medio';
   const i = NIVELES.includes(a.impacto)  ? a.impacto  : 'Medio';
-  return { e, i, clave: `${e}|${i}` };
+  return `${e}|${i}`;
 }
 
 function vistaMatriz() {
@@ -555,10 +599,10 @@ function vistaMatriz() {
   const celdas = [];
   for (const imp of ['Alto', 'Medio', 'Bajo']) {
     for (const esf of NIVELES) {
-      const aqui = lista.filter(a => zona(a).clave === `${esf}|${imp}`);
+      const aqui = lista.filter(a => zona(a) === `${esf}|${imp}`);
       const borde = imp === 'Alto' ? 'arriba' : imp === 'Bajo' ? 'abajo' : '';
       celdas.push(`<div class="mz-celda ${borde}">${aqui.map(a =>
-        `<button class="chip ${claseEstado(a.estado).toLowerCase()}" style="--c:${colorDe(a.frente)}"
+        `<button class="chip ${claseEstado(a.estado)}" style="--c:${colorDe(a.frente)}"
                  data-editar="${esc(a.id)}" title="${esc(a.accion)}">${esc(a.codigo)}</button>`).join('')}</div>`);
     }
   }
@@ -566,14 +610,17 @@ function vistaMatriz() {
   const orden = ['Bajo|Alto', 'Medio|Alto', 'Alto|Alto', 'Bajo|Medio', 'Medio|Medio',
                  'Alto|Medio', 'Bajo|Bajo', 'Medio|Bajo', 'Alto|Bajo'];
   const grupos = orden.map(k => {
-    const aqui = lista.filter(a => zona(a).clave === k);
+    const aqui = lista.filter(a => zona(a) === k);
     if (!aqui.length) return '';
     const c = CUADRANTES[k];
     return `<div class="grupo">
       <div class="grupo-tit">${c.emoji ? c.emoji + ' ' : ''}${esc(c.nombre)} <small>${aqui.length}</small></div>
-      <div class="acciones">${aqui.map(a => filaCompacta(a)).join('')}</div>
+      <div class="acciones">${aqui.map(a => tarjeta(a)).join('')}</div>
     </div>`;
   }).join('');
+
+  const leyenda = datos.frentes.map(f =>
+    `<span><i class="punto" style="--c:${colorDe(f.id)}"></i>${esc(f.nombre)}</span>`).join('');
 
   return `
     <div class="matriz-wrap">
@@ -589,9 +636,10 @@ function vistaMatriz() {
       </div>
       <div class="eje-x"><span>Bajo</span><span class="eje-titulo">Esfuerzo</span><span>Alto</span></div>
     </div>
-    <p class="mz-ayuda">Las acciones con esfuerzo o impacto <b>Medio</b> quedan sobre la línea entre dos cuadrantes.<br>
-      Toca una para verla o editarla.</p>
-    ${grupos || `<div class="vacio">No hay acciones con este filtro.</div>`}`;
+    <div class="leyenda">${leyenda}</div>
+    <p class="mz-ayuda">Lo que tiene esfuerzo o impacto <b>medio</b> queda sobre la línea entre dos cuadrantes.<br>
+      Toca una acción para verla o cambiarla.</p>
+    ${grupos || `<div class="vacio">${datos.acciones.length ? 'Nada con este filtro.' : 'Cuando agreguen acciones, van a aparecer acá según su esfuerzo e impacto.'}</div>`}`;
 }
 
 // ── Por mes ──────────────────────────────────────────────────────────
@@ -613,13 +661,11 @@ function vistaMes() {
   });
 
   const seccion = (titulo, lista, mes) => `
-    <div class="grupo">
-      <div class="grupo-tit">${esc(titulo)} <small>${lista.length || ''}</small></div>
-      ${lista.length
-        ? `<div class="acciones">${lista.map(a => filaCompacta(a,
-            mes && a.limite && a.limite.slice(0, 7) === mes ? `<span class="vence">Vence el ${+a.limite.slice(8)}</span>` : ''
-          )).join('')}</div>`
-        : `<div class="vacio" style="padding:10px">Nada este mes.</div>`}
+    <div class="grupo ${lista.length ? '' : 'vacio-mes'}">
+      <div class="grupo-tit">${esc(titulo)} <small>${lista.length || 'nada'}</small></div>
+      ${lista.length ? `<div class="acciones">${lista.map(a => tarjeta(a,
+          mes && a.limite && a.limite.slice(0, 7) === mes ? `<span class="tag vence">Vence el ${+a.limite.slice(8)}</span>` : ''
+        )).join('')}</div>` : ''}
     </div>`;
 
   return [
@@ -642,46 +688,61 @@ function vistaLimite() {
     const [y, m, dd] = d.split('-');
     return `<div class="grupo">
       <div class="grupo-tit">${+dd} de ${MESES[+m - 1]}${y === AÑO ? '' : ' de ' + y} <small>${porFecha[d].length}</small></div>
-      <div class="acciones">${porFecha[d].map(a => filaCompacta(a)).join('')}</div>
+      <div class="acciones">${porFecha[d].map(a => tarjeta(a)).join('')}</div>
     </div>`;
   }).join('') + (sin.length ? `<div class="grupo">
       <div class="grupo-tit">Sin fecha límite <small>${sin.length}</small></div>
-      <div class="acciones">${sin.map(a => filaCompacta(a)).join('')}</div>
+      <div class="acciones">${sin.map(a => tarjeta(a)).join('')}</div>
     </div>` : '');
-  return html || `<div class="vacio">No hay acciones con este filtro.</div>`;
+  return html || `<div class="vacio">${datos.acciones.length ? 'Nada con este filtro.' : 'Todavía no hay acciones. Toca <b>＋ Acción</b> para sumar la primera.'}</div>`;
 }
 
 // ══════════════════════════════════════════════════════════════════════
 //  HOJA DE EDICIÓN
 // ══════════════════════════════════════════════════════════════════════
 function pintarSeg() {
-  const opciones = { esfuerzo: NIVELES, impacto: NIVELES, estado: ESTADOS };
+  const opciones = { esfuerzo: NIVELES, impacto: NIVELES, estado: ESTADOS, ayuda: ['No', 'Sí'] };
   document.querySelectorAll('.seg').forEach(s => {
     const campo = s.dataset.campo;
-    s.innerHTML = opciones[campo].map(o =>
-      `<button type="button" class="${form[campo] === o ? 'on' : ''}" data-val="${esc(o)}">${esc(o)}</button>`).join('');
+    if (campo === 'frente') {
+      s.innerHTML = datos.frentes.map(f =>
+        `<button type="button" class="${form.frente === f.id ? 'on' : ''}" data-val="${esc(f.id)}" style="--c:${colorDe(f.id)}">
+           <span class="punto"></span>${esc(f.nombre)}</button>`).join('');
+    } else {
+      s.innerHTML = opciones[campo].map(o =>
+        `<button type="button" class="${form[campo] === o ? 'on' : ''}" data-val="${esc(o)}">${esc(o)}</button>`).join('');
+    }
   });
+  pintarTitulo();
 }
 
-function abrir(id) {
+function siguienteCodigo(fid) {
+  const usados = datos.acciones.filter(a => a.codigo.indexOf(fid) === 0).map(a => numCodigo(a.codigo));
+  return fid + (Math.max(0, ...usados) + 1);
+}
+
+// El código no se escribe: sale solo del frente. Al cambiar de frente, se renumera.
+function pintarTitulo() {
+  const a = editando ? datos.acciones.find(x => x.id === editando) : null;
+  const codigo = a && a.frente === form.frente ? a.codigo : siguienteCodigo(form.frente);
+  $('hojaTitulo').innerHTML = `${a ? 'Editar' : 'Nueva acción'} <span class="tag codigo" style="--c:${colorDe(form.frente)}">${esc(codigo)}</span>`;
+}
+
+function abrir(id, frente) {
   const a = id ? datos.acciones.find(x => x.id === id) : null;
   if (id && !a) return;
   editando = a ? a.id : null;
 
-  $('hojaTitulo').textContent = a ? `Editar ${a.codigo}` : 'Nueva acción';
-  $('fFrente').innerHTML = datos.frentes.map((f, i) =>
-    `<option value="${esc(f.id)}">${i + 1}. ${esc(f.nombre)}</option>`).join('');
-  $('fFrente').value = a ? a.frente : (filtroFrente !== 'Todos' ? filtroFrente : datos.frentes[0].id);
   $('fAccion').value = a ? a.accion : '';
-  $('fCodigo').value = a ? a.codigo : '';
-  $('fResp').value   = a ? a.responsable : '';
   $('fInicio').value = a ? a.inicio : '';
   $('fLimite').value = a ? a.limite : '';
-  $('fNotas').value  = a ? a.notas : '';
-  form = a ? { esfuerzo: a.esfuerzo, impacto: a.impacto, estado: a.estado }
-           : { esfuerzo: 'Medio', impacto: 'Medio', estado: 'Pendiente' };
+  form = a
+    ? { frente: a.frente, esfuerzo: a.esfuerzo, impacto: a.impacto, estado: a.estado, ayuda: pideAyuda(a) ? 'Sí' : 'No' }
+    : { frente: frente || (filtroFrente !== 'Todos' ? filtroFrente : datos.frentes[0].id),
+        esfuerzo: 'Medio', impacto: 'Medio', estado: 'Pendiente', ayuda: 'No' };
   pintarSeg();
-  pistaCodigo();
+  // El estado parte en Pendiente; se cambia después, al abrir una que ya existe
+  $('campoEstado').hidden = !a;
   $('hojaError').textContent = '';
   $('btnBorrar').hidden = !a;
   $('btnGuardar').disabled = false;
@@ -699,37 +760,37 @@ function cerrar() {
   editando = null;
 }
 
-function siguienteCodigo(fid) {
-  const usados = datos.acciones.filter(a => a.codigo.indexOf(fid) === 0).map(a => numCodigo(a.codigo));
-  return fid + (Math.max(0, ...usados) + 1);
-}
-function pistaCodigo() {
-  $('pistaCodigo').textContent = editando ? '' : `Vacío = ${siguienteCodigo($('fFrente').value)}`;
+// Lo que se manda a la hoja. El código va vacío en las nuevas: lo pone el servidor.
+function paraEnviar(a) {
+  return {
+    id: a.id || '', frente: a.frente, accionTexto: a.accion, codigo: a.codigo || '',
+    inicio: a.inicio || '', limite: a.limite || '', responsable: a.responsable || '',
+    esfuerzo: a.esfuerzo, impacto: a.impacto, estado: a.estado, notas: '',
+  };
 }
 
 async function guardar() {
-  const p = {
-    frente:      $('fFrente').value,
-    accionTexto: $('fAccion').value.trim(),
-    codigo:      $('fCodigo').value.trim().toUpperCase(),
-    responsable: $('fResp').value.trim(),
+  const previa = editando ? datos.acciones.find(a => a.id === editando) : null;
+  const nueva = {
+    id:          previa ? previa.id : '',
+    codigo:      previa ? previa.codigo : '',
+    frente:      form.frente,
+    accion:      $('fAccion').value.trim(),
     inicio:      $('fInicio').value,
     limite:      $('fLimite').value,
+    responsable: form.ayuda === 'Sí' ? 'Sí' : '',
     esfuerzo:    form.esfuerzo,
     impacto:     form.impacto,
-    estado:      form.estado,
-    notas:       $('fNotas').value.trim(),
+    estado:      previa ? form.estado : 'Pendiente',
   };
-  if (!p.accionTexto) { $('hojaError').textContent = 'Escribe qué hay que hacer.'; return; }
-  if (p.inicio && p.limite && p.inicio > p.limite) {
+  if (!nueva.accion) { $('hojaError').textContent = 'Escribe qué hay que hacer.'; $('fAccion').focus(); return; }
+  if (nueva.inicio && nueva.limite && nueva.inicio > nueva.limite) {
     $('hojaError').textContent = 'La fecha de inicio no puede ser posterior a la fecha límite.'; return;
   }
-  const otra = p.codigo && datos.acciones.find(a => a.codigo === p.codigo && a.id !== editando);
-  if (otra) { $('hojaError').textContent = `El código ${p.codigo} ya lo usa otra acción.`; return; }
 
   if (!compartida) {
-    guardarLocal(p);
-    cerrar(); pintar();
+    guardarLocal(nueva, previa);
+    cerrar(); pintar(); toast(previa ? 'Cambios guardados' : 'Acción agregada');
     return;
   }
 
@@ -737,9 +798,8 @@ async function guardar() {
   btn.disabled = true; btn.textContent = 'Guardando…';
   $('hojaError').textContent = '';
   try {
-    const r = await api({ accion: 'guardar', id: editando || '', ...p });
-    recibir(r);
-    cerrar(); pintar();
+    recibir(await api({ accion: 'guardar', ...paraEnviar(nueva) }));
+    cerrar(); pintar(); toast(previa ? 'Cambios guardados' : 'Acción agregada');
   } catch (e) {
     $('hojaError').textContent = 'No se pudo guardar: ' + e.message;
     btn.disabled = false; btn.textContent = 'Intentar de nuevo';
@@ -747,17 +807,33 @@ async function guardar() {
 }
 
 // Sin hoja conectada: mismo resultado que daría el servidor, pero en este teléfono
-function guardarLocal(p) {
-  const previa = editando ? datos.acciones.find(a => a.id === editando) : null;
-  let codigo = p.codigo;
-  if (!codigo || (previa && previa.frente !== p.frente && codigo === previa.codigo)) codigo = siguienteCodigo(p.frente);
-  const obj = {
-    id: previa ? previa.id : 'l' + Date.now(), codigo, frente: p.frente, accion: p.accionTexto,
-    inicio: p.inicio, limite: p.limite, responsable: p.responsable,
-    esfuerzo: p.esfuerzo, impacto: p.impacto, estado: p.estado, notas: p.notas,
-  };
-  if (previa) Object.assign(previa, obj); else datos.acciones.push(obj);
+function guardarLocal(nueva, previa) {
+  const obj = { ...nueva, notas: '' };
+  if (!previa || previa.frente !== nueva.frente) obj.codigo = siguienteCodigo(nueva.frente);
+  if (previa) Object.assign(previa, obj);
+  else datos.acciones.push({ ...obj, id: 'l' + Date.now() });
   localStorage.setItem(LS_LOCAL, JSON.stringify(datos));
+}
+
+// Marcar hecha o pendiente desde la lista, sin abrir la acción
+async function alternarHecha(id) {
+  const a = datos.acciones.find(x => x.id === id);
+  if (!a) return;
+  const antes = a.estado;
+  a.estado = antes === 'Hecha' ? 'Pendiente' : 'Hecha';
+  pintar();
+  if (a.estado === 'Hecha') toast('¡Hecha! ✓');
+
+  if (!compartida) { localStorage.setItem(LS_LOCAL, JSON.stringify(datos)); return; }
+  const tarj = document.querySelector(`[data-editar="${CSS.escape(id)}"]`);
+  if (tarj) tarj.classList.add('enviando');
+  try {
+    recibir(await api({ accion: 'guardar', ...paraEnviar(a) }));
+    pintar();
+  } catch (e) {
+    a.estado = antes; pintar();
+    toast('No se pudo guardar. Revisa la conexión.', true);
+  }
 }
 
 async function borrar() {
@@ -767,14 +843,14 @@ async function borrar() {
   if (!compartida) {
     datos.acciones = datos.acciones.filter(x => x.id !== a.id);
     localStorage.setItem(LS_LOCAL, JSON.stringify(datos));
-    cerrar(); pintar();
+    cerrar(); pintar(); toast('Acción eliminada');
     return;
   }
   const btn = $('btnBorrar');
   btn.disabled = true; btn.textContent = 'Eliminando…';
   try {
     recibir(await api({ accion: 'borrar', id: a.id }));
-    cerrar(); pintar();
+    cerrar(); pintar(); toast('Acción eliminada');
   } catch (e) {
     $('hojaError').textContent = 'No se pudo eliminar: ' + e.message;
   } finally {
@@ -786,19 +862,24 @@ async function borrar() {
 //  EVENTOS
 // ══════════════════════════════════════════════════════════════════════
 document.addEventListener('click', e => {
-  const t = e.target.closest('[data-editar],[data-ff],[data-fe],[data-vista],.seg button');
+  const t = e.target.closest('[data-check],[data-editar],[data-nueva],[data-vista],.seg button');
   if (!t) return;
+  if (t.dataset.check)  return alternarHecha(t.dataset.check);
   if (t.dataset.editar) return abrir(t.dataset.editar);
-  if (t.dataset.ff)     { filtroFrente = t.dataset.ff; return pintar(); }
-  if (t.dataset.fe)     { filtroEstado = t.dataset.fe; return pintar(); }
-  if (t.dataset.vista)  { irA(t.dataset.vista); return; }
+  if (t.dataset.nueva)  return abrir(null, t.dataset.nueva);
+  if (t.dataset.vista)  return irA(t.dataset.vista);
   if (t.dataset.val)    { form[t.parentNode.dataset.campo] = t.dataset.val; pintarSeg(); }
 });
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape' && !$('velo').hidden) return cerrar();
+  const t = e.target.closest && e.target.closest('[data-editar]');
+  if (t && e.target === t && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); abrir(t.dataset.editar); }
+});
+$('selFrente').onchange = e => { filtroFrente = e.target.value; pintar(); };
+$('selEstado').onchange = e => { filtroEstado = e.target.value; pintar(); };
 $('fab').onclick = () => abrir(null);
 $('cerrar').onclick = cerrar;
 $('velo').addEventListener('click', e => { if (e.target === $('velo')) cerrar(); });
-document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('velo').hidden) cerrar(); });
-$('fFrente').onchange = pistaCodigo;
 $('btnGuardar').onclick = guardar;
 $('btnBorrar').onclick = borrar;
 $('refrescar').onclick = () => cargar(false);
@@ -850,11 +931,11 @@ async function entrar() {
 }
 
 async function cargar(silencioso) {
-  if (!silencioso) $('refrescar').textContent = '↻ Actualizando…';
+  if (!silencioso) $('refrescar').classList.add('girando');
   try {
     recibir(await api({ accion: 'listar' }));
     avisar(null);
-    mostrarApp();
+    if ($('velo').hidden) mostrarApp();
   } catch (e) {
     if (/clave/i.test(e.message)) {
       const recienEscrita = !$('clave').hidden && $('claveInput').value;
@@ -873,12 +954,11 @@ async function cargar(silencioso) {
       }
     }
   } finally {
-    $('refrescar').textContent = '↻ Actualizar';
+    $('refrescar').classList.remove('girando');
   }
 }
 
 (function init() {
-  $('personas').innerHTML = PERSONAS.map(p => `<option value="${esc(p)}">`).join('');
   vista = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'acciones';
 
   if (!compartida) {
