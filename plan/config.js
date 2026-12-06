@@ -20,6 +20,18 @@ const PERSONAS = ['Alyn', 'Matías'];
 // Período del plan. Las fechas de este año se muestran sin el año.
 const PERIODO = { desde: '2027-01', hasta: '2027-06' };
 
+// Categorías del plan, en el orden en que se muestran. El nombre y la letra
+// del código salen de acá; la hoja solo aporta, fila por fila, el id con que
+// se guardan (la 1ª categoría usa la 1ª fila de la pestaña Frentes, y así).
+// Por eso no hace falta renombrar nada en la hoja: basta con que tenga al
+// menos tantas filas como categorías, y que no se reordenen.
+const CATEGORIAS = [
+  { nombre: 'Nuevos pacientes',     prefijo: 'N' },
+  { nombre: 'Ampliación de oferta', prefijo: 'A' },
+  { nombre: 'Reducción de costos',  prefijo: 'R' },
+  { nombre: 'Otros',                prefijo: 'O' },
+];
+
 // Color de cada frente, según el orden en que aparecen en la hoja
 // (el primero toma el primer color, y así). Si hay más frentes, se repiten.
 const PALETA_FRENTES = ['#45856A', '#5B7DAE', '#A35F78', '#B0823A', '#6F8A3A', '#3F8F8F'];

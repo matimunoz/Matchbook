@@ -354,7 +354,7 @@
     </nav>
 
     <div class="filtros">
-      <select id="selFrente" aria-label="Filtrar por frente"></select>
+      <select id="selFrente" aria-label="Filtrar por categoría"></select>
       <select id="selEstado" aria-label="Filtrar por estado"></select>
       <button class="icono" id="refrescar" title="Actualizar" aria-label="Actualizar">↻</button>
     </div>
@@ -374,7 +374,7 @@
       <h2 id="hojaTitulo">Nueva acción</h2>
       <button class="cerrar" id="cerrar" aria-label="Cerrar">✕</button>
     </div>
-    <div class="campo"><span>Frente</span><div class="seg frentes" data-campo="frente"></div></div>
+    <div class="campo"><span>Categoría</span><div class="seg frentes" data-campo="frente"></div></div>
     <label class="campo"><span>Acción</span>
       <textarea id="fAccion" rows="2" maxlength="300" placeholder="Qué hay que hacer"></textarea>
     </label>
@@ -454,8 +454,19 @@ function api(params) {
   });
 }
 
+// Los nombres y letras de las categorías vienen de config.js; de la hoja
+// solo se usa el id de cada fila, en orden.
+function normalizar(d) {
+  const filas = (d && d.frentes) || [];
+  return {
+    frentes: filas.slice(0, CATEGORIAS.length).map((f, i) =>
+      ({ id: f.id, nombre: CATEGORIAS[i].nombre, prefijo: CATEGORIAS[i].prefijo })),
+    acciones: (d && d.acciones) || [],
+  };
+}
+
 function recibir(r) {
-  datos = { frentes: r.frentes || [], acciones: r.acciones || [] };
+  datos = normalizar(r);
   localStorage.setItem(LS_CACHE, JSON.stringify(datos));
 }
 
@@ -559,7 +570,7 @@ function pintar() {
 
   if (filtroFrente !== 'Todos' && !frenteDe(filtroFrente)) filtroFrente = 'Todos';
   const sf = $('selFrente');
-  sf.innerHTML = `<option value="Todos">Frente: todos</option>` +
+  sf.innerHTML = `<option value="Todos">Categoría: todas</option>` +
     datos.frentes.map(f => `<option value="${esc(f.id)}">${esc(f.nombre)}</option>`).join('');
   sf.value = filtroFrente;
   sf.classList.toggle('activo', filtroFrente !== 'Todos');
@@ -750,12 +761,18 @@ function pintarFechas() {
   ['fInicio', 'fLimite'].forEach(id => $(id).parentNode.classList.toggle('vacia', !$(id).value));
 }
 
+// El código lo calcula la página con la letra de la categoría (N1, A1, R1, O1…)
+// y el Apps Script lo respeta tal cual.
 function siguienteCodigo(fid) {
-  const usados = datos.acciones.filter(a => a.codigo.indexOf(fid) === 0).map(a => numCodigo(a.codigo));
-  return fid + (Math.max(0, ...usados) + 1);
+  const f = frenteDe(fid);
+  const pref = f ? f.prefijo : fid;
+  const usados = datos.acciones
+    .filter(a => a.frente === fid && a.codigo.indexOf(pref) === 0)
+    .map(a => numCodigo(a.codigo));
+  return pref + (Math.max(0, ...usados) + 1);
 }
 
-// El código no se escribe: sale solo del frente. Al cambiar de frente, se renumera.
+// El código no se escribe: sale solo de la categoría. Al cambiarla, se renumera.
 function pintarTitulo() {
   const a = editando ? datos.acciones.find(x => x.id === editando) : null;
   const codigo = a && a.frente === form.frente ? a.codigo : siguienteCodigo(form.frente);
@@ -808,7 +825,7 @@ async function guardar() {
   const previa = editando ? datos.acciones.find(a => a.id === editando) : null;
   const nueva = {
     id:          previa ? previa.id : '',
-    codigo:      previa ? previa.codigo : '',
+    codigo:      previa && previa.frente === form.frente ? previa.codigo : siguienteCodigo(form.frente),
     frente:      form.frente,
     accion:      $('fAccion').value.trim(),
     inicio:      $('fInicio').value,
@@ -844,7 +861,6 @@ async function guardar() {
 // Sin hoja conectada: mismo resultado que daría el servidor, pero en este teléfono
 function guardarLocal(nueva, previa) {
   const obj = { ...nueva, notas: '' };
-  if (!previa || previa.frente !== nueva.frente) obj.codigo = siguienteCodigo(nueva.frente);
   if (previa) Object.assign(previa, obj);
   else datos.acciones.push({ ...obj, id: 'l' + Date.now() });
   localStorage.setItem(LS_LOCAL, JSON.stringify(datos));
@@ -981,7 +997,7 @@ async function cargar(silencioso) {
       datos = { frentes: [], acciones: [] };
       pedirClave(recienEscrita ? 'Esa no es la clave.' : '');
     } else if (!silencioso) {
-      const copia = $('app').hidden ? leerLS(LS_CACHE) : datos;
+      const copia = $('app').hidden ? normalizar(leerLS(LS_CACHE)) : datos;
       if (copia && copia.frentes && copia.frentes.length) {
         datos = copia;
         avisar('caido', '<b>No pude conectar con la hoja.</b> Te muestro lo último que tenía guardado; los cambios no se van a guardar hasta que vuelva la conexión.');
@@ -1000,7 +1016,7 @@ async function cargar(silencioso) {
 
   if (!compartida) {
     // Sin hoja: arranca con los ejemplos inventados (copia, para no tocar el original)
-    datos = leerLS(LS_LOCAL) || JSON.parse(JSON.stringify(EJEMPLOS));
+    datos = normalizar(leerLS(LS_LOCAL) || JSON.parse(JSON.stringify(EJEMPLOS)));
     $('refrescar').hidden = true;
     avisar('local', '<b>Estos son ejemplos inventados</b>, para ver cómo funciona. Puedes agregar, editar y borrar, pero los cambios quedan solo en este teléfono hasta que conectemos la hoja con el plan real.');
     mostrarApp();
@@ -1010,7 +1026,7 @@ async function cargar(silencioso) {
   // Muestra al tiro la última copia y después la actualiza
   const cache = leerLS(LS_CACHE);
   if (!localStorage.getItem(LS_CLAVE)) return pedirClave();
-  if (cache) { datos = cache; mostrarApp(); }
+  if (cache) { datos = normalizar(cache); mostrarApp(); }
   cargar(false);
 })();
 </script>
