@@ -15,7 +15,8 @@ window.FIESTA = {
   //             (matchbook.cl/fiesta/?ciudad=santiago)
   //   inicio:   fecha y hora reales (hora de Chile). A esa hora se cierra la
   //             venta de esa fiesta.
-  //   fechaTexto: así se anota en el Sheet de reservas. No cambiarlo después
+  //   fechaTexto + horaTexto: así se anota en el Sheet de reservas
+  //             ("Sábado 19 de diciembre, 17:00 hrs"). No cambiarlos después
   //             de empezar a vender, o el contador vuelve a cero.
   fechas: [
     {

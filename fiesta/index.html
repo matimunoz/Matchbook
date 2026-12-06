@@ -424,7 +424,12 @@
   // con las sillas, y cada fiesta lleva el suyo.
   const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx2rj_n2EqFClmhlniEyGW9epy30nrI6xZVsEVw9aKEf23iC3hja4tm2U4xTL-rD70v0w/exec";
   const SHEET_CSV = "https://docs.google.com/spreadsheets/d/e/2PACX-1vTH0MHAaKPlgoyrLgVDL_3j_tdrHwOgrYgLL7ZTPCKiPbu8PyNZ_Uu4Aa7eJXCAZfVhIEAk77YnWAvZ/pub?gid=394282392&single=true&output=csv";
-  const clave = f => F.nombre + "||" + f.fechaTexto;
+  // Cómo se anota la fecha en el Sheet: con la hora, igual que las sesiones de
+  // los clubes ("Sábado 7 de Noviembre, 11:30 hrs"). Sin la hora, Google Sheets
+  // convierte "Sábado 19 de diciembre" en una fecha de calendario: el correo la
+  // muestra como "Sat Dec 19 2026 00:00:00" y el conteo de cupos no la encuentra.
+  const fechaSheet = f => f.fechaSheet || `${f.fechaTexto}, ${f.horaTexto}`;
+  const clave = f => F.nombre + "||" + fechaSheet(f);
 
   const $ = id => document.getElementById(id);
   const esc = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -796,7 +801,7 @@
               nombre, email, telefono: fono,
               club: F.nombre,
               libro: invitado ? "Entrada con invitación" : "Entrada " + t.nombre + (n > 1 ? ` (${i+1} de ${n})` : ""),
-              fecha: f.fechaTexto,
+              fecha: fechaSheet(f),
               lugar: f.lugar + ", " + f.ciudad,
               codigo: n > 1 ? `${codigo}-${i+1}` : codigo,
               precio: invitado ? "INVITACIÓN · " + invitado : clp(t.precio)
