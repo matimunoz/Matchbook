@@ -316,6 +316,7 @@
 </div>
 
 <script src="config.js"></script>
+<script src="ejemplos.js"></script>
 <script>
 // ══════════════════════════════════════════════════════════════════════
 //  ESTADO
@@ -881,9 +882,10 @@ async function cargar(silencioso) {
   vista = VISTAS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'acciones';
 
   if (!compartida) {
-    datos = leerLS(LS_LOCAL) || { frentes: [], acciones: [] };
+    // Sin hoja: arranca con los ejemplos inventados (copia, para no tocar el original)
+    datos = leerLS(LS_LOCAL) || JSON.parse(JSON.stringify(EJEMPLOS));
     $('refrescar').hidden = true;
-    avisar('local', '<b>Todavía no está conectada a la hoja.</b> Lo que hagas acá queda solo en este teléfono. Para compartirla, sigue los pasos de <code>apps-script.gs</code> y pega la URL en <code>config.js</code>.');
+    avisar('local', '<b>Estos son ejemplos inventados</b>, para ver cómo funciona. Puedes agregar, editar y borrar, pero los cambios quedan solo en este teléfono hasta que conectemos la hoja con el plan real.');
     mostrarApp();
     return;
   }
