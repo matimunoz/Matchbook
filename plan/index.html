@@ -75,7 +75,7 @@
   /* ── Pestañas ── */
   .tabs {
     position: sticky; top: 8px; z-index: 20;
-    display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px;
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px;
     background: rgba(255,255,255,.94); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
     border: 1.5px solid var(--g4); border-radius: 50px;
     padding: 4px; margin-bottom: 10px; box-shadow: 0 4px 14px rgba(42,80,64,.08);
@@ -204,8 +204,6 @@
   }
   .grupo-tit::after { content: ''; flex: 1; height: 1px; background: var(--g4); }
   .grupo-tit small { font-weight: 600; color: var(--t3); letter-spacing: 0; text-transform: none; font-size: .72rem; }
-  .grupo.vacio-mes .grupo-tit { color: var(--t3); }
-  .vence { background: #F6F2EA; color: #7D6A4A; font-weight: 600; }
 
   /* ── Botón flotante ── */
   .fab {
@@ -307,7 +305,6 @@
     <nav class="tabs" id="tabs">
       <button class="tab" data-vista="acciones">Lista</button>
       <button class="tab" data-vista="matriz">Matriz</button>
-      <button class="tab" data-vista="mes">Meses</button>
       <button class="tab" data-vista="limite">Plazos</button>
     </nav>
 
@@ -465,17 +462,6 @@ function fmtRango(a) {
 }
 function atrasada(a) { return a.limite && a.limite < hoyISO() && a.estado !== 'Hecha' && a.estado !== 'Postergada'; }
 
-function mesesDelPeriodo() {
-  const out = [];
-  let [y, m] = PERIODO.desde.split('-').map(Number);
-  const [y2, m2] = PERIODO.hasta.split('-').map(Number);
-  while (y < y2 || (y === y2 && m <= m2)) {
-    out.push(`${y}-${String(m).padStart(2, '0')}`);
-    if (++m > 12) { m = 1; y++; }
-  }
-  return out;
-}
-
 let toastCorte;
 function toast(texto, error) {
   const t = $('toast');
@@ -530,7 +516,6 @@ function pintar() {
     return;
   }
   if (vista === 'matriz')      v.innerHTML = vistaMatriz();
-  else if (vista === 'mes')    v.innerHTML = vistaMes();
   else if (vista === 'limite') v.innerHTML = vistaLimite();
   else                         v.innerHTML = vistaAcciones();
 }
@@ -640,40 +625,6 @@ function vistaMatriz() {
     <p class="mz-ayuda">Lo que tiene esfuerzo o impacto <b>medio</b> queda sobre la línea entre dos cuadrantes.<br>
       Toca una acción para verla o cambiarla.</p>
     ${grupos || `<div class="vacio">${datos.acciones.length ? 'Nada con este filtro.' : 'Cuando agreguen acciones, van a aparecer acá según su esfuerzo e impacto.'}</div>`}`;
-}
-
-// ── Por mes ──────────────────────────────────────────────────────────
-// Una acción aparece en todos los meses que dura, de inicio a límite.
-function vistaMes() {
-  const meses = mesesDelPeriodo();
-  const desde = meses[0], hasta = meses[meses.length - 1];
-  const grupos = { antes: [], despues: [], sinFecha: [] };
-  meses.forEach(m => grupos[m] = []);
-
-  visibles().forEach(a => {
-    const ini = (a.inicio || a.limite || '').slice(0, 7);
-    const fin = (a.limite || a.inicio || '').slice(0, 7);
-    if (!ini) return grupos.sinFecha.push(a);
-    if (fin < desde) return grupos.antes.push(a);
-    if (ini > hasta) return grupos.despues.push(a);
-    meses.forEach(m => { if (m >= ini && m <= fin) grupos[m].push(a); });
-    if (fin > hasta) grupos.despues.push(a);
-  });
-
-  const seccion = (titulo, lista, mes) => `
-    <div class="grupo ${lista.length ? '' : 'vacio-mes'}">
-      <div class="grupo-tit">${esc(titulo)} <small>${lista.length || 'nada'}</small></div>
-      ${lista.length ? `<div class="acciones">${lista.map(a => tarjeta(a,
-          mes && a.limite && a.limite.slice(0, 7) === mes ? `<span class="tag vence">Vence el ${+a.limite.slice(8)}</span>` : ''
-        )).join('')}</div>` : ''}
-    </div>`;
-
-  return [
-    grupos.antes.length ? seccion(`Antes de ${nombreMes(desde)}`, grupos.antes) : '',
-    ...meses.map(m => seccion(cap(nombreMes(m)) + (m.slice(0, 4) === AÑO ? ' ' + AÑO : ''), grupos[m], m)),
-    grupos.despues.length ? seccion(`Después de ${nombreMes(hasta)}`, grupos.despues) : '',
-    grupos.sinFecha.length ? seccion('Sin fecha', grupos.sinFecha) : '',
-  ].join('');
 }
 
 // ── Por fecha límite ─────────────────────────────────────────────────
@@ -886,8 +837,8 @@ $('refrescar').onclick = () => cargar(false);
 $('claveBtn').onclick = entrar;
 $('claveInput').addEventListener('keydown', e => { if (e.key === 'Enter') entrar(); });
 
-// La vista va en la dirección (#matriz, #mes, #limite) para poder abrirla directo
-const VISTAS = ['acciones', 'matriz', 'mes', 'limite'];
+// La vista va en la dirección (#matriz, #limite) para poder abrirla directo
+const VISTAS = ['acciones', 'matriz', 'limite'];
 function irA(v) {
   vista = VISTAS.includes(v) ? v : 'acciones';
   history.replaceState(null, '', vista === 'acciones' ? location.pathname : '#' + vista);

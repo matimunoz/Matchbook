@@ -17,7 +17,7 @@ const ESTADOS = ['Pendiente', 'En curso', 'Hecha', 'Postergada'];
 // Sugerencias para el campo Responsable (se puede escribir cualquier otro)
 const PERSONAS = ['Alyn', 'Matías'];
 
-// Meses de la vista por mes. Lo que cae antes o después va a sus propios grupos.
+// Período del plan. Las fechas de este año se muestran sin el año.
 const PERIODO = { desde: '2027-01', hasta: '2027-06' };
 
 // Color de cada frente, por su prefijo. Un frente nuevo sin color usa el gris.
