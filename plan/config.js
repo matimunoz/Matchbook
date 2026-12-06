@@ -21,11 +21,12 @@ const PERSONAS = ['Alyn', 'Matías'];
 const PERIODO = { desde: '2027-01', hasta: '2027-06' };
 
 // Color de cada frente, por su prefijo. Un frente nuevo sin color usa el gris.
+// N = Nuevos pacientes · A = Ampliación de oferta · R = Reducción de costos · O = Otros
 const COLORES_FRENTE = {
-  C: '#45856A',
-  T: '#B0823A',
-  O: '#5B7DAE',
-  A: '#A35F78',
+  N: '#45856A',
+  A: '#5B7DAE',
+  R: '#A35F78',
+  O: '#8A8270',
 };
 
 // Matriz esfuerzo‑impacto. Las cuatro esquinas son los cuadrantes; lo que
