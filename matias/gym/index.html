@@ -136,6 +136,7 @@
   .dot { display: block; width: 24px; height: 24px; margin: 0 auto; padding: 0; border-radius: 50%; border: 1.5px solid var(--c4); background: var(--c5); }
   .dot.si { background: var(--c2); border-color: var(--c2); }
   .dot.hoy { border-color: var(--c2); border-width: 2px; }
+  .dot:disabled { opacity: .45; cursor: default; }
   .sup-pie { font-size: .72rem; color: var(--t3); margin-top: 10px; }
   .ed-sup { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-bottom: 1px solid var(--c5); }
   .ed-sup div { flex: 1; min-width: 0; }
@@ -1471,8 +1472,10 @@ function pintarSuplementos() {
   }
   const hoy = isoLocal();
   const n = lista.filter(s => tomaDe(hoy, s.id)).length;
+  // De lunes a domingo, igual que "Esta semana".
   const h = new Date();
-  const dias = [6, 5, 4, 3, 2, 1, 0].map(i => new Date(h.getFullYear(), h.getMonth(), h.getDate() - i));
+  const lunes = new Date(h.getFullYear(), h.getMonth(), h.getDate() - ((h.getDay() + 6) % 7));
+  const dias = [0, 1, 2, 3, 4, 5, 6].map(i => new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i));
   el.innerHTML = `
     <div class="etiqueta">Suplementos de hoy · ${n} de ${lista.length} <button class="mini" onclick="editarSuplementos()">Editar</button></div>
     ${lista.map(s => {
@@ -1486,15 +1489,15 @@ function pintarSuplementos() {
       </button>`;
     }).join('')}
     <div class="sup-grilla">
-      <span></span>${dias.map(d => `<span class="dia">${DIAS_CORTOS[d.getDay()].slice(0, 2)}</span>`).join('')}
+      <span></span>${dias.map(d => `<span class="dia">${DIAS_CORTOS[d.getDay()]}</span>`).join('')}
       ${lista.map(s => `<span class="nom">${esc(s.nombre)}</span>` + dias.map(d => {
         const iso = isoLocal(d);
         const si = tomaDe(iso, s.id);
         return `<button class="dot ${si ? 'si' : ''} ${iso === hoy ? 'hoy' : ''}" onclick="corregirToma('${esc(s.id)}','${iso}')"
-          aria-label="${esc(s.nombre)}, ${fechaCorta(iso)}: ${si ? 'tomado' : 'sin tomar'}"></button>`;
+          ${iso > hoy ? 'disabled' : ''} aria-label="${esc(s.nombre)}, ${fechaCorta(iso)}: ${si ? 'tomado' : 'sin tomar'}"></button>`;
       }).join('')).join('')}
     </div>
-    <div class="sup-pie">Últimos 7 días. Si se te olvidó anotar un día, toca su punto.</div>`;
+    <div class="sup-pie">Si se te olvidó anotar un día, toca su punto.</div>`;
 }
 
 function editarSuplementos() { abrirHoja(htmlEditorSup(), pintarSuplementos); }
