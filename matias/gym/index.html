@@ -100,8 +100,6 @@
   .toca { border-color: var(--c3); box-shadow: var(--shadow); }
   .toca h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.7rem; color: var(--c1); }
   .toca .foco { color: var(--t2); font-size: .9rem; margin: 2px 0 14px; }
-  .toca ul { list-style: none; font-size: .82rem; color: var(--t2); margin-bottom: 16px; columns: 2; column-gap: 14px; }
-  .toca li { padding: 2px 0; break-inside: avoid; }
   .otros { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; margin-top: 12px; font-size: .78rem; color: var(--t3); }
 
   .en-curso { background: var(--oro-bg); border-color: #EBD9AE; }
@@ -828,7 +826,6 @@ function pintarInicio() {
     <div class="etiqueta">${id === toca ? 'Hoy te toca' : 'Elegiste'}</div>
     <h2>${esc(r.nombre)}</h2>
     <div class="foco">${r.foco ? esc(r.foco) + ' · ' : ''}${r.ejercicios.length} ejercicios</div>
-    <ul>${r.ejercicios.map(x => `<li>${esc(ejercicio(x.ej).nombre)}</li>`).join('')}</ul>
     <button class="boton" onclick="empezar('${esc(r.id)}')">Empezar ${esc(r.nombre)}</button>
     <div class="otros">¿Otra?
       ${oficiales().map(x => `<button class="chip ${x.id === id ? 'on' : ''}" onclick="elegir('${esc(x.id)}')">${esc(x.nombre)}</button>`).join('')}
