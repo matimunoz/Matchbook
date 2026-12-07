@@ -1,0 +1,1015 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Gym 💪</title>
+<meta name="robots" content="noindex">
+
+<link rel="manifest" href="/matias/gym/manifest.json">
+<link rel="apple-touch-icon" href="/matias/gym/icons/icon-180.png">
+<meta name="theme-color" content="#EBF5ED">
+<meta name="apple-mobile-web-app-title" content="Gym">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+  :root {
+    color-scheme: only light;
+    --bg: #EBF5ED; --card: #FFFFFF;
+    --g1: #2A5040; --g2: #45856A; --g3: #78B896; --g4: #C0DECA; --g5: #EAF5EE;
+    --t1: #1C3A2C; --t2: #466355; --t3: #8AADA0;
+    --oro: #C8962E; --oro-bg: #FDF4E3;
+    --shadow: 0 6px 32px rgba(42,80,64,.12);
+    --r: 18px; --rsm: 12px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    min-height: 100vh; color: var(--t1);
+    padding: calc(20px + env(safe-area-inset-top)) 16px calc(110px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+  button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .oculto { display: none !important; }
+
+  /* ── Cabecera ── */
+  .header { display: flex; align-items: flex-end; justify-content: space-between; margin: 14px 0 22px; }
+  .header h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.9rem; font-weight: normal; color: var(--g1); }
+  .header p { font-size: .8rem; color: var(--t3); margin-top: 3px; }
+  .tabs { display: flex; background: var(--g5); border: 1.5px solid var(--g4); border-radius: 50px; padding: 3px; }
+  .tabs button {
+    border: none; background: none; border-radius: 50px; padding: 7px 14px;
+    font-size: .78rem; color: var(--t2);
+  }
+  .tabs button.on { background: var(--card); color: var(--g1); font-weight: 600; box-shadow: 0 1px 4px rgba(42,80,64,.12); }
+
+  .tarjeta {
+    background: var(--card); border-radius: var(--r); border: 1.5px solid var(--g4);
+    padding: 18px 20px; box-shadow: 0 2px 10px rgba(42,80,64,.06); margin-bottom: 14px;
+  }
+  .etiqueta {
+    font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--t2); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .etiqueta::after { content: ''; flex: 1; height: 1px; background: var(--g4); }
+
+  /* ── Semana ── */
+  .semana { display: flex; justify-content: space-between; gap: 6px; margin-bottom: 12px; }
+  .dia-sem { flex: 1; text-align: center; }
+  .dia-sem span { display: block; font-size: .64rem; color: var(--t3); margin-bottom: 5px; text-transform: uppercase; }
+  .punto {
+    width: 32px; height: 32px; margin: 0 auto; border-radius: 50%;
+    border: 1.5px solid var(--g4); background: var(--g5);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .7rem; font-weight: 700; color: #fff;
+  }
+  .punto.fue { background: var(--g2); border-color: var(--g2); }
+  .punto.hoy { border-color: var(--g2); border-width: 2px; }
+  .semana-pie { display: flex; justify-content: space-between; font-size: .8rem; color: var(--t2); }
+  .semana-pie strong { color: var(--g1); }
+
+  /* ── Te toca ── */
+  .toca { border-color: var(--g3); box-shadow: var(--shadow); }
+  .toca h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.7rem; color: var(--g1); }
+  .toca .foco { color: var(--t2); font-size: .9rem; margin: 2px 0 14px; }
+  .toca ul { list-style: none; font-size: .82rem; color: var(--t2); margin-bottom: 16px; columns: 2; column-gap: 14px; }
+  .toca li { padding: 2px 0; break-inside: avoid; }
+  .boton {
+    display: block; width: 100%; border: none; border-radius: var(--rsm);
+    background: var(--g2); color: #fff; font-size: 1rem; font-weight: 600; padding: 14px;
+  }
+  .boton:active { background: var(--g1); }
+  .boton.suave { background: var(--g5); color: var(--g1); border: 1.5px solid var(--g4); }
+  .otros { display: flex; align-items: center; gap: 7px; margin-top: 12px; font-size: .78rem; color: var(--t3); }
+  .chip {
+    border: 1.5px solid var(--g4); background: var(--card); border-radius: 50px;
+    padding: 6px 13px; font-size: .78rem; color: var(--t2);
+  }
+  .chip.on { border-color: var(--g2); background: var(--g5); color: var(--g1); font-weight: 600; }
+
+  .en-curso { background: var(--oro-bg); border-color: #EBD9AE; }
+  .en-curso p { font-size: .88rem; color: #7A5A1E; margin-bottom: 12px; }
+
+  /* ── Historial ── */
+  .hist { list-style: none; }
+  .hist li { display: flex; justify-content: space-between; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--g5); font-size: .85rem; }
+  .hist li:last-child { border-bottom: none; }
+  .hist .d { color: var(--t2); }
+  .hist .n { color: var(--t3); font-size: .78rem; text-align: right; }
+  .vacio { color: var(--t3); font-size: .85rem; text-align: center; padding: 8px 0; }
+
+  .sync { text-align: center; font-size: .72rem; color: var(--t3); margin-top: 18px; }
+  .sync.mal { color: #A0643A; }
+
+  /* ── Sesión ── */
+  .barra-sesion {
+    position: sticky; top: 0; z-index: 5; margin: 0 -16px 14px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background: rgba(235,245,237,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--g4);
+  }
+  body.en-sesion { padding-top: 0; }
+  .barra-sesion button { border: none; background: none; color: var(--g2); font-size: .9rem; padding: 6px 0; }
+  .barra-sesion h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.15rem; color: var(--g1); }
+  .reloj { font-variant-numeric: tabular-nums; font-size: .9rem; color: var(--t2); min-width: 52px; text-align: right; }
+
+  .calent { display: flex; align-items: center; gap: 12px; font-size: .9rem; color: var(--t2); cursor: pointer; }
+  .calent input { width: 22px; height: 22px; accent-color: var(--g2); }
+
+  .ej.listo { border-color: var(--g3); background: #F6FBF7; }
+  .ej-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 7px; }
+  .tag { font-size: .66rem; font-weight: 600; letter-spacing: .03em; padding: 3px 9px; border-radius: 50px; background: var(--g5); color: var(--t2); }
+  .tag.maq { background: var(--g1); color: #fff; }
+  .tag.uni { background: #EEF0FB; color: #4A5490; }
+  .ej h3 { font-family: Georgia, serif; font-weight: normal; font-size: 1.3rem; color: var(--g1); }
+  .ajuste {
+    display: inline-flex; align-items: center; gap: 6px; margin-top: 6px;
+    border: 1.5px dashed var(--g4); background: none; border-radius: 8px;
+    padding: 4px 10px; font-size: .8rem; color: var(--t2);
+  }
+  .ajuste.vacio-aj { color: var(--t3); }
+  .meta { font-size: .8rem; color: var(--t2); margin-top: 10px; }
+  .antes { font-size: .78rem; color: var(--t3); margin-top: 3px; }
+  .nota-ej { font-size: .78rem; color: #7A5A1E; margin-top: 3px; }
+
+  .series { margin-top: 12px; display: flex; flex-direction: column; gap: 7px; }
+  .serie { display: grid; grid-template-columns: 22px 1fr 74px 46px; align-items: center; gap: 8px; }
+  .serie .num { font-size: .8rem; color: var(--t3); text-align: center; font-weight: 600; }
+  .peso { display: flex; align-items: center; border: 1.5px solid var(--g4); border-radius: 10px; background: var(--g5); overflow: hidden; }
+  .peso button { border: none; background: none; width: 34px; height: 40px; font-size: 1.2rem; color: var(--g2); flex-shrink: 0; }
+  .peso button:active { background: var(--g4); }
+  .peso label { flex: 1; display: flex; align-items: baseline; justify-content: center; gap: 4px; min-width: 0; }
+  .serie input {
+    width: 100%; min-width: 0; border: none; background: none; text-align: center;
+    font-size: 1.05rem; font-family: inherit; color: var(--t1); font-variant-numeric: tabular-nums;
+  }
+  .peso input { width: 3.2em; text-align: right; }
+  .peso small, .reps small { font-size: .68rem; color: var(--t3); white-space: nowrap; }
+  .reps { display: flex; align-items: baseline; justify-content: center; gap: 3px; border: 1.5px solid var(--g4); border-radius: 10px; background: var(--g5); height: 43px; padding-top: 9px; }
+  .reps input { width: 2.2em; }
+  .serie input:focus { outline: none; }
+  .check {
+    width: 46px; height: 43px; border-radius: 10px; border: 2px solid var(--g4);
+    background: var(--card); font-size: 1.1rem; color: var(--g4);
+  }
+  .serie.hecha .check { background: var(--g2); border-color: var(--g2); color: #fff; }
+  .serie.hecha .peso, .serie.hecha .reps { background: var(--card); border-color: var(--g3); }
+  .mas-serie { margin-top: 9px; border: none; background: none; color: var(--g2); font-size: .8rem; padding: 4px 0; }
+
+  .nota-sesion {
+    width: 100%; border: 1.5px solid var(--g4); border-radius: var(--rsm); background: var(--g5);
+    padding: 11px 13px; font-family: inherit; font-size: .9rem; color: var(--t1); resize: vertical; min-height: 70px;
+  }
+  .nota-sesion:focus { outline: none; border-color: var(--g2); }
+  .descartar { display: block; margin: 14px auto 0; border: none; background: none; color: var(--t3); font-size: .78rem; text-decoration: underline; }
+
+  /* ── Descanso ── */
+  .descanso {
+    position: fixed; left: 50%; transform: translateX(-50%); z-index: 10;
+    bottom: calc(14px + env(safe-area-inset-bottom)); width: min(488px, calc(100% - 32px));
+    background: var(--g1); color: #fff; border-radius: var(--r); padding: 12px 14px 12px 18px;
+    display: flex; align-items: center; gap: 10px; box-shadow: 0 10px 34px rgba(28,58,44,.35);
+  }
+  .descanso .txt { flex: 1; font-size: .78rem; opacity: .85; }
+  .descanso .t { font-size: 1.6rem; font-variant-numeric: tabular-nums; font-weight: 600; }
+  .descanso button { border: 1.5px solid rgba(255,255,255,.35); background: none; color: #fff; border-radius: 9px; padding: 8px 10px; font-size: .8rem; }
+  .descanso.fin { background: var(--g2); }
+  .descanso .prog { position: absolute; left: 0; bottom: 0; height: 3px; background: var(--g3); border-radius: 0 0 0 var(--r); transition: width 1s linear; }
+
+  /* ── Aviso flotante ── */
+  .toast {
+    position: fixed; left: 50%; top: calc(16px + env(safe-area-inset-top)); z-index: 20;
+    transform: translate(-50%, -200%); opacity: 0; pointer-events: none;
+    transition: transform .35s cubic-bezier(.34,1.3,.64,1), opacity .25s;
+    background: var(--oro-bg); color: #6B4C12; border: 1.5px solid #EBD9AE;
+    padding: 11px 18px; border-radius: 50px; font-size: .88rem; font-weight: 600;
+    box-shadow: var(--shadow); max-width: calc(100% - 32px); text-align: center;
+  }
+  .toast.on { transform: translate(-50%, 0); opacity: 1; }
+
+  /* ── Resumen ── */
+  .resumen { text-align: center; padding: 26px 20px; }
+  .resumen .grande { font-size: 2.6rem; margin-bottom: 6px; }
+  .resumen h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.7rem; color: var(--g1); margin-bottom: 18px; }
+  .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 18px; }
+  .cifra { background: var(--g5); border-radius: var(--rsm); padding: 12px 4px; }
+  .cifra strong { display: block; font-family: Georgia, serif; font-size: 1.4rem; font-weight: normal; color: var(--g1); }
+  .cifra span { font-size: .68rem; color: var(--t2); text-transform: uppercase; letter-spacing: .05em; }
+  .records { list-style: none; text-align: left; margin-bottom: 18px; }
+  .records li { background: var(--oro-bg); border-radius: 10px; padding: 9px 13px; font-size: .85rem; color: #6B4C12; margin-bottom: 6px; }
+
+  /* ── Rutina ── */
+  .rut-dia h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.35rem; color: var(--g1); }
+  .rut-dia .foco { font-size: .82rem; color: var(--t3); margin-bottom: 10px; }
+  .rut-ej { display: grid; grid-template-columns: 44px 1fr; gap: 10px; padding: 10px 0; border-top: 1px solid var(--g5); align-items: center; }
+  .rut-maq {
+    height: 36px; border-radius: 9px; background: var(--g1); color: #fff;
+    display: flex; align-items: center; justify-content: center; font-size: .78rem; font-weight: 700;
+  }
+  .rut-maq.libre { background: var(--g5); color: var(--t2); font-size: 1rem; }
+  .rut-ej strong { font-weight: 600; font-size: .92rem; color: var(--t1); }
+  .rut-ej .det { font-size: .76rem; color: var(--t3); margin-top: 2px; }
+  .rut-ej .ajuste { margin-top: 5px; }
+  .rut-pie { font-size: .78rem; color: var(--t3); text-align: center; line-height: 1.55; padding: 4px 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ══ INICIO ══ -->
+  <section id="vInicio">
+    <div class="header">
+      <div>
+        <h1>Gym 💪</h1>
+        <p id="subPrograma"></p>
+      </div>
+      <div class="tabs">
+        <button class="on" data-vista="inicio">Hoy</button>
+        <button data-vista="rutina">Rutina</button>
+      </div>
+    </div>
+
+    <div id="enCurso"></div>
+
+    <div class="tarjeta toca" id="toca"></div>
+
+    <div class="tarjeta">
+      <div class="etiqueta">Esta semana</div>
+      <div class="semana" id="semana"></div>
+      <div class="semana-pie" id="semanaPie"></div>
+    </div>
+
+    <div class="tarjeta">
+      <div class="etiqueta">Últimas sesiones</div>
+      <ul class="hist" id="historial"></ul>
+    </div>
+
+    <div class="sync" id="sync"></div>
+  </section>
+
+  <!-- ══ RUTINA ══ -->
+  <section id="vRutina" class="oculto">
+    <div class="header">
+      <div>
+        <h1>Rutina</h1>
+        <p id="subRutina"></p>
+      </div>
+      <div class="tabs">
+        <button data-vista="inicio">Hoy</button>
+        <button class="on" data-vista="rutina">Rutina</button>
+      </div>
+    </div>
+    <div id="rutina"></div>
+    <p class="rut-pie">Toca un ajuste para cambiarlo si te mueven la máquina.<br>Cuando el instructor te dé un programa nuevo, se carga en <code>rutinas.js</code> y tu historial se mantiene.</p>
+  </section>
+
+  <!-- ══ SESIÓN ══ -->
+  <section id="vSesion" class="oculto">
+    <div class="barra-sesion">
+      <button id="btnSalir">‹ Inicio</button>
+      <h2 id="tituloSesion"></h2>
+      <span class="reloj" id="reloj">0:00</span>
+    </div>
+
+    <div class="tarjeta">
+      <label class="calent"><input type="checkbox" id="calent"> <span id="calentTxt"></span></label>
+    </div>
+
+    <div id="ejercicios"></div>
+
+    <div class="tarjeta">
+      <div class="etiqueta">Nota de hoy (opcional)</div>
+      <textarea class="nota-sesion" id="nota" placeholder="Cómo te sentiste, si cambiaste algo…"></textarea>
+    </div>
+
+    <button class="boton" id="btnTerminar">Terminar sesión</button>
+    <button class="descartar" id="btnDescartar">Descartar esta sesión</button>
+  </section>
+
+  <!-- ══ RESUMEN ══ -->
+  <section id="vResumen" class="oculto">
+    <div class="tarjeta resumen" id="resumen"></div>
+  </section>
+
+</div>
+
+<div class="descanso oculto" id="descanso">
+  <div>
+    <div class="txt" id="descansoTxt">Descanso</div>
+    <div class="t" id="descansoT">1:30</div>
+  </div>
+  <div style="flex:1"></div>
+  <button id="desMenos">−15</button>
+  <button id="desMas">+15</button>
+  <button id="desCerrar">Listo</button>
+  <div class="prog" id="descansoProg"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="ejercicios.js"></script>
+<script src="rutinas.js"></script>
+<script>
+// ══════════════════════════════════════════════════════════════════════
+//  CONEXIÓN CON LA HOJA
+//  Pega acá la URL /exec de la implementación (ver apps-script.gs).
+//  Mientras esté vacía, todo se guarda en este teléfono y queda en cola:
+//  al conectarla, lo pendiente se sube solo.
+// ══════════════════════════════════════════════════════════════════════
+const API_URL = '';
+const TOKEN   = 'gym-fd165e58977eb53c2a4ca224f176af60';
+
+const conectada = Boolean(API_URL && TOKEN);
+const CLAVES = { Series: 'id', Sesiones: 'id', Ajustes: 'ejercicio' };
+
+// ── Estado ───────────────────────────────────────────────────────────
+// datos:      copia de la hoja (más lo pendiente, ya aplicado encima)
+// pendientes: cambios que todavía no llegan a la hoja
+// activa:     sesión en curso { id, inicioMs }
+let datos      = leerLS('gym_datos', { Series: [], Sesiones: [], Ajustes: [] });
+let pendientes = leerLS('gym_pendientes', []);
+let activa     = leerLS('gym_activa', null);
+let borradores = {};   // valores escritos en series todavía sin marcar
+let extras     = {};   // series agregadas con "+ Serie", por ejercicio
+let recordsHoy = {};   // ejercicios que ya avisaron récord en esta sesión
+let diaElegido = null;
+let enviando   = false;
+let estadoSync = '';
+
+function leerLS(k, porDefecto) {
+  try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? porDefecto : v; }
+  catch (e) { return porDefecto; }
+}
+function guardarLS() {
+  try {
+    localStorage.setItem('gym_datos', JSON.stringify(datos));
+    localStorage.setItem('gym_pendientes', JSON.stringify(pendientes));
+    localStorage.setItem('gym_activa', JSON.stringify(activa));
+  } catch (e) {}
+}
+
+// ── Llamadas a la hoja (JSONP: Apps Script no permite fetch directo) ──
+function api(params) {
+  return new Promise((resolve, reject) => {
+    const cb = 'cb' + Date.now() + Math.floor(Math.random() * 1000);
+    const s  = document.createElement('script');
+    const corte = setTimeout(() => { limpiar(); reject(new Error('tiempo agotado')); }, 20000);
+    function limpiar() {
+      clearTimeout(corte);
+      delete window[cb];
+      if (s.parentNode) s.parentNode.removeChild(s);
+    }
+    window[cb] = (data) => {
+      limpiar();
+      if (data && data.ok) resolve(data); else reject(new Error((data && data.error) || 'error'));
+    };
+    s.onerror = () => { limpiar(); reject(new Error('sin conexión')); };
+    s.src = API_URL + '?' + new URLSearchParams({ ...params, token: TOKEN, cb }).toString();
+    document.head.appendChild(s);
+  });
+}
+
+// ── Cambios: se aplican al tiro en pantalla y quedan en cola ─────────
+function aplicar(op) {
+  const tabla = datos[op.tabla];
+  const k = CLAVES[op.tabla];
+  const clave = op.accion === 'poner' ? op.obj[k] : op.id;
+  const i = tabla.findIndex(f => String(f[k]) === String(clave));
+  if (op.accion === 'poner') { if (i >= 0) tabla[i] = op.obj; else tabla.push(op.obj); }
+  else if (i >= 0) tabla.splice(i, 1);
+}
+
+function cambiar(op) {
+  aplicar(op);
+  // Si ya había un cambio en cola para la misma fila, este lo reemplaza.
+  const k = CLAVES[op.tabla];
+  const clave = op.accion === 'poner' ? op.obj[k] : op.id;
+  pendientes = pendientes.filter(p =>
+    !(p.tabla === op.tabla && String(p.accion === 'poner' ? p.obj[k] : p.id) === String(clave)));
+  pendientes.push(op);
+  guardarLS();
+  programarEnvio();
+}
+
+let timerEnvio = null;
+function programarEnvio(ms = 1500) {
+  clearTimeout(timerEnvio);
+  timerEnvio = setTimeout(enviar, ms);
+}
+
+// Se manda en tandas cortas porque todo viaja en la URL.
+async function enviar() {
+  if (!conectada || enviando || !pendientes.length) { pintarSync(); return; }
+  enviando = true;
+  try {
+    while (pendientes.length) {
+      const tanda = [];
+      let largo = 0;
+      for (const p of pendientes) {
+        const t = JSON.stringify(p).length;
+        if (tanda.length && largo + t > 1500) break;
+        tanda.push(p); largo += t;
+      }
+      await api({ accion: 'guardar', datos: JSON.stringify(tanda) });
+      // Saca de la cola solo lo enviado, y solo si no cambió mientras tanto.
+      pendientes = pendientes.filter(p => !tanda.includes(p));
+      guardarLS();
+    }
+    estadoSync = '';
+  } catch (e) {
+    estadoSync = e.message;
+    programarEnvio(30000);
+  }
+  enviando = false;
+  pintarSync();
+}
+
+async function cargar() {
+  if (!conectada) { pintarSync(); return; }
+  try {
+    await enviar();
+    const r = await api({ accion: 'leer' });
+    datos = { Series: r.Series || [], Sesiones: r.Sesiones || [], Ajustes: r.Ajustes || [] };
+    pendientes.forEach(aplicar);
+    guardarLS();
+    estadoSync = '';
+    if (!activa) pintarInicio();
+  } catch (e) {
+    estadoSync = e.message;
+  }
+  pintarSync();
+}
+
+function pintarSync() {
+  const el = document.getElementById('sync');
+  el.classList.remove('mal');
+  if (!conectada) {
+    el.textContent = 'Sin hoja conectada: por ahora todo queda guardado en este teléfono.';
+  } else if (pendientes.length) {
+    el.textContent = `${pendientes.length} ${pendientes.length === 1 ? 'cambio espera' : 'cambios esperan'} conexión para subir a la hoja` + (estadoSync ? ` (${estadoSync})` : '');
+    el.classList.add('mal');
+  } else if (estadoSync) {
+    el.textContent = 'No se pudo leer la hoja (' + estadoSync + '). Se muestra lo guardado en el teléfono.';
+    el.classList.add('mal');
+  } else {
+    el.textContent = '✓ Todo guardado en tu hoja';
+  }
+}
+
+// ── Utilidades ───────────────────────────────────────────────────────
+const DIAS_CORTOS = ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'];
+const MESES = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+
+function esc(s) {
+  return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
+    ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
+}
+const dos = n => String(n).padStart(2, '0');
+function isoLocal(d = new Date()) { return `${d.getFullYear()}-${dos(d.getMonth() + 1)}-${dos(d.getDate())}`; }
+function horaHM(d = new Date()) { return `${dos(d.getHours())}:${dos(d.getMinutes())}`; }
+function deISO(s) { const [a, m, d] = String(s).split('-').map(Number); return new Date(a, m - 1, d); }
+function fechaCorta(s) { const d = deISO(s); return `${DIAS_CORTOS[d.getDay()]} ${d.getDate()} ${MESES[d.getMonth()]}`; }
+function uid(p) { return p + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
+function mmss(seg) { seg = Math.max(0, Math.round(seg)); return `${Math.floor(seg / 60)}:${dos(seg % 60)}`; }
+function num(v) { const n = parseFloat(String(v).replace(',', '.')); return isNaN(n) ? 0 : n; }
+function redondo(n) { return Math.round(n * 100) / 100; }
+
+function programa(id = PROGRAMA_ACTUAL) { return PROGRAMAS.find(p => p.id === id) || PROGRAMAS[0]; }
+function diaDe(id, prog = programa()) { return prog.dias.find(d => d.id === id) || prog.dias[0]; }
+
+function ejercicio(id) {
+  const base = EJERCICIOS[id] || { nombre: id, musculo: '', unidad: 'kg', paso: 1 };
+  const aj = datos.Ajustes.find(a => a.ejercicio === id);
+  return { ...base, id, ajuste: aj ? String(aj.texto) : (base.ajuste || '') };
+}
+
+function unidadCorta(u) { return { 'placas': 'placas', 'kg': 'kg', 'lb': 'lb', 'kg/lado': 'kg/lado' }[u] || u; }
+function fmtPeso(p, u) {
+  if (u === 'placas') return `${p} ${p === 1 ? 'placa' : 'placas'}`;
+  if (u === 'kg/lado') return `${p} kg por lado`;
+  return `${p} ${u}`;
+}
+function medidaTxt(e, n = 2) { return e.medida === 'vueltas' ? (n === 1 ? 'vuelta' : 'vueltas') : 'reps'; }
+
+// Sesiones con al menos una serie anotada o ya terminadas, más nuevas primero.
+function sesionesOrdenadas() {
+  return [...datos.Sesiones].sort((a, b) =>
+    (String(b.fecha) + String(b.inicio)).localeCompare(String(a.fecha) + String(a.inicio)));
+}
+function seriesDe(sesionId) { return datos.Series.filter(s => s.sesion === sesionId); }
+
+function diaQueToca() {
+  const prog = programa();
+  const ultima = sesionesOrdenadas().find(s => s.programa === prog.id && (s.fin || seriesDe(s.id).length) && (!activa || s.id !== activa.id));
+  if (!ultima) return prog.dias[0].id;
+  const i = prog.dias.findIndex(d => d.id === ultima.dia);
+  return prog.dias[(i + 1) % prog.dias.length].id;
+}
+
+// ── Vistas ───────────────────────────────────────────────────────────
+function mostrar(vista) {
+  ['Inicio', 'Rutina', 'Sesion', 'Resumen'].forEach(v =>
+    document.getElementById('v' + v).classList.toggle('oculto', v.toLowerCase() !== vista));
+  document.body.classList.toggle('en-sesion', vista === 'sesion');
+  if (vista !== 'sesion') ocultarDescanso();
+  window.scrollTo(0, 0);
+  if (vista === 'inicio') pintarInicio();
+  if (vista === 'rutina') pintarRutina();
+}
+document.querySelectorAll('[data-vista]').forEach(b => b.addEventListener('click', () => mostrar(b.dataset.vista)));
+
+// ── Inicio ───────────────────────────────────────────────────────────
+function pintarInicio() {
+  const prog = programa();
+  document.getElementById('subPrograma').textContent = `${prog.nombre} · ${META_SEMANAL} días por semana`;
+
+  // Sesión en curso
+  const enCurso = document.getElementById('enCurso');
+  const sAct = activa && datos.Sesiones.find(s => s.id === activa.id);
+  if (sAct) {
+    const n = seriesDe(sAct.id).length;
+    enCurso.innerHTML = `<div class="tarjeta en-curso">
+      <p>Tienes el <strong>${esc(diaDe(sAct.dia, programa(sAct.programa)).nombre)}</strong> en curso desde las ${esc(sAct.inicio)} · ${n} ${n === 1 ? 'serie' : 'series'}.</p>
+      <button class="boton" onclick="continuar()">Continuar sesión</button></div>`;
+  } else {
+    if (activa) { activa = null; guardarLS(); }
+    enCurso.innerHTML = '';
+  }
+
+  // Te toca
+  const toca = diaQueToca();
+  const elegido = diaElegido || toca;
+  const dia = diaDe(elegido);
+  const t = document.getElementById('toca');
+  t.classList.toggle('oculto', Boolean(sAct));
+  t.innerHTML = `
+    <div class="etiqueta">${elegido === toca ? 'Hoy te toca' : 'Elegiste'}</div>
+    <h2>${esc(dia.nombre)}</h2>
+    <div class="foco">${esc(dia.foco)} · ${dia.ejercicios.length} ejercicios</div>
+    <ul>${dia.ejercicios.map(x => `<li>${esc(ejercicio(x.ej).nombre)}</li>`).join('')}</ul>
+    <button class="boton" onclick="empezar('${esc(dia.id)}')">Empezar ${esc(dia.nombre)}</button>
+    <div class="otros">¿Otro día?
+      ${prog.dias.map(d => `<button class="chip ${d.id === elegido ? 'on' : ''}" onclick="elegirDia('${esc(d.id)}')">${esc(d.id)}</button>`).join('')}
+    </div>`;
+
+  // Semana (lunes a domingo)
+  const hoy = new Date();
+  const lunes = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() - ((hoy.getDay() + 6) % 7));
+  const fueron = new Map();
+  datos.Sesiones.forEach(s => { if (seriesDe(s.id).length || s.fin) fueron.set(s.fecha, s.dia); });
+  let cuenta = 0;
+  const celdas = [];
+  for (let i = 0; i < 7; i++) {
+    const d = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() + i);
+    const iso = isoLocal(d);
+    const fue = fueron.get(iso);
+    if (fue) cuenta++;
+    celdas.push(`<div class="dia-sem"><span>${DIAS_CORTOS[d.getDay()]}</span>
+      <div class="punto ${fue ? 'fue' : ''} ${iso === isoLocal() ? 'hoy' : ''}">${fue ? esc(fue) : ''}</div></div>`);
+  }
+  document.getElementById('semana').innerHTML = celdas.join('');
+  const racha = semanasCumplidas(fueron, lunes);
+  document.getElementById('semanaPie').innerHTML =
+    `<span><strong>${cuenta} de ${META_SEMANAL}</strong> ${cuenta >= META_SEMANAL ? '✓ meta cumplida' : 'días'}</span>` +
+    `<span>${racha ? `🔥 ${racha} ${racha === 1 ? 'semana cumplida' : 'semanas cumplidas'} seguidas` : ''}</span>`;
+
+  // Historial
+  const hist = sesionesOrdenadas().filter(s => !activa || s.id !== activa.id)
+    .filter(s => seriesDe(s.id).length).slice(0, 6);
+  document.getElementById('historial').innerHTML = hist.length
+    ? hist.map(s => {
+        const n = seriesDe(s.id).length;
+        return `<li><span class="d">${fechaCorta(s.fecha)} · <strong>${esc(diaDe(s.dia, programa(s.programa)).nombre)}</strong></span>
+          <span class="n">${n} series${s.minutos ? ` · ${s.minutos} min` : ''}</span></li>`;
+      }).join('')
+    : '<li class="vacio">Aquí van a aparecer tus sesiones.</li>';
+
+  pintarSync();
+}
+
+// Semanas completas anteriores a esta en que se cumplió la meta, seguidas.
+// Si esta semana ya se cumplió, también cuenta.
+function semanasCumplidas(fueron, lunes) {
+  const enSemana = l => {
+    let c = 0;
+    for (let i = 0; i < 7; i++) {
+      if (fueron.has(isoLocal(new Date(l.getFullYear(), l.getMonth(), l.getDate() + i)))) c++;
+    }
+    return c;
+  };
+  let racha = enSemana(lunes) >= META_SEMANAL ? 1 : 0;
+  let l = new Date(lunes.getFullYear(), lunes.getMonth(), lunes.getDate() - 7);
+  while (enSemana(l) >= META_SEMANAL) {
+    racha++;
+    l = new Date(l.getFullYear(), l.getMonth(), l.getDate() - 7);
+  }
+  return racha;
+}
+
+function elegirDia(id) { diaElegido = id === diaQueToca() ? null : id; pintarInicio(); }
+
+// ── Rutina ───────────────────────────────────────────────────────────
+function pintarRutina() {
+  const prog = programa();
+  document.getElementById('subRutina').textContent = `${prog.nombre} · descanso ${mmss(DESCANSO)} entre series`;
+  document.getElementById('rutina').innerHTML =
+    `<div class="tarjeta"><div class="etiqueta">Calentamiento</div><div style="font-size:.9rem;color:var(--t2)">${esc(CALENTAMIENTO)}</div></div>` +
+    prog.dias.map(d => `
+      <div class="tarjeta rut-dia">
+        <h2>${esc(d.nombre)}</h2>
+        <div class="foco">${esc(d.foco)}</div>
+        ${d.ejercicios.map(x => {
+          const e = ejercicio(x.ej);
+          return `<div class="rut-ej">
+            <div class="rut-maq ${e.maquina ? '' : 'libre'}">${e.maquina ? esc(e.maquina) : '🏋️'}</div>
+            <div>
+              <strong>${esc(e.nombre)}</strong>
+              <div class="det">${esc(e.musculo)} · ${x.series} × ${x.reps} ${medidaTxt(e, x.reps)} · ${esc(fmtPeso(x.peso, e.unidad))}${e.unilateral ? ' · unilateral' : ''}${e.nota ? ' · ' + esc(e.nota.toLowerCase()) : ''}</div>
+              ${botonAjuste(e)}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`).join('');
+}
+
+function botonAjuste(e) {
+  return `<button class="ajuste ${e.ajuste ? '' : 'vacio-aj'}" onclick="editarAjuste('${esc(e.id)}')">⚙︎ ${e.ajuste ? esc(e.ajuste) : 'Anotar ajuste'}</button>`;
+}
+
+function editarAjuste(id) {
+  const e = ejercicio(id);
+  const nuevo = prompt(`Ajuste de ${e.nombre} (asiento, respaldo, ángulo…)`, e.ajuste);
+  if (nuevo === null) return;
+  cambiar({ tabla: 'Ajustes', accion: 'poner', obj: {
+    ejercicio: id, nombre: e.nombre, texto: nuevo.trim(), actualizado: isoLocal() } });
+  if (!document.getElementById('vRutina').classList.contains('oculto')) pintarRutina();
+  if (activa) pintarSesion();
+}
+
+// ── Sesión ───────────────────────────────────────────────────────────
+function empezar(diaId) {
+  const prog = programa();
+  const ahora = new Date();
+  const s = { id: uid('s'), fecha: isoLocal(ahora), programa: prog.id, dia: diaId,
+              inicio: horaHM(ahora), fin: '', minutos: '', calentamiento: '', nota: '' };
+  activa = { id: s.id, inicioMs: ahora.getTime() };
+  borradores = {}; extras = {}; recordsHoy = {};
+  diaElegido = null;
+  cambiar({ tabla: 'Sesiones', accion: 'poner', obj: s });
+  prepararSonido();
+  continuar();
+}
+
+function continuar() {
+  if (!activa) return;
+  mostrar('sesion');
+  pintarSesion();
+  mantenerPantalla();
+}
+
+function sesionActiva() { return activa && datos.Sesiones.find(s => s.id === activa.id); }
+
+function pintarSesion() {
+  const s = sesionActiva();
+  if (!s) return;
+  const dia = diaDe(s.dia, programa(s.programa));
+  document.getElementById('tituloSesion').textContent = dia.nombre;
+  document.getElementById('calentTxt').textContent = 'Calentamiento: ' + CALENTAMIENTO;
+  document.getElementById('calent').checked = Boolean(s.calentamiento);
+  document.getElementById('nota').value = s.nota || '';
+  document.getElementById('ejercicios').innerHTML =
+    dia.ejercicios.map((x, i) => `<div class="tarjeta ej ${estaListo(s, x) ? 'listo' : ''}" id="ej${i}">${htmlEjercicio(s, x)}</div>`).join('');
+}
+
+function pintarEjercicio(ejId) {
+  const s = sesionActiva();
+  const dia = diaDe(s.dia, programa(s.programa));
+  const i = dia.ejercicios.findIndex(x => x.ej === ejId);
+  const el = document.getElementById('ej' + i);
+  el.innerHTML = htmlEjercicio(s, dia.ejercicios[i]);
+  el.classList.toggle('listo', estaListo(s, dia.ejercicios[i]));
+  return el;
+}
+
+function estaListo(s, x) {
+  return seriesDe(s.id).filter(h => h.ejercicio === x.ej).length >= x.series;
+}
+
+// La última vez que hiciste este ejercicio, en otra sesión.
+function vezPasada(ejId, sesionId) {
+  const previas = datos.Series.filter(x => x.ejercicio === ejId && x.sesion !== sesionId);
+  if (!previas.length) return null;
+  const ultimaSes = previas.reduce((a, b) =>
+    (String(b.fecha) + String(b.hora)) > (String(a.fecha) + String(a.hora)) ? b : a).sesion;
+  const series = previas.filter(x => x.sesion === ultimaSes).sort((a, b) => a.serie - b.serie);
+  return { fecha: series[0].fecha, series };
+}
+
+function resumenSeries(series, e) {
+  const u = series[0].unidad;
+  const mismoPeso = series.every(x => num(x.peso) === num(series[0].peso));
+  if (mismoPeso) return `${fmtPeso(num(series[0].peso), u)} × ${series.map(x => x.reps).join(', ')}`;
+  return series.map(x => `${x.peso}×${x.reps}`).join(', ') + ' ' + unidadCorta(u);
+}
+
+function valoresSugeridos(s, x, e, n, hechas, pasada) {
+  const clave = x.ej + '#' + n;
+  if (borradores[clave]) return borradores[clave];
+  const anterior = hechas.filter(h => h.serie < n).sort((a, b) => b.serie - a.serie)[0];
+  if (anterior) return { peso: num(anterior.peso), reps: num(anterior.reps) };
+  if (pasada) {
+    const igual = pasada.series.find(p => p.serie === n) || pasada.series[pasada.series.length - 1];
+    if (igual.unidad === e.unidad) return { peso: num(igual.peso), reps: x.reps };
+  }
+  return { peso: x.peso, reps: x.reps };
+}
+
+function htmlEjercicio(s, x) {
+  const e = ejercicio(x.ej);
+  const hechas = seriesDe(s.id).filter(h => h.ejercicio === x.ej);
+  const pasada = vezPasada(x.ej, s.id);
+  const filas = Math.max(x.series + (extras[x.ej] || 0), ...hechas.map(h => num(h.serie)));
+
+  let html = `
+    <div class="ej-tags">
+      <span class="tag maq">${e.maquina ? 'Máq. ' + esc(e.maquina) : 'Mancuernas'}</span>
+      <span class="tag">${esc(e.musculo)}</span>
+      ${e.unilateral ? '<span class="tag uni">Unilateral</span>' : ''}
+    </div>
+    <h3>${esc(e.nombre)}</h3>
+    ${botonAjuste(e)}
+    <div class="meta">Meta: ${x.series} × ${x.reps} ${medidaTxt(e, x.reps)}${e.unilateral ? ' por lado' : ''} · ${esc(fmtPeso(x.peso, e.unidad))}</div>
+    ${pasada ? `<div class="antes">La vez pasada (${fechaCorta(pasada.fecha)}): ${esc(resumenSeries(pasada.series, e))}</div>` : ''}
+    ${e.nota ? `<div class="nota-ej">${esc(e.nota)}</div>` : ''}
+    <div class="series">`;
+
+  for (let n = 1; n <= filas; n++) {
+    const h = hechas.find(z => num(z.serie) === n);
+    const v = h ? { peso: num(h.peso), reps: num(h.reps) } : valoresSugeridos(s, x, e, n, hechas, pasada);
+    html += `
+      <div class="serie ${h ? 'hecha' : ''}" data-ej="${esc(x.ej)}" data-n="${n}">
+        <span class="num">${n}</span>
+        <div class="peso">
+          <button onclick="sumar('${esc(x.ej)}',${n},-1)" aria-label="Menos">−</button>
+          <label><input type="text" inputmode="decimal" value="${v.peso}" onchange="escribir('${esc(x.ej)}',${n})"><small>${esc(unidadCorta(e.unidad))}</small></label>
+          <button onclick="sumar('${esc(x.ej)}',${n},1)" aria-label="Más">+</button>
+        </div>
+        <label class="reps"><input type="text" inputmode="numeric" value="${v.reps}" onchange="escribir('${esc(x.ej)}',${n})"><small>${medidaTxt(e, v.reps)}</small></label>
+        <button class="check" onclick="marcar('${esc(x.ej)}',${n})" aria-label="Marcar serie">✓</button>
+      </div>`;
+  }
+  html += `</div><button class="mas-serie" onclick="agregarSerie('${esc(x.ej)}')">+ Serie</button>`;
+
+  return html;
+}
+
+function filaDOM(ejId, n) { return document.querySelector(`.serie[data-ej="${ejId}"][data-n="${n}"]`); }
+function leerFila(ejId, n) {
+  const f = filaDOM(ejId, n);
+  const [p, r] = f.querySelectorAll('input');
+  return { peso: redondo(num(p.value)), reps: Math.round(num(r.value)) };
+}
+function serieHecha(ejId, n) {
+  return seriesDe(activa.id).find(h => h.ejercicio === ejId && num(h.serie) === n);
+}
+
+function sumar(ejId, n, signo) {
+  const e = ejercicio(ejId);
+  const f = filaDOM(ejId, n);
+  const inp = f.querySelector('input');
+  inp.value = Math.max(0, redondo(num(inp.value) + signo * (e.paso || 1)));
+  escribir(ejId, n);
+}
+
+// Cambió un número: si la serie ya estaba marcada, se corrige en la hoja.
+function escribir(ejId, n) {
+  const v = leerFila(ejId, n);
+  const h = serieHecha(ejId, n);
+  if (h) {
+    cambiar({ tabla: 'Series', accion: 'poner', obj: { ...h, peso: v.peso, reps: v.reps } });
+  } else {
+    borradores[ejId + '#' + n] = v;
+  }
+}
+
+function marcar(ejId, n) {
+  const s = sesionActiva();
+  const h = serieHecha(ejId, n);
+  if (h) {
+    if (!confirm('¿Desmarcar esta serie? Se borra de la hoja.')) return;
+    borradores[ejId + '#' + n] = { peso: num(h.peso), reps: num(h.reps) };
+    cambiar({ tabla: 'Series', accion: 'borrar', id: h.id });
+    pintarEjercicio(ejId);
+    return;
+  }
+  const e = ejercicio(ejId);
+  const v = leerFila(ejId, n);
+  const ahora = new Date();
+  const record = esRecord(ejId, e.unidad, v.peso, s.id);
+  cambiar({ tabla: 'Series', accion: 'poner', obj: {
+    id: uid('r'), sesion: s.id, fecha: s.fecha, programa: s.programa, dia: s.dia,
+    ejercicio: ejId, nombre: e.nombre, serie: n, peso: v.peso, unidad: e.unidad, reps: v.reps,
+    hora: horaHM(ahora) } });
+  delete borradores[ejId + '#' + n];
+  pintarEjercicio(ejId);
+
+  if (record && !recordsHoy[ejId]) {
+    recordsHoy[ejId] = true;
+    avisar(`🏆 Récord en ${e.nombre}: ${fmtPeso(v.peso, e.unidad)}`);
+  }
+  iniciarDescanso();
+}
+
+// Récord = más peso que nunca antes en este ejercicio (misma unidad).
+// La primera vez que se hace un ejercicio no cuenta como récord.
+function esRecord(ejId, unidad, peso, sesionId) {
+  const antes = datos.Series.filter(x => x.ejercicio === ejId && x.unidad === unidad && x.sesion !== sesionId);
+  if (!antes.length) return false;
+  return peso > Math.max(...antes.map(x => num(x.peso)));
+}
+
+function agregarSerie(ejId) {
+  extras[ejId] = (extras[ejId] || 0) + 1;
+  pintarEjercicio(ejId);
+}
+
+document.getElementById('calent').addEventListener('change', ev => {
+  const s = sesionActiva();
+  cambiar({ tabla: 'Sesiones', accion: 'poner', obj: { ...s, calentamiento: ev.target.checked ? 'sí' : '' } });
+});
+document.getElementById('nota').addEventListener('change', ev => {
+  const s = sesionActiva();
+  cambiar({ tabla: 'Sesiones', accion: 'poner', obj: { ...s, nota: ev.target.value.trim() } });
+});
+document.getElementById('btnSalir').addEventListener('click', () => mostrar('inicio'));
+
+document.getElementById('btnTerminar').addEventListener('click', () => {
+  const s = sesionActiva();
+  const series = seriesDe(s.id);
+  if (!series.length) {
+    if (confirm('No anotaste ninguna serie. ¿Descartar la sesión?')) descartar(true);
+    return;
+  }
+  const ahora = new Date();
+  const minutos = Math.max(1, Math.round((ahora.getTime() - activa.inicioMs) / 60000));
+  const fin = { ...s, fin: horaHM(ahora), minutos };
+  cambiar({ tabla: 'Sesiones', accion: 'poner', obj: fin });
+  const records = Object.keys(recordsHoy);
+  activa = null;
+  guardarLS();
+  soltarPantalla();
+  pintarResumen(fin, series, records);
+});
+
+document.getElementById('btnDescartar').addEventListener('click', () => descartar(false));
+function descartar(yaConfirmado) {
+  const s = sesionActiva();
+  const n = seriesDe(s.id).length;
+  if (!yaConfirmado && !confirm(n ? `¿Descartar la sesión y borrar sus ${n} series?` : '¿Descartar esta sesión?')) return;
+  seriesDe(s.id).forEach(h => cambiar({ tabla: 'Series', accion: 'borrar', id: h.id }));
+  cambiar({ tabla: 'Sesiones', accion: 'borrar', id: s.id });
+  activa = null;
+  guardarLS();
+  soltarPantalla();
+  mostrar('inicio');
+}
+
+function pintarResumen(s, series, records) {
+  const dia = diaDe(s.dia, programa(s.programa));
+  const ejercicios = new Set(series.map(x => x.ejercicio)).size;
+  document.getElementById('resumen').innerHTML = `
+    <div class="grande">${records.length ? '🏆' : '💪'}</div>
+    <h2>¡${esc(dia.nombre)} listo!</h2>
+    <div class="cifras">
+      <div class="cifra"><strong>${s.minutos}</strong><span>minutos</span></div>
+      <div class="cifra"><strong>${series.length}</strong><span>series</span></div>
+      <div class="cifra"><strong>${ejercicios}</strong><span>ejercicios</span></div>
+    </div>
+    ${records.length ? `<ul class="records">${records.map(id => {
+        const e = ejercicio(id);
+        const max = Math.max(...series.filter(x => x.ejercicio === id).map(x => num(x.peso)));
+        return `<li>🏆 ${esc(e.nombre)}: ${esc(fmtPeso(max, e.unidad))}</li>`;
+      }).join('')}</ul>` : ''}
+    <button class="boton" onclick="mostrar('inicio')">Volver al inicio</button>`;
+  mostrar('resumen');
+}
+
+// ── Descanso entre series ────────────────────────────────────────────
+let descanso = null;   // { finMs, total }
+let audio = null;
+
+function prepararSonido() {
+  // iPhone solo deja sonar audio creado tras un toque del usuario.
+  try { audio = audio || new (window.AudioContext || window.webkitAudioContext)(); audio.resume(); } catch (e) {}
+}
+function pitido() {
+  if (!audio) return;
+  try {
+    [0, .25].forEach(t => {
+      const o = audio.createOscillator(), g = audio.createGain();
+      o.frequency.value = 880; o.connect(g); g.connect(audio.destination);
+      g.gain.setValueAtTime(.25, audio.currentTime + t);
+      g.gain.exponentialRampToValueAtTime(.001, audio.currentTime + t + .2);
+      o.start(audio.currentTime + t); o.stop(audio.currentTime + t + .2);
+    });
+  } catch (e) {}
+}
+
+function iniciarDescanso() {
+  prepararSonido();
+  descanso = { finMs: Date.now() + DESCANSO * 1000, total: DESCANSO, avisado: false };
+  document.getElementById('descanso').classList.remove('oculto', 'fin');
+  tic();
+}
+function ocultarDescanso() { descanso = null; document.getElementById('descanso').classList.add('oculto'); }
+document.getElementById('desMenos').addEventListener('click', () => { if (descanso) { descanso.finMs -= 15000; descanso.total -= 15; tic(); } });
+document.getElementById('desMas').addEventListener('click', () => { if (descanso) { descanso.finMs += 15000; descanso.total += 15; descanso.avisado = false; document.getElementById('descanso').classList.remove('fin'); tic(); } });
+document.getElementById('desCerrar').addEventListener('click', ocultarDescanso);
+
+function tic() {
+  if (activa && !document.getElementById('vSesion').classList.contains('oculto')) {
+    document.getElementById('reloj').textContent = mmss((Date.now() - activa.inicioMs) / 1000);
+  }
+  if (!descanso) return;
+  const quedan = (descanso.finMs - Date.now()) / 1000;
+  const caja = document.getElementById('descanso');
+  if (quedan <= 0) {
+    document.getElementById('descansoTxt').textContent = '¡A la siguiente serie!';
+    document.getElementById('descansoT').textContent = '0:00';
+    document.getElementById('descansoProg').style.width = '100%';
+    if (!descanso.avisado) {
+      descanso.avisado = true;
+      caja.classList.add('fin');
+      pitido();
+      if (navigator.vibrate) navigator.vibrate([200, 100, 200]);
+      setTimeout(() => { if (descanso && descanso.avisado) ocultarDescanso(); }, 8000);
+    }
+  } else {
+    document.getElementById('descansoTxt').textContent = 'Descanso';
+    document.getElementById('descansoT').textContent = mmss(Math.ceil(quedan));
+    document.getElementById('descansoProg').style.width = (100 * (1 - quedan / descanso.total)) + '%';
+  }
+}
+setInterval(tic, 1000);
+
+// ── Pantalla encendida durante la sesión ─────────────────────────────
+let candado = null;
+async function mantenerPantalla() {
+  if (!('wakeLock' in navigator) || candado) return;
+  try {
+    candado = await navigator.wakeLock.request('screen');
+    candado.addEventListener('release', () => { candado = null; });
+  } catch (e) { candado = null; }
+}
+function soltarPantalla() { if (candado) { candado.release(); candado = null; } }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    if (activa) mantenerPantalla();
+    if (pendientes.length) programarEnvio(300);
+  }
+});
+
+// ── Aviso flotante ───────────────────────────────────────────────────
+let timerToast = null;
+function avisar(texto) {
+  const t = document.getElementById('toast');
+  t.textContent = texto;
+  t.classList.add('on');
+  clearTimeout(timerToast);
+  timerToast = setTimeout(() => t.classList.remove('on'), 3500);
+}
+
+// ── Arranque ─────────────────────────────────────────────────────────
+// Si quedó abierta una sesión de otro día (se te olvidó terminarla), se
+// cierra sola con la hora de la última serie. Si no tenía series, se borra.
+function cerrarOlvidada() {
+  const s = sesionActiva();
+  if (!activa) return;
+  if (!s) { activa = null; guardarLS(); return; }
+  if (s.fecha === isoLocal()) return;
+  const series = seriesDe(s.id);
+  if (!series.length) {
+    cambiar({ tabla: 'Sesiones', accion: 'borrar', id: s.id });
+  } else {
+    const ultima = series.map(x => String(x.hora)).sort().pop();
+    const [h1, m1] = String(s.inicio).split(':').map(Number);
+    const [h2, m2] = ultima.split(':').map(Number);
+    const minutos = Math.max(1, (h2 * 60 + m2) - (h1 * 60 + m1));
+    cambiar({ tabla: 'Sesiones', accion: 'poner', obj: { ...s, fin: ultima, minutos } });
+  }
+  activa = null;
+  guardarLS();
+}
+cerrarOlvidada();
+window.addEventListener('online', () => programarEnvio(300));
+if (activa && sesionActiva()) continuar(); else mostrar('inicio');
+cargar();
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('/matias/gym/sw.js', { scope: '/matias/gym/' }).catch(() => {});
+}
+</script>
+</body>
+</html>

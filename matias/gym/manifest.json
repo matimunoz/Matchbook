@@ -1,0 +1,13 @@
+{
+  "name": "Gym",
+  "short_name": "Gym",
+  "start_url": "/matias/gym/",
+  "scope": "/matias/gym/",
+  "display": "standalone",
+  "background_color": "#EBF5ED",
+  "theme_color": "#EBF5ED",
+  "icons": [
+    { "src": "/matias/gym/icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
+    { "src": "/matias/gym/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+  ]
+}
