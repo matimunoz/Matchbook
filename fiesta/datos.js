@@ -125,6 +125,21 @@ window.FIESTA = {
     { icono: "✨", titulo: "Y más sorpresas", texto: "Te contaremos el detalle completo en los próximos días." }
   ],
 
+  // Organización que colabora. Va en una franja propia, antes del pie de
+  // página. Para quitarla, borra este bloque.
+  //   logo:   subir a fiesta/colabora/ (PNG o WebP con fondo transparente)
+  //   link:   su sitio o Instagram (opcional)
+  //   paises: banderas que se muestran; hay dibujo para "chile",
+  //           "argentina" y "uruguay"
+  colabora: {
+    etiqueta: "Colabora:",
+    nombre: "Save the Day",
+    logo: "/fiesta/colabora/save-the-day.webp",
+    link: "",
+    texto: "Junto a Save the Day hacemos que las Fiestas de Lectura sucedan en tres países.",
+    paises: ["chile", "argentina", "uruguay"]
+  },
+
   foto: "/registros/fiesta-estrella-negra.jpg",
   fotoPie: "Una de nuestras Fiestas de Lectura, en el Club de Jazz Estrella Negra.",
 

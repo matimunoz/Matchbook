@@ -239,6 +239,15 @@
   summary{cursor:pointer;font-weight:800;color:var(--noche)}
   details p{font-family:var(--serif);color:var(--tinta-suave);margin-top:10px}
 
+  /* Colabora */
+  #colabora{padding:56px 0}
+  .colabora{display:flex;flex-direction:column;align-items:center;text-align:center;gap:14px}
+  .colabora-et{font-weight:800;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--tinta-suave)}
+  .colabora-logo{display:block;width:150px;height:auto}
+  .colabora p{font-family:var(--serif);color:var(--tinta-suave);font-size:1.02rem;max-width:44ch;text-wrap:balance}
+  .banderas{display:flex;gap:22px;justify-content:center;flex-wrap:wrap;margin-top:4px}
+  .bandera{display:flex;flex-direction:column;align-items:center;gap:7px;font-weight:700;font-size:.85rem;color:var(--tinta)}
+  .bandera svg{width:48px;height:32px;border-radius:5px;box-shadow:0 0 0 1px rgba(44,42,32,.14),0 3px 10px rgba(44,42,32,.12)}
   footer{background:var(--noche);color:rgba(251,242,226,.72);font-size:.86rem;text-align:center;padding:28px 22px}
   footer a{color:var(--crema)}
 </style>
@@ -407,6 +416,15 @@
   </div>
 </section>
 
+<section id="colabora" hidden>
+  <div class="wrap colabora">
+    <span class="colabora-et" id="fColaboraEt"></span>
+    <a id="fColaboraLink"><img class="colabora-logo" id="fColaboraLogo" alt="" width="447" height="425" loading="lazy"></a>
+    <p id="fColaboraTexto"></p>
+    <div class="banderas" id="fBanderas"></div>
+  </div>
+</section>
+
 <footer>
   <a href="https://www.instagram.com/matchbook.cl/" target="_blank" rel="noopener">@matchbook.cl</a> · contacto@matchbook.cl · pagos con Mercado Pago
 </footer>
@@ -487,6 +505,26 @@
     `<div class="prog"><div class="ic">${esc(x.icono)}</div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div>`).join("");
   $("fPreguntas").innerHTML = F.preguntas.map(x =>
     `<details><summary>${esc(x.p)}</summary><p>${esc(x.r)}</p></details>`).join("");
+
+  // ---------- colabora ----------
+  const BANDERAS = {
+    chile: ["Chile", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#D52B1E"/><rect width="30" height="10" fill="#fff"/><rect width="10" height="10" fill="#0039A6"/><polygon fill="#fff" points="5,2 5.71,4.03 7.85,4.07 6.15,5.37 6.76,7.43 5,6.2 3.24,7.43 3.85,5.37 2.15,4.07 4.29,4.03"/></svg>'],
+    argentina: ["Argentina", '<svg viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="20" fill="#74ACDF"/><rect y="6.67" width="30" height="6.67" fill="#fff"/><circle cx="15" cy="10" r="2.1" fill="#F6B40E"/><circle cx="15" cy="10" r="1.3" fill="#F6B40E" stroke="#85340A" stroke-width=".25"/></svg>'],
+    uruguay: ["Uruguay", '<svg viewBox="0 0 27 18" aria-hidden="true"><rect width="27" height="18" fill="#fff"/><g fill="#0038A8"><rect y="2" width="27" height="2"/><rect y="6" width="27" height="2"/><rect y="10" width="27" height="2"/><rect y="14" width="27" height="2"/></g><rect width="10" height="10" fill="#fff"/><g stroke="#FCD116" stroke-width=".7"><line x1="5" y1="1.4" x2="5" y2="8.6"/><line x1="1.4" y1="5" x2="8.6" y2="5"/><line x1="2.45" y1="2.45" x2="7.55" y2="7.55"/><line x1="7.55" y1="2.45" x2="2.45" y2="7.55"/></g><circle cx="5" cy="5" r="2" fill="#FCD116" stroke="#7B3F00" stroke-width=".2"/></svg>']
+  };
+  const C = F.colabora;
+  if (C && C.logo) {
+    $("fColaboraEt").textContent = C.etiqueta || "Colabora:";
+    $("fColaboraLogo").src = C.logo;
+    $("fColaboraLogo").alt = C.nombre || "";
+    const enlace = $("fColaboraLink");
+    if (C.link) { enlace.href = C.link; enlace.target = "_blank"; enlace.rel = "noopener"; }
+    $("fColaboraTexto").textContent = C.texto || "";
+    $("fColaboraTexto").hidden = !C.texto;
+    $("fBanderas").innerHTML = (C.paises || []).filter(p => BANDERAS[p]).map(p =>
+      `<span class="bandera">${BANDERAS[p][1]}${BANDERAS[p][0]}</span>`).join("");
+    $("colabora").hidden = false;
+  }
 
   // ---------- ficha de evento para Google (schema.org/Event) ----------
   // Una por fiesta, armada desde datos.js para que nunca quede desactualizada.
