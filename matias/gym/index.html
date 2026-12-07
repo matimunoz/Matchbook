@@ -114,7 +114,6 @@
   .hist li[onclick] { cursor: pointer; }
   .hist li[onclick] .n::after { content: ' ›'; color: var(--c3); }
   .vacio { color: var(--t3); font-size: .85rem; text-align: center; padding: 8px 0; }
-  .ver-mas { display: block; margin: 8px auto 0; border: none; background: none; color: var(--c2); font-size: .8rem; }
 
   /* ── Suplementos ── */
   .sup {
@@ -395,12 +394,6 @@
       <div class="etiqueta">Esta semana</div>
       <div class="semana" id="semana"></div>
       <div class="semana-pie" id="semanaPie"></div>
-    </div>
-
-    <div class="tarjeta">
-      <div class="etiqueta">Últimas sesiones</div>
-      <ul class="hist" id="historial"></ul>
-      <button class="ver-mas oculto" id="verTodas" data-vista="progreso">Ver todas ›</button>
     </div>
 
     <div class="tarjeta" id="suple"></div>
@@ -851,13 +844,6 @@ function pintarInicio() {
   document.getElementById('semanaPie').innerHTML =
     `<span><strong>${n} de ${META_SEMANAL}</strong> ${n >= META_SEMANAL ? '✓ meta cumplida' : 'días'}</span>` +
     `<span>${racha ? `🔥 ${racha === 1 ? '1 semana cumplida' : `${racha} semanas cumplidas seguidas`}` : ''}</span>`;
-
-  // Historial
-  const pasadas = sesionesPasadas();
-  document.getElementById('historial').innerHTML = pasadas.length
-    ? pasadas.slice(0, 6).map(filaSesion).join('')
-    : '<li class="vacio">Aquí van a aparecer tus sesiones.</li>';
-  document.getElementById('verTodas').classList.toggle('oculto', pasadas.length <= 6);
 
   pintarSuplementos();
   pintarSync();
