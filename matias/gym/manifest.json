@@ -4,8 +4,8 @@
   "start_url": "/matias/gym/",
   "scope": "/matias/gym/",
   "display": "standalone",
-  "background_color": "#EBF5ED",
-  "theme_color": "#EBF5ED",
+  "background_color": "#EBF2FA",
+  "theme_color": "#EBF2FA",
   "icons": [
     { "src": "/matias/gym/icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
     { "src": "/matias/gym/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

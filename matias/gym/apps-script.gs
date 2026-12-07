@@ -16,7 +16,8 @@
       Autoriza los permisos que pida (es tu propia cuenta).
    5. Copia la URL que termina en /exec y pégala en index.html (API_URL).
 
-   Las pestañas Series, Sesiones y Ajustes se crean solas.
+   Las pestañas (Series, Sesiones, Ajustes, Rutinas y Ejercicios) se
+   crean solas.
 
    SI CAMBIAS ESTE SCRIPT DESPUÉS: Implementar → Gestionar implementaciones
    → lápiz → Versión: Nueva versión. Así la URL /exec no cambia.
@@ -43,6 +44,17 @@ const TABLAS = {
   Ajustes: {
     cols: ['ejercicio', 'nombre', 'texto', 'actualizado'],
     num:  [],
+  },
+  /* ejercicios va como JSON: [{"ej":"leg-curl","series":4,"reps":12,"peso":3}, …]
+     orden es la posición en la rotación de oficiales (1 a 3) o vacío. */
+  Rutinas: {
+    cols: ['id', 'nombre', 'foco', 'ejercicios', 'orden', 'archivada', 'actualizado'],
+    num:  ['orden'],
+  },
+  /* Ejercicios creados desde la página (los de base están en ejercicios.js). */
+  Ejercicios: {
+    cols: ['id', 'nombre', 'musculo', 'maquina', 'unidad', 'paso', 'medida', 'unilateral', 'nota', 'creado'],
+    num:  ['paso'],
   },
 };
 
@@ -115,6 +127,7 @@ function leer_(ss, nombre) {
    'borrar' de una clave que no existe no hace nada (puede pasar si la
    página reintenta un envío que en realidad sí había llegado). */
 function guardar_(ss, ops) {
+  ops.forEach(o => { if (!TABLAS[o.tabla]) throw new Error('Tabla desconocida: ' + o.tabla); });
   Object.keys(TABLAS).forEach(nombre => {
     const mias = ops.filter(o => o.tabla === nombre);
     if (!mias.length) return;
@@ -129,7 +142,7 @@ function guardar_(ss, ops) {
     const aFila  = obj => t.cols.map(c => {
       const v = obj[c];
       if (t.num.indexOf(c) >= 0) return v === '' || v == null ? '' : Number(v);
-      return v == null ? '' : String(v).slice(0, 500);
+      return v == null ? '' : String(v).slice(0, 20000);
     });
     const formatear = (fila, cuantas) => t.cols.forEach((c, i) => {
       if (t.num.indexOf(c) < 0) h.getRange(fila, i + 1, cuantas, 1).setNumberFormat('@');

@@ -2,8 +2,8 @@
    Primero intenta la red, así nunca se queda pegada una versión vieja;
    si no hay conexión, usa la última copia guardada. Las llamadas a la
    hoja (script.google.com) no pasan por acá. */
-const CACHE = 'gym-v1';
-const ARCHIVOS = ['/matias/gym/', '/matias/gym/ejercicios.js', '/matias/gym/rutinas.js', '/matias/gym/manifest.json'];
+const CACHE = 'gym-v2';
+const ARCHIVOS = ['/matias/gym/', '/matias/gym/ejercicios.js', '/matias/gym/rutinas.js', '/matias/gym/tecnica.js', '/matias/gym/manifest.json'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
