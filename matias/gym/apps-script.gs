@@ -16,8 +16,8 @@
       Autoriza los permisos que pida (es tu propia cuenta).
    5. Copia la URL que termina en /exec y pégala en index.html (API_URL).
 
-   Las pestañas (Series, Sesiones, Ajustes, Rutinas y Ejercicios) se
-   crean solas.
+   Las pestañas (Series, Sesiones, Ajustes, Rutinas, Ejercicios,
+   Suplementos y Tomas) se crean solas.
 
    SI CAMBIAS ESTE SCRIPT DESPUÉS: Implementar → Gestionar implementaciones
    → lápiz → Versión: Nueva versión. Así la URL /exec no cambia.
@@ -55,6 +55,17 @@ const TABLAS = {
   Ejercicios: {
     cols: ['id', 'nombre', 'musculo', 'maquina', 'unidad', 'paso', 'medida', 'unilateral', 'nota', 'creado'],
     num:  ['paso'],
+  },
+  /* Suplementos agregados o editados desde la página (los de partida
+     están en suplementos.js). */
+  Suplementos: {
+    cols: ['id', 'nombre', 'dosis', 'archivado', 'actualizado'],
+    num:  [],
+  },
+  /* Una fila por suplemento y día; id = fecha_suplemento. */
+  Tomas: {
+    cols: ['id', 'fecha', 'suplemento', 'nombre', 'hora'],
+    num:  [],
   },
 };
 
