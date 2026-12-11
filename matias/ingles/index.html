@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Inglés 🗣️</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EAF4F2">
+<meta name="apple-mobile-web-app-title" content="Inglés">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+<style>
+  /* Paleta verde azulada. c1 es el más oscuro y c5 el más claro. */
+  :root {
+    color-scheme: only light;
+    --bg: #EAF4F2; --card: #FFFFFF;
+    --c1: #1D4A47; --c2: #2F7D76; --c3: #7DB8B1; --c4: #C5E0DC; --c5: #EEF7F5;
+    --t1: #17302E; --t2: #46625F; --t3: #8AA3A0;
+    --oro: #C8962E; --oro-bg: #FDF4E3;
+    --rojo: #A94F4F;
+    --shadow: 0 6px 32px rgba(29,74,71,.13);
+    --r: 18px; --rsm: 12px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    background: var(--bg);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    min-height: 100vh; color: var(--t1);
+    padding: calc(20px + env(safe-area-inset-top)) 16px calc(60px + env(safe-area-inset-bottom));
+  }
+  body.con-barra { padding-top: 0; }
+  .wrap { max-width: 560px; margin: 0 auto; }
+  button { font-family: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  input, textarea { font-family: inherit; }
+  .oculto { display: none !important; }
+
+  /* ── Cabecera ── */
+  .header { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; margin: 14px 0 22px; flex-wrap: wrap; }
+  .header h1 { font-family: Georgia, 'Times New Roman', serif; font-size: 1.9rem; font-weight: normal; color: var(--c1); }
+  .header p { font-size: .78rem; color: var(--t3); margin-top: 3px; }
+  .tabs { display: flex; background: var(--c5); border: 1.5px solid var(--c4); border-radius: 50px; padding: 3px; }
+  .tabs button { border: none; background: none; border-radius: 50px; padding: 7px 11px; font-size: .78rem; color: var(--t2); }
+  .tabs button.on { background: var(--card); color: var(--c1); font-weight: 600; box-shadow: 0 1px 4px rgba(29,74,71,.14); }
+
+  .tarjeta {
+    background: var(--card); border-radius: var(--r); border: 1.5px solid var(--c4);
+    padding: 18px 20px; box-shadow: 0 2px 10px rgba(29,74,71,.06); margin-bottom: 14px;
+  }
+  .tarjeta.fuerte { border-color: var(--c3); box-shadow: var(--shadow); }
+  .etiqueta {
+    font-size: .68rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--t2); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .etiqueta::after { content: ''; flex: 1; height: 1px; background: var(--c4); }
+  .seccion { font-size: .72rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--t2); margin: 22px 4px 10px; }
+  .nota { font-size: .8rem; color: var(--t3); line-height: 1.45; }
+  .vacio { color: var(--t3); font-size: .85rem; text-align: center; padding: 8px 0; }
+
+  .boton {
+    display: block; width: 100%; border: none; border-radius: var(--rsm); text-align: center; text-decoration: none;
+    background: var(--c2); color: #fff; font-size: 1rem; font-weight: 600; padding: 14px;
+  }
+  .boton:active { background: var(--c1); }
+  .boton:disabled { opacity: .45; }
+  .boton.suave { background: var(--c5); color: var(--c1); border: 1.5px solid var(--c4); }
+  .boton + .boton { margin-top: 8px; }
+  .mini {
+    border: 1.5px solid var(--c4); background: var(--card); border-radius: 8px;
+    padding: 5px 10px; font-size: .74rem; color: var(--t2);
+  }
+  .mini.quitar { color: var(--rojo); }
+  a.mini { display: inline-block; text-decoration: none; }
+  .chip {
+    display: inline-block; border-radius: 50px; padding: 3px 10px; font-size: .7rem; font-weight: 600;
+    background: var(--c5); color: var(--c2); border: 1.5px solid var(--c4);
+  }
+
+  textarea, input[type=text], input[type=search] {
+    width: 100%; border: 1.5px solid var(--c4); border-radius: var(--rsm); background: var(--c5);
+    padding: 12px 14px; font-size: 1rem; color: var(--t1); line-height: 1.5;
+  }
+  textarea { resize: vertical; min-height: 140px; }
+  textarea:focus, input:focus { outline: none; border-color: var(--c2); background: #fff; }
+  .contador { display: flex; justify-content: space-between; font-size: .74rem; color: var(--t3); margin: 6px 2px 12px; }
+
+  /* ── Racha ── */
+  .racha-fila { display: flex; align-items: center; gap: 16px; margin-bottom: 14px; }
+  .racha-num { font-family: Georgia, serif; font-size: 2.6rem; color: var(--c1); line-height: 1; }
+  .racha-txt { font-size: .86rem; color: var(--t2); line-height: 1.4; }
+  .racha-txt strong { color: var(--c1); }
+  .semana { display: flex; justify-content: space-between; gap: 6px; }
+  .dia-sem { flex: 1; text-align: center; }
+  .dia-sem span { display: block; font-size: .64rem; color: var(--t3); margin-bottom: 5px; text-transform: uppercase; }
+  .punto { width: 30px; height: 30px; margin: 0 auto; border-radius: 50%; border: 1.5px solid var(--c4); background: var(--c5); }
+  .punto.fue { background: var(--c2); border-color: var(--c2); }
+  .punto.hoy { border-color: var(--c2); border-width: 2px; }
+
+  /* ── Pregunta ── */
+  .pregunta { font-family: Georgia, serif; font-size: 1.28rem; line-height: 1.4; color: var(--c1); margin: 10px 0 12px; }
+  details.pista { margin-bottom: 14px; }
+  details.pista summary { font-size: .82rem; color: var(--c2); cursor: pointer; }
+  details.pista p { font-size: .86rem; color: var(--t2); margin-top: 6px; line-height: 1.45; }
+  .paso { display: flex; gap: 10px; align-items: flex-start; margin-top: 16px; }
+  .paso .n {
+    flex-shrink: 0; width: 24px; height: 24px; border-radius: 50%; background: var(--c5); border: 1.5px solid var(--c4);
+    font-size: .74rem; font-weight: 700; color: var(--c2); display: flex; align-items: center; justify-content: center;
+  }
+  .paso.hecho .n { background: var(--c2); border-color: var(--c2); color: #fff; }
+  .paso > div { flex: 1; min-width: 0; }
+  .paso h4 { font-size: .92rem; color: var(--t1); margin-bottom: 4px; }
+  .paso p { font-size: .82rem; color: var(--t2); line-height: 1.45; margin-bottom: 10px; }
+  .mi-texto { font-size: .92rem; line-height: 1.55; color: var(--t1); background: var(--c5); border-radius: var(--rsm); padding: 12px 14px; white-space: pre-wrap; }
+  .listo { text-align: center; padding: 8px 0 4px; }
+  .listo .grande { font-size: 2rem; }
+  .listo p { font-size: .9rem; color: var(--t2); margin: 6px 0 14px; }
+
+  /* ── Mazo ── */
+  .cifras { display: grid; grid-template-columns: repeat(3, 1fr); text-align: center; margin-bottom: 14px; }
+  .cifras b { display: block; font-family: Georgia, serif; font-size: 1.7rem; font-weight: normal; color: var(--c1); }
+  .cifras span { font-size: .7rem; color: var(--t3); text-transform: uppercase; letter-spacing: .05em; }
+  .frase { display: flex; gap: 10px; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--c5); }
+  .frase:last-child { border-bottom: none; }
+  .frase div { flex: 1; min-width: 0; }
+  .frase .es { font-size: .84rem; color: var(--t2); }
+  .frase .en { font-size: .92rem; color: var(--t1); font-weight: 600; margin-top: 2px; }
+  .nivel { display: flex; gap: 3px; flex-shrink: 0; }
+  .nivel i { width: 6px; height: 6px; border-radius: 50%; background: var(--c4); }
+  .nivel i.si { background: var(--c2); }
+  .fila-form { display: grid; gap: 8px; margin-bottom: 10px; }
+
+  /* ── Repaso ── */
+  .barra {
+    position: sticky; top: 0; z-index: 5; margin: 0 -16px 14px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px;
+    background: rgba(234,244,242,.94); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+    display: flex; align-items: center; justify-content: space-between; gap: 10px; border-bottom: 1px solid var(--c4);
+  }
+  .barra button { border: none; background: none; color: var(--c2); font-size: .9rem; padding: 6px 0; min-width: 64px; text-align: left; }
+  .barra h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.15rem; color: var(--c1); text-align: center; flex: 1; }
+  .barra .cuenta { font-size: .85rem; color: var(--t2); min-width: 64px; text-align: right; font-variant-numeric: tabular-nums; }
+  .carta { min-height: 260px; display: flex; flex-direction: column; justify-content: center; text-align: center; }
+  .carta .lado { font-size: .7rem; text-transform: uppercase; letter-spacing: .1em; color: var(--t3); margin-bottom: 10px; }
+  .carta .es { font-family: Georgia, serif; font-size: 1.4rem; color: var(--c1); line-height: 1.4; }
+  .carta .en { font-size: 1.2rem; font-weight: 600; color: var(--t1); margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--c4); line-height: 1.4; }
+  .carta .extra { font-size: .82rem; color: var(--t2); margin-top: 8px; }
+  .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dos .boton + .boton { margin-top: 0; }
+  .boton.no { background: var(--card); color: var(--rojo); border: 1.5px solid #E5C9C9; }
+
+  /* ── Pitches ── */
+  .pitch h3 { font-family: Georgia, serif; font-weight: normal; font-size: 1.2rem; color: var(--c1); margin-bottom: 12px; }
+  .pitch label { display: flex; justify-content: space-between; font-size: .78rem; font-weight: 600; color: var(--t2); margin-bottom: 6px; }
+  .pitch label span { font-weight: normal; color: var(--t3); }
+  .pitch textarea { min-height: 110px; }
+  .acciones { display: flex; gap: 8px; margin: 8px 0 16px; flex-wrap: wrap; }
+  .ensayo { font-family: Georgia, serif; font-size: 1.35rem; line-height: 1.6; color: var(--t1); white-space: pre-wrap; }
+  .ensayo.tapado { filter: blur(7px); user-select: none; }
+  .reloj { font-family: Georgia, serif; font-size: 2.4rem; color: var(--c1); text-align: center; font-variant-numeric: tabular-nums; margin: 10px 0 4px; }
+  .reloj.pasado { color: var(--rojo); }
+
+  /* ── Diario ── */
+  .entrada { border-bottom: 1px solid var(--c5); padding: 12px 0; }
+  .entrada:last-child { border-bottom: none; }
+  .entrada .cab { display: flex; justify-content: space-between; gap: 8px; font-size: .74rem; color: var(--t3); margin-bottom: 4px; }
+  .entrada .q { font-size: .86rem; color: var(--c1); font-weight: 600; margin-bottom: 6px; }
+  .entrada .t { font-size: .88rem; color: var(--t1); white-space: pre-wrap; line-height: 1.5; }
+  .entrada details { margin-top: 8px; }
+  .entrada summary { font-size: .8rem; color: var(--c2); cursor: pointer; }
+  .entrada details .t { margin-top: 6px; background: var(--c5); border-radius: 10px; padding: 10px 12px; }
+
+  .aviso {
+    position: fixed; left: 50%; bottom: calc(24px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(20px);
+    background: var(--c1); color: #fff; padding: 10px 18px; border-radius: 50px; font-size: .86rem;
+    opacity: 0; transition: .25s; pointer-events: none; max-width: 90vw; text-align: center; z-index: 20;
+  }
+  .aviso.ver { opacity: 1; transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Vistas con pestañas -->
+  <div id="principal">
+    <div class="header">
+      <div>
+        <h1>Inglés</h1>
+        <p id="subtitulo"></p>
+      </div>
+      <div class="tabs" id="tabs">
+        <button data-v="hoy" class="on">Hoy</button>
+        <button data-v="mazo">Mazo</button>
+        <button data-v="pitches">Pitches</button>
+        <button data-v="diario">Diario</button>
+      </div>
+    </div>
+    <div id="v-hoy"></div>
+    <div id="v-mazo" class="oculto"></div>
+    <div id="v-pitches" class="oculto"></div>
+    <div id="v-diario" class="oculto"></div>
+  </div>
+
+  <!-- Vistas a pantalla completa -->
+  <div id="v-repaso" class="oculto"></div>
+  <div id="v-ensayo" class="oculto"></div>
+</div>
+
+<div class="aviso" id="aviso"></div>
+
+<script src="perfil.js"></script>
+<script src="preguntas.js"></script>
+<script src="frases.js"></script>
+<script>
+/* ═══════════════════ Datos ═══════════════════
+   Todo vive en localStorage de este navegador (por ahora no hay hoja ni
+   servidor). Por eso el Diario tiene "Descargar respaldo": si cambias de
+   teléfono o de navegador, lo cargas ahí. */
+
+const CLAVE = 'ingles-v1';
+const NUEVAS_POR_DIA = 5;                  // frases que se estrenan cada día
+const INTERVALOS = [0, 1, 3, 7, 14, 30, 60]; // días hasta el próximo repaso, según la caja
+const APRENDIDA = 4;                       // desde esta caja se cuenta como aprendida
+
+const PROYECTOS = [
+  { id: 'yo',        nombre: 'Quién soy' },
+  { id: 'matchbook', nombre: 'Matchbook' },
+  { id: 'shapers',   nombre: 'Global Shapers Valparaíso' },
+  { id: 'empresasb', nombre: 'Comunidad de Empresas B' },
+  { id: 'porteños',  nombre: '100 Porteños' },
+];
+const DURACIONES = [
+  { id: 'corto', nombre: '30 segundos', seg: 30,  palabras: 75 },
+  { id: 'largo', nombre: '2 minutos',   seg: 120, palabras: 280 },
+];
+const TIPOS = { proyectos: 'Tus proyectos', temas: 'Tus temas', consultoria: 'Consultoría' };
+
+let E = cargar();
+
+function cargar() {
+  let d = {};
+  try { d = JSON.parse(localStorage.getItem(CLAVE)) || {}; } catch (e) {}
+  return Object.assign({
+    respuestas: [],   // { id, fecha, pregunta, texto, correccion }
+    propias: [],      // frases agregadas por ti: { id, es, en, nota }
+    ocultas: [],      // ids de frases de frases.js que quitaste
+    avance: {},       // id de frase → { caja, proxima, primera }
+    pitches: {},      // 'matchbook-corto' → texto
+    dias: [],         // fechas en que practicaste
+    hoy: null,        // { fecha, id } pregunta asignada hoy
+    borrador: '',
+  }, d);
+}
+function guardar() { localStorage.setItem(CLAVE, JSON.stringify(E)); }
+
+/* ═══════════════════ Fechas ═══════════════════ */
+function fechaStr(d) {
+  return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+}
+function hoyStr() { return fechaStr(new Date()); }
+function sumarDias(str, n) {
+  const [a, m, d] = str.split('-').map(Number);
+  return fechaStr(new Date(a, m - 1, d + n));
+}
+function fechaLinda(str) {
+  const [a, m, d] = str.split('-').map(Number);
+  return new Date(a, m - 1, d).toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function marcarDia() {
+  const h = hoyStr();
+  if (!E.dias.includes(h)) E.dias.push(h);
+}
+function racha() {
+  const set = new Set(E.dias);
+  let d = hoyStr();
+  if (!set.has(d)) d = sumarDias(d, -1);   // si hoy todavía no practicas, la racha sigue viva
+  let n = 0;
+  while (set.has(d)) { n++; d = sumarDias(d, -1); }
+  return n;
+}
+
+/* ═══════════════════ Utilidades ═══════════════════ */
+function esc(s) {
+  return String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+function palabras(t) { return (t.trim().match(/\S+/g) || []).length; }
+let tAviso;
+function aviso(txt) {
+  const a = document.getElementById('aviso');
+  a.textContent = txt; a.classList.add('ver');
+  clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove('ver'), 2600);
+}
+
+/* ═══════════════════ Claude ═══════════════════
+   Por ahora no hay API: se arma el pedido, se copia y se abre Claude con
+   el texto ya escrito. Lo que Claude devuelve se pega de vuelta acá. */
+
+function perfilTexto() {
+  const P = window.PERFIL;
+  const proy = P.proyectos.filter(p => !p.includes('PENDIENTE')).map(p => '- ' + p).join('\n');
+  return [
+    'Mi nivel: ' + P.nivel,
+    P.trabajo.includes('PENDIENTE') ? '' : 'Trabajo: ' + P.trabajo,
+    'Mis proyectos:\n' + proy,
+    'Mis intereses: ' + P.intereses,
+  ].filter(Boolean).join('\n');
+}
+
+const FORMATO_MAZO =
+  'Al final, dentro de un bloque de código, de 3 a 6 líneas para mi mazo de repaso con el formato exacto ' +
+  '"frase en español :: frase en inglés" (una por línea, sin viñetas ni números). ' +
+  'Incluye mis errores ya corregidos y las expresiones más útiles de la versión natural. ' +
+  'La parte en español es lo que yo quería decir, para que me la pregunten y yo la diga en inglés.';
+
+function pedidoCorreccion(p, texto) {
+  return 'Eres mi profesor de inglés. Hablo español de Chile.\n\n' + perfilTexto() +
+    '\n\nRespondí esta pregunta en inglés:\n"' + p.en + '"\n\nMi respuesta:\n"""\n' + texto.trim() + '\n"""\n\n' +
+    'Devuélveme, explicando en español y breve:\n' +
+    '1. Correcciones: cada error, la versión correcta y por qué, en una línea cada uno. Si algo está bien pero suena poco natural, dilo también.\n' +
+    '2. Versión natural: cómo lo diría un consultor con inglés nativo, manteniendo mis ideas y un largo parecido. Usa vocabulario B2–C1 que me sirva para el trabajo.\n' +
+    '3. Un patrón para aprender: la estructura o error más importante de esta respuesta, con dos ejemplos.\n' +
+    '4. ' + FORMATO_MAZO;
+}
+
+function pedidoPitch(proy, dur, texto) {
+  return 'Eres mi profesor de inglés y coach de presentaciones. Hablo español de Chile.\n\n' + perfilTexto() +
+    '\n\nEstoy armando mi pitch de ' + dur.nombre + ' (unas ' + dur.palabras + ' palabras dichas en voz alta) sobre: ' + proy.nombre + '.\n' +
+    'Mi borrador:\n"""\n' + texto.trim() + '\n"""\n\n' +
+    'Devuélveme, explicando en español y breve:\n' +
+    '1. Correcciones de inglés: cada error y la versión correcta.\n' +
+    '2. Versión pulida en inglés, para decirla en voz alta: frases cortas, que suene natural y segura, con un cierre que invite a seguir conversando. Respeta el largo.\n' +
+    '3. Dos o tres palabras que probablemente pronuncie mal, con una guía simple de pronunciación.\n' +
+    '4. ' + FORMATO_MAZO;
+}
+
+// Devuelve el HTML de un botón que copia el pedido y abre Claude. El pedido
+// se arma al tocarlo, con el texto que haya en ese momento. Es un <a> normal
+// para que el teléfono no lo bloquee como ventana emergente.
+let PEDIDOS = [];
+function botonClaude(armar, texto, clase = 'boton') {
+  const i = PEDIDOS.push(armar) - 1;
+  return `<a class="${clase}" href="https://claude.ai/new" target="_blank" rel="noopener" onclick="return abrirPedido(this, ${i})">${texto}</a>`;
+}
+function abrirPedido(a, i) {
+  const t = PEDIDOS[i]();
+  if (!t) return false;
+  a.href = t.length < 7000 ? 'https://claude.ai/new?q=' + encodeURIComponent(t) : 'https://claude.ai/new';
+  if (navigator.clipboard) {
+    navigator.clipboard.writeText(t).then(() => aviso('Copiado. Si no aparece escrito en Claude, pégalo.'))
+      .catch(() => copiarViejo(t));
+  } else copiarViejo(t);
+  return true;
+}
+function copiarViejo(t) {
+  const a = document.createElement('textarea');
+  a.value = t; document.body.appendChild(a); a.select();
+  try { document.execCommand('copy'); aviso('Copiado. Si no aparece escrito en Claude, pégalo.'); } catch (e) {}
+  a.remove();
+}
+
+// Saca las líneas "español :: inglés" de lo que devolvió Claude.
+function leerFrases(txt) {
+  const out = [];
+  for (let l of txt.split('\n')) {
+    if (!l.includes('::')) continue;
+    l = l.replace(/^[\s\-*•\d.)]+/, '').replace(/`/g, '');
+    const [es, ...resto] = l.split('::');
+    const en = resto.join('::').trim();
+    if (es.trim() && en) out.push({ es: es.trim(), en });
+  }
+  return out;
+}
+function agregarFrases(lista) {
+  const ya = new Set(todas().map(f => f.en.toLowerCase()));
+  let n = 0;
+  for (const f of lista) {
+    if (ya.has(f.en.toLowerCase())) continue;
+    ya.add(f.en.toLowerCase());
+    E.propias.push({ id: 'p' + Date.now().toString(36) + n, es: f.es, en: f.en, nota: f.nota || '' });
+    n++;
+  }
+  return n;
+}
+
+/* ═══════════════════ Mazo y repaso ═══════════════════ */
+function todas() {
+  const ocultas = new Set(E.ocultas);
+  return window.FRASES.filter(f => !ocultas.has(f.id)).concat(E.propias);
+}
+function pendientes() {
+  const h = hoyStr();
+  const estrenadasHoy = Object.values(E.avance).filter(a => a.primera === h).length;
+  let cupo = Math.max(0, NUEVAS_POR_DIA - estrenadasHoy);
+  const repasar = [], nuevas = [];
+  for (const f of todas()) {
+    const a = E.avance[f.id];
+    if (!a) { if (cupo > 0) { nuevas.push(f); cupo--; } }
+    else if (a.proxima <= h) repasar.push(f);
+  }
+  return repasar.concat(nuevas);
+}
+function caja(id) { return E.avance[id] ? E.avance[id].caja : -1; }
+
+let R = null; // sesión de repaso: { cola, i, vuelta, fallo:Set, bien, mal }
+
+function empezarRepaso() {
+  const cola = pendientes();
+  if (!cola.length) { aviso('No tienes frases pendientes hoy.'); return; }
+  R = { cola, i: 0, vuelta: false, fallo: new Set(), bien: 0, mal: 0 };
+  mostrarCompleta('repaso');
+  pintarRepaso();
+}
+function responderCarta(salio) {
+  const f = R.cola[R.i];
+  const h = hoyStr();
+  const a = E.avance[f.id] || { caja: 0, primera: h };
+  if (salio) {
+    a.caja = R.fallo.has(f.id) ? 1 : Math.min(a.caja + 1, INTERVALOS.length - 1);
+    a.proxima = sumarDias(h, INTERVALOS[a.caja]);
+    R.bien++;
+  } else {
+    a.caja = 0; a.proxima = h;
+    if (!R.fallo.has(f.id)) { R.fallo.add(f.id); R.cola.push(f); } // vuelve una vez al final
+    R.mal++;
+  }
+  E.avance[f.id] = a;
+  marcarDia(); guardar();
+  R.i++; R.vuelta = false;
+  pintarRepaso();
+}
+function pintarRepaso() {
+  const v = document.getElementById('v-repaso');
+  if (R.i >= R.cola.length) {
+    v.innerHTML = `
+      <div class="barra"><button onclick="cerrarCompleta()">‹ Volver</button><h2>Repaso</h2><span class="cuenta"></span></div>
+      <div class="tarjeta fuerte listo">
+        <div class="grande">🎉</div>
+        <p>Listo por hoy: <strong>${R.bien}</strong> te salieron${R.mal ? ` y <strong>${R.mal}</strong> vuelven mañana` : ''}.</p>
+        <button class="boton" onclick="cerrarCompleta()">Terminar</button>
+      </div>`;
+    return;
+  }
+  const f = R.cola[R.i];
+  v.innerHTML = `
+    <div class="barra"><button onclick="cerrarCompleta()">‹ Salir</button><h2>Repaso</h2><span class="cuenta">${R.i + 1} / ${R.cola.length}</span></div>
+    <div class="tarjeta fuerte carta">
+      <div class="lado">${caja(f.id) < 0 ? 'Nueva · ' : ''}Dilo en inglés</div>
+      <div class="es">${esc(f.es)}</div>
+      ${R.vuelta ? `<div class="en">${esc(f.en)}</div>${f.nota ? `<div class="extra">${esc(f.nota)}</div>` : ''}` : ''}
+    </div>
+    ${R.vuelta
+      ? `<div class="dos"><button class="boton no" onclick="responderCarta(false)">No me salió</button>
+                          <button class="boton" onclick="responderCarta(true)">Me salió</button></div>`
+      : `<button class="boton" onclick="R.vuelta=true;pintarRepaso()">Ver respuesta</button>
+         <p class="nota" style="text-align:center;margin-top:10px">Dila en voz alta antes de dar vuelta la carta.</p>`}`;
+}
+
+/* ═══════════════════ Navegación ═══════════════════ */
+let vista = 'hoy';
+document.getElementById('tabs').addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  vista = b.dataset.v; pintar();
+});
+function mostrarCompleta(nombre) {
+  document.getElementById('principal').classList.add('oculto');
+  document.getElementById('v-' + nombre).classList.remove('oculto');
+  document.body.classList.add('con-barra');
+  scrollTo(0, 0);
+}
+function cerrarCompleta() {
+  clearInterval(relojId);
+  ['repaso', 'ensayo'].forEach(n => document.getElementById('v-' + n).classList.add('oculto'));
+  document.getElementById('principal').classList.remove('oculto');
+  document.body.classList.remove('con-barra');
+  pintar();
+}
+function pintar() {
+  PEDIDOS = [];
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.v === vista));
+  ['hoy', 'mazo', 'pitches', 'diario'].forEach(n => document.getElementById('v-' + n).classList.toggle('oculto', n !== vista));
+  const r = racha();
+  document.getElementById('subtitulo').textContent = r ? (r === 1 ? '1 día seguido' : `${r} días seguidos`) : '10 minutos al día';
+  ({ hoy: pintarHoy, mazo: pintarMazo, pitches: pintarPitches, diario: pintarDiario })[vista]();
+}
+
+/* ═══════════════════ Hoy ═══════════════════ */
+
+// Las preguntas se intercalan por tipo (proyecto, tema, consultoría…) y
+// se ofrecen primero las que nunca has respondido.
+function ordenPreguntas() {
+  const tipos = Object.keys(TIPOS);
+  const porTipo = tipos.map(t => window.PREGUNTAS.filter(p => p.tipo === t));
+  const out = [];
+  for (let i = 0; out.length < window.PREGUNTAS.length; i++)
+    porTipo.forEach(l => { if (l[i]) out.push(l[i]); });
+  const resp = new Set(E.respuestas.map(r => r.pregunta));
+  return out.filter(p => !resp.has(p.id)).concat(out.filter(p => resp.has(p.id)));
+}
+function preguntaDeHoy() {
+  const h = hoyStr();
+  if (!E.hoy || E.hoy.fecha !== h || !window.PREGUNTAS.some(p => p.id === E.hoy.id)) {
+    E.hoy = { fecha: h, id: ordenPreguntas()[0].id };
+    guardar();
+  }
+  return window.PREGUNTAS.find(p => p.id === E.hoy.id);
+}
+function otraPregunta() {
+  const orden = ordenPreguntas().filter(p => p.id !== E.hoy.id);
+  E.hoy = { fecha: hoyStr(), id: orden[0].id };
+  E.borrador = '';
+  guardar(); pintar();
+}
+function respuestaDeHoy(p) {
+  return E.respuestas.find(r => r.fecha === hoyStr() && r.pregunta === p.id);
+}
+function guardarRespuesta() {
+  const t = document.getElementById('resp').value;
+  if (palabras(t) < 5) { aviso('Escribe al menos un par de frases.'); return; }
+  const p = preguntaDeHoy();
+  E.respuestas.push({ id: Date.now(), fecha: hoyStr(), pregunta: p.id, texto: t.trim(), correccion: '' });
+  E.borrador = '';
+  marcarDia(); guardar(); pintar();
+}
+function guardarCorreccion(id) {
+  const t = document.getElementById('corr').value.trim();
+  if (!t) { aviso('Pega primero lo que te respondió Claude.'); return; }
+  const r = E.respuestas.find(x => x.id === id);
+  r.correccion = t;
+  const n = agregarFrases(leerFrases(t));
+  guardar(); pintar();
+  aviso(n ? `Listo. ${n} ${n === 1 ? 'frase nueva' : 'frases nuevas'} al mazo.` : 'Corrección guardada en el diario.');
+}
+
+function pintarHoy() {
+  const h = hoyStr();
+  // Semana de lunes a domingo
+  const hoyD = new Date(); const lunes = sumarDias(h, -((hoyD.getDay() + 6) % 7));
+  const dias = Array.from({ length: 7 }, (_, i) => sumarDias(lunes, i));
+  const letras = ['L', 'M', 'M', 'J', 'V', 'S', 'D'];
+  const r = racha();
+  const practicoHoy = E.dias.includes(h);
+
+  const p = preguntaDeHoy();
+  const resp = respuestaDeHoy(p);
+  let cuerpo;
+  if (!resp) {
+    cuerpo = `
+      <textarea id="resp" placeholder="Write your answer here…" oninput="E.borrador=this.value;guardar();document.getElementById('cuenta').textContent=palabras(this.value)+' palabras'">${esc(E.borrador)}</textarea>
+      <div class="contador"><span id="cuenta">${palabras(E.borrador)} palabras</span><span>Apunta a 60–120</span></div>
+      <button class="boton" onclick="guardarRespuesta()">Guardar respuesta</button>
+      <p class="nota" style="margin-top:10px">🎙️ Para practicar speaking, toca el micrófono del teclado y respóndela en voz alta. Claude te corrige lo que dijiste igual.</p>`;
+  } else if (!resp.correccion) {
+    cuerpo = `
+      <div class="mi-texto">${esc(resp.texto)}</div>
+      <div class="paso hecho"><span class="n">1</span><div><h4>Respondiste</h4></div></div>
+      <div class="paso"><span class="n">2</span><div>
+        <h4>Pide la corrección</h4>
+        <p>Se copia tu respuesta con tu perfil y se abre Claude con todo escrito.</p>
+        ${botonClaude(() => pedidoCorreccion(p, resp.texto), 'Corregir con Claude')}
+      </div></div>
+      <div class="paso"><span class="n">3</span><div>
+        <h4>Pega aquí lo que te respondió</h4>
+        <p>Se guarda en tu diario y las frases del final pasan solas a tu mazo.</p>
+        <textarea id="corr" placeholder="Pega la respuesta completa de Claude…"></textarea>
+        <button class="boton" style="margin-top:8px" onclick="guardarCorreccion(${resp.id})">Guardar corrección</button>
+      </div></div>`;
+  } else {
+    cuerpo = `
+      <div class="listo">
+        <div class="grande">✅</div>
+        <p>Pregunta de hoy respondida y corregida. Revisa la corrección en el Diario cuando quieras.</p>
+      </div>
+      <button class="boton suave" onclick="otraPregunta()">Responder otra</button>`;
+  }
+
+  const pend = pendientes().length;
+  document.getElementById('v-hoy').innerHTML = `
+    <div class="tarjeta">
+      <div class="racha-fila">
+        <div class="racha-num">${r}</div>
+        <div class="racha-txt">${r === 1 ? 'día seguido' : 'días seguidos'} practicando.<br>
+          ${practicoHoy ? '<strong>Hoy ya sumaste.</strong>' : 'Responde la pregunta o repasa para sumar hoy.'}</div>
+      </div>
+      <div class="semana">${dias.map((d, i) => `
+        <div class="dia-sem"><span>${letras[i]}</span><div class="punto ${E.dias.includes(d) ? 'fue' : ''} ${d === h ? 'hoy' : ''}"></div></div>`).join('')}
+      </div>
+    </div>
+
+    <div class="tarjeta fuerte">
+      <div class="etiqueta">Pregunta de hoy</div>
+      <span class="chip">${TIPOS[p.tipo]}</span>
+      <div class="pregunta">${esc(p.en)}</div>
+      <details class="pista"><summary>Ideas para responder</summary><p>${esc(p.pista)}</p></details>
+      ${cuerpo}
+      ${!resp ? `<button class="mini" style="margin-top:12px" onclick="otraPregunta()">Cambiar pregunta</button>` : ''}
+    </div>
+
+    <div class="tarjeta">
+      <div class="etiqueta">Repaso</div>
+      ${pend
+        ? `<p class="nota" style="margin-bottom:12px">Tienes <strong style="color:var(--c1)">${pend}</strong> ${pend === 1 ? 'frase' : 'frases'} para hoy. Te toma un par de minutos.</p>
+           <button class="boton" onclick="empezarRepaso()">Repasar</button>`
+        : `<p class="vacio">Nada pendiente. Mañana vuelven las que tocan.</p>`}
+    </div>`;
+}
+
+/* ═══════════════════ Mazo ═══════════════════ */
+let busqueda = '';
+function pintarMazo() {
+  const lista = todas();
+  const aprendidas = lista.filter(f => caja(f.id) >= APRENDIDA).length;
+  const pend = pendientes().length;
+  document.getElementById('v-mazo').innerHTML = `
+    <div class="tarjeta">
+      <div class="cifras">
+        <div><b>${lista.length}</b><span>Frases</span></div>
+        <div><b>${aprendidas}</b><span>Aprendidas</span></div>
+        <div><b>${pend}</b><span>Para hoy</span></div>
+      </div>
+      <button class="boton" onclick="empezarRepaso()" ${pend ? '' : 'disabled'}>${pend ? 'Repasar ahora' : 'Nada pendiente hoy'}</button>
+    </div>
+
+    <div class="tarjeta">
+      <div class="etiqueta">Agregar una frase</div>
+      <div class="fila-form">
+        <input type="text" id="n-es" placeholder="En español: lo que quieres decir">
+        <input type="text" id="n-en" placeholder="En inglés">
+        <input type="text" id="n-nota" placeholder="Nota (opcional)">
+      </div>
+      <button class="boton" onclick="nuevaFrase()">Agregar</button>
+      <details class="pista" style="margin:14px 0 0">
+        <summary>Pegar varias de una vez</summary>
+        <p>Una por línea, con el formato <code>español :: inglés</code>.</p>
+        <textarea id="n-varias" style="margin-top:8px;min-height:100px"></textarea>
+        <button class="boton suave" style="margin-top:8px" onclick="pegarVarias()">Agregar todas</button>
+      </details>
+    </div>
+
+    <div class="seccion">Tus frases</div>
+    <div class="tarjeta">
+      <input type="search" placeholder="Buscar…" value="${esc(busqueda)}" oninput="busqueda=this.value;pintarListaMazo()" style="margin-bottom:6px">
+      <div id="lista-mazo"></div>
+    </div>`;
+  pintarListaMazo();
+}
+function pintarListaMazo() {
+  const q = busqueda.toLowerCase();
+  const vis = todas().filter(f => !q || (f.es + ' ' + f.en).toLowerCase().includes(q)).reverse();
+  document.getElementById('lista-mazo').innerHTML = vis.length ? vis.map(f => {
+    const c = caja(f.id);
+    return `<div class="frase"><div><div class="es">${esc(f.es)}</div><div class="en">${esc(f.en)}</div></div>
+      <span class="nivel" title="${c < 0 ? 'Sin estrenar' : 'Caja ' + c}">${[1, 2, 3, 4].map(k => `<i class="${c >= k ? 'si' : ''}"></i>`).join('')}</span>
+      <button class="mini quitar" onclick="quitarFrase('${f.id}')">✕</button></div>`;
+  }).join('') : '<p class="vacio">No hay frases con eso.</p>';
+}
+function nuevaFrase() {
+  const es = document.getElementById('n-es').value.trim(), en = document.getElementById('n-en').value.trim();
+  if (!es || !en) { aviso('Faltan el español o el inglés.'); return; }
+  const n = agregarFrases([{ es, en, nota: document.getElementById('n-nota').value.trim() }]);
+  guardar(); pintar(); aviso(n ? 'Frase agregada.' : 'Esa frase ya estaba en el mazo.');
+}
+function pegarVarias() {
+  const n = agregarFrases(leerFrases(document.getElementById('n-varias').value));
+  guardar(); pintar(); aviso(n ? `${n} ${n === 1 ? 'frase agregada' : 'frases agregadas'}.` : 'No encontré líneas con "::" nuevas.');
+}
+function quitarFrase(id) {
+  if (!confirm('¿Quitar esta frase del mazo?')) return;
+  if (id.startsWith('p')) E.propias = E.propias.filter(f => f.id !== id);
+  else E.ocultas.push(id);
+  delete E.avance[id];
+  guardar(); pintarMazo();
+}
+
+/* ═══════════════════ Pitches ═══════════════════ */
+function pintarPitches() {
+  document.getElementById('v-pitches').innerHTML = `
+    <p class="nota" style="margin:0 4px 14px">Tu respuesta lista para cuando te pregunten <em>"so, what do you do?"</em>.
+      Escribe tu borrador, pídele a Claude que lo pula, pega aquí la versión final y ensáyala en voz alta con el reloj.</p>
+    ${PROYECTOS.map(pr => `
+      <div class="tarjeta pitch">
+        <h3>${esc(pr.nombre)}</h3>
+        ${DURACIONES.map(d => {
+          const k = pr.id + '-' + d.id, t = E.pitches[k] || '';
+          return `
+            <label>${d.nombre}<span id="pc-${k}">${palabras(t)} / ~${d.palabras} palabras</span></label>
+            <textarea placeholder="Your ${d.nombre === '30 segundos' ? '30-second' : '2-minute'} pitch…"
+              oninput="guardarPitch('${k}',this.value,${d.palabras})">${esc(t)}</textarea>
+            <div class="acciones">
+              <button class="mini" onclick="ensayar('${pr.id}','${d.id}')">▶︎ Ensayar</button>
+              ${botonClaude(() => pitchListo(pr, d), 'Pulir con Claude', 'mini')}
+            </div>`;
+        }).join('')}
+      </div>`).join('')}`;
+}
+function pitchListo(pr, d) {
+  const t = E.pitches[pr.id + '-' + d.id] || '';
+  if (palabras(t) < 10) { aviso('Escribe primero un borrador, aunque sea en mal inglés.'); return null; }
+  return pedidoPitch(pr, d, t);
+}
+function guardarPitch(k, v, meta) {
+  E.pitches[k] = v; guardar();
+  document.getElementById('pc-' + k).textContent = palabras(v) + ' / ~' + meta + ' palabras';
+}
+
+let relojId = null;
+function ensayar(pid, did) {
+  const pr = PROYECTOS.find(x => x.id === pid), d = DURACIONES.find(x => x.id === did);
+  const t = E.pitches[pid + '-' + did] || '';
+  if (!t.trim()) { aviso('Escribe primero el pitch.'); return; }
+  mostrarCompleta('ensayo');
+  document.getElementById('v-ensayo').innerHTML = `
+    <div class="barra"><button onclick="cerrarCompleta()">‹ Volver</button><h2>${esc(pr.nombre)}</h2><span class="cuenta">${d.nombre}</span></div>
+    <div class="reloj" id="reloj">0:00</div>
+    <p class="nota" style="text-align:center;margin-bottom:14px">Meta: ${d.nombre}. Primero leyéndolo; después, tapado.</p>
+    <div class="dos" style="margin-bottom:14px">
+      <button class="boton" id="b-reloj" onclick="alternarReloj(${d.seg})">Empezar</button>
+      <button class="boton suave" onclick="document.getElementById('ensayo').classList.toggle('tapado')">Tapar texto</button>
+    </div>
+    <div class="tarjeta"><div class="ensayo" id="ensayo">${esc(t)}</div></div>`;
+}
+function alternarReloj(meta) {
+  const b = document.getElementById('b-reloj'), r = document.getElementById('reloj');
+  if (relojId) {
+    clearInterval(relojId); relojId = null; b.textContent = 'De nuevo';
+    marcarDia(); guardar();
+    return;
+  }
+  const t0 = Date.now(); b.textContent = 'Terminé';
+  relojId = setInterval(() => {
+    const s = Math.floor((Date.now() - t0) / 1000);
+    r.textContent = Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0');
+    r.classList.toggle('pasado', s > meta);
+  }, 250);
+}
+
+/* ═══════════════════ Diario ═══════════════════ */
+function pintarDiario() {
+  const lista = E.respuestas.slice().reverse();
+  const total = E.respuestas.reduce((s, r) => s + palabras(r.texto), 0);
+  document.getElementById('v-diario').innerHTML = `
+    <div class="tarjeta">
+      <div class="cifras">
+        <div><b>${E.respuestas.length}</b><span>Respuestas</span></div>
+        <div><b>${total}</b><span>Palabras</span></div>
+        <div><b>${E.dias.length}</b><span>Días</span></div>
+      </div>
+    </div>
+    <div class="tarjeta">
+      ${lista.length ? lista.map(r => {
+        const p = window.PREGUNTAS.find(x => x.id === r.pregunta);
+        return `<div class="entrada">
+          <div class="cab"><span>${fechaLinda(r.fecha)} · ${palabras(r.texto)} palabras</span>
+            <button class="mini quitar" onclick="quitarRespuesta(${r.id})">✕</button></div>
+          <div class="q">${esc(p ? p.en : 'Pregunta borrada')}</div>
+          <div class="t">${esc(r.texto)}</div>
+          ${r.correccion ? `<details><summary>Ver corrección</summary><div class="t">${esc(r.correccion)}</div></details>` : ''}
+        </div>`;
+      }).join('') : '<p class="vacio">Todavía no hay respuestas. Parte con la pregunta de hoy.</p>'}
+    </div>
+
+    <div class="seccion">Respaldo</div>
+    <div class="tarjeta">
+      <p class="nota" style="margin-bottom:12px">Todo se guarda solo en este navegador. Descarga un respaldo de vez en cuando;
+        si cambias de teléfono o de navegador, lo cargas aquí y sigues donde quedaste.</p>
+      <button class="boton suave" onclick="descargarRespaldo()">Descargar respaldo</button>
+      <button class="boton suave" onclick="document.getElementById('archivo').click()">Cargar respaldo</button>
+      <input type="file" id="archivo" accept="application/json,.json" class="oculto" onchange="cargarRespaldo(this.files[0])">
+    </div>`;
+}
+function quitarRespuesta(id) {
+  if (!confirm('¿Borrar esta respuesta del diario?')) return;
+  E.respuestas = E.respuestas.filter(r => r.id !== id);
+  guardar(); pintar();
+}
+function descargarRespaldo() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(E, null, 2)], { type: 'application/json' }));
+  a.download = 'ingles-respaldo-' + hoyStr() + '.json';
+  a.click();
+}
+function cargarRespaldo(f) {
+  if (!f) return;
+  f.text().then(t => {
+    const d = JSON.parse(t);
+    if (!d || !Array.isArray(d.respuestas)) throw new Error();
+    if (!confirm('Esto reemplaza lo que hay en este navegador. ¿Seguir?')) return;
+    localStorage.setItem(CLAVE, JSON.stringify(d));
+    E = cargar(); pintar(); aviso('Respaldo cargado.');
+  }).catch(() => aviso('Ese archivo no es un respaldo válido.'));
+}
+
+pintar();
+</script>
+</body>
+</html>
