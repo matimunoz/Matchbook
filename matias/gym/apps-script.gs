@@ -17,7 +17,7 @@
    5. Copia la URL que termina en /exec y pégala en index.html (API_URL).
 
    Las pestañas (Series, Sesiones, Ajustes, Rutinas, Ejercicios,
-   Suplementos y Tomas) se crean solas.
+   Suplementos, Tomas y Cuerpo) se crean solas.
 
    SI CAMBIAS ESTE SCRIPT DESPUÉS: Implementar → Gestionar implementaciones
    → lápiz → Versión: Nueva versión. Así la URL /exec no cambia.
@@ -66,6 +66,14 @@ const TABLAS = {
   Tomas: {
     cols: ['id', 'fecha', 'suplemento', 'nombre', 'hora'],
     num:  [],
+  },
+  /* Evaluaciones InBody, una por día; id = fecha. Solo viven en la hoja,
+     nunca en el repositorio (que es público). */
+  Cuerpo: {
+    cols: ['id', 'fecha', 'hora', 'peso', 'musculo', 'grasa_pct', 'grasa_kg', 'visceral', 'puntuacion',
+           'libre_grasa', 'agua', 'cintura_cadera', 'angulo_fase', 'tmb', 'imc', 'nota'],
+    num:  ['peso', 'musculo', 'grasa_pct', 'grasa_kg', 'visceral', 'puntuacion',
+           'libre_grasa', 'agua', 'cintura_cadera', 'angulo_fase', 'tmb', 'imc'],
   },
 };
 

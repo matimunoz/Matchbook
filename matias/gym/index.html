@@ -164,6 +164,10 @@
     padding: 5px 10px; border-radius: 8px; white-space: nowrap; box-shadow: 0 4px 14px rgba(23,42,68,.25);
   }
   .ficha .cifras { margin-top: 4px; margin-bottom: 0; }
+  .cuerpo-sub { font-size: .76rem; color: var(--t3); margin: -4px 0 8px; }
+  .ev-datos { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+  .ev-datos span { display: flex; justify-content: space-between; gap: 6px; font-size: .8rem; color: var(--t2); padding: 3px 0; border-bottom: 1px dashed var(--c5); }
+  .ev-datos strong { color: var(--t1); font-weight: 600; white-space: nowrap; }
 
   /* ── Detalle de una sesión ── */
   .det-ej { border-top: 1px solid var(--c5); padding: 12px 0 4px; }
@@ -505,7 +509,7 @@ const TOKEN   = 'gym-fd165e58977eb53c2a4ca224f176af60';
 
 const conectada = Boolean(API_URL && TOKEN);
 const CLAVES = { Series: 'id', Sesiones: 'id', Ajustes: 'ejercicio', Rutinas: 'id', Ejercicios: 'id',
-                 Suplementos: 'id', Tomas: 'id' };
+                 Suplementos: 'id', Tomas: 'id', Cuerpo: 'id' };
 // Las que conoce la primera versión del script. Si la hoja todavía no
 // sabe de alguna tabla (Rutinas, Suplementos…), esos cambios esperan en
 // el teléfono hasta que se publique el script nuevo.
@@ -1225,7 +1229,7 @@ function pintarProgreso() {
   const el = document.getElementById('progreso');
   if (!pasadas.length) {
     sub.textContent = 'Todavía no hay sesiones';
-    el.innerHTML = '<div class="tarjeta vacio">Cuando termines tu primera sesión, aquí vas a ver cómo avanzas en cada ejercicio.</div>';
+    el.innerHTML = '<div class="tarjeta vacio">Cuando termines tu primera sesión, aquí vas a ver cómo avanzas en cada ejercicio.</div>' + htmlCuerpo();
     return;
   }
   sub.textContent = `${pasadas.length} ${pasadas.length === 1 ? 'sesión' : 'sesiones'} desde el ${fechaCorta(pasadas[pasadas.length - 1].fecha)}`;
@@ -1268,6 +1272,7 @@ function pintarProgreso() {
       return filas ? `<div class="tarjeta"><div class="etiqueta">${esc(g.nombre)}</div>${filas}</div>` : '';
     }).join('')}
     <p class="rut-pie" style="padding-top:0;margin-bottom:14px">Cada punto es la mejor serie de una sesión. Toca un ejercicio para ver el detalle.</p>
+    ${htmlCuerpo()}
     <div class="tarjeta">
       <div class="etiqueta">Todas las sesiones</div>
       <ul class="hist">${pasadas.map(filaSesion).join('')}</ul>
@@ -1326,8 +1331,8 @@ function grafico(pts, e) {
     ${pts.length > 1 ? `<polyline points="${pts.map(p => p._x.toFixed(1) + ',' + p._y.toFixed(1)).join(' ')}"
       style="fill:none;stroke:var(--c2);stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>` : ''}
     ${pts.map(p => `<circle cx="${p._x.toFixed(1)}" cy="${p._y.toFixed(1)}" r="4" style="fill:var(--c2);stroke:var(--card);stroke-width:2"/>`).join('')}
-    ${etiqueta(ultimo, fmtPeso(pts[ultimo].peso, e.unidad))}
-    ${imejor !== ultimo && pts[imejor].peso > pts[ultimo].peso ? etiqueta(imejor, 'máx. ' + pts[imejor].peso) : ''}
+    ${etiqueta(ultimo, e.fmt ? e.fmt(pts[ultimo].peso) : fmtPeso(pts[ultimo].peso, e.unidad))}
+    ${!e.fmt && imejor !== ultimo && pts[imejor].peso > pts[ultimo].peso ? etiqueta(imejor, 'máx. ' + pts[imejor].peso) : ''}
     <text x="${GR.izq}" y="${GR.H - 6}" style="font-size:10px;fill:var(--t3)">${fechaCorta(pts[0].fecha)}</text>
     ${pts.length > 1 ? `<text x="${GR.W - GR.der}" y="${GR.H - 6}" text-anchor="end" style="font-size:10px;fill:var(--t3)">${fechaCorta(pts[ultimo].fecha)}</text>` : ''}
   </svg>`;
@@ -1345,7 +1350,8 @@ function activarGrafico(pts, e) {
     pts.forEach((p, j) => { if (Math.abs(p._x - px) < Math.abs(pts[i]._x - px)) i = j; });
     const p = pts[i];
     guia.setAttribute('x1', p._x); guia.setAttribute('x2', p._x); guia.style.opacity = 1;
-    tip.innerHTML = `${fechaCorta(p.fecha)}<br><strong>${esc(fmtPeso(p.peso, e.unidad))} × ${p.reps} ${medidaTxt(e, p.reps)}</strong>`;
+    tip.innerHTML = `${fechaCorta(p.fecha)}<br><strong>${e.fmt ? esc(e.fmt(p.peso))
+      : `${esc(fmtPeso(p.peso, e.unidad))} × ${p.reps} ${medidaTxt(e, p.reps)}`}</strong>`;
     tip.classList.remove('oculto');
     const medio = tip.offsetWidth / 2;
     tip.style.left = Math.min(r.width - medio, Math.max(medio, p._x / k)) + 'px';
@@ -1356,6 +1362,162 @@ function activarGrafico(pts, e) {
   svg.addEventListener('pointerleave', ev => {
     if (ev.pointerType === 'mouse') { tip.classList.add('oculto'); guia.style.opacity = 0; }
   });
+}
+
+// ── Cuerpo (evaluaciones InBody) ─────────────────────────────────────
+// Se guardan solo en la hoja (pestaña Cuerpo), nunca en el repositorio,
+// porque el repositorio es público.
+const MEDIDAS = [
+  { k: 'peso',           nombre: 'Peso',                unidad: 'kg',   paso: 1 },
+  { k: 'musculo',        nombre: 'Masa muscular',       unidad: 'kg',   paso: 1,    mejor: 'sube' },
+  { k: 'grasa_pct',      nombre: 'Grasa corporal',      unidad: '%',    paso: 1,    mejor: 'baja' },
+  { k: 'grasa_kg',       nombre: 'Masa grasa',          unidad: 'kg',   paso: 1,    mejor: 'baja' },
+  { k: 'visceral',       nombre: 'Grasa visceral',      unidad: 'nivel', paso: 1,   mejor: 'baja' },
+  { k: 'puntuacion',     nombre: 'Puntuación InBody',   unidad: 'pts',  paso: 5,    mejor: 'sube' },
+  { k: 'libre_grasa',    nombre: 'Masa libre de grasa', unidad: 'kg',   paso: 1,    mejor: 'sube', extra: true },
+  { k: 'agua',           nombre: 'Agua corporal',       unidad: 'L',    paso: 1,    extra: true },
+  { k: 'cintura_cadera', nombre: 'Cintura-cadera',      unidad: '',     paso: 0.01, mejor: 'baja', extra: true },
+  { k: 'angulo_fase',    nombre: 'Ángulo de fase',      unidad: '°',    paso: 0.5,  mejor: 'sube', extra: true },
+  { k: 'tmb',            nombre: 'Metabolismo basal',   unidad: 'kcal', paso: 50,   extra: true },
+  { k: 'imc',            nombre: 'IMC',                 unidad: '',     paso: 1,    extra: true },
+];
+function medida(k) { return MEDIDAS.find(m => m.k === k); }
+function valor(ev, m) { return ev[m.k] === '' || ev[m.k] == null ? null : num(ev[m.k]); }
+function fmtMedida(v, m) {
+  if (m.unidad === 'nivel') return `nivel ${v}`;
+  if (m.unidad === '%' || m.unidad === '°') return `${v}${m.unidad === '%' ? ' %' : '°'}`;
+  return m.unidad ? `${v} ${m.unidad}` : String(v);
+}
+function fmtCambio(d, m) {
+  d = redondo(d);
+  if (!d) return 'sin cambio';
+  const s = (d > 0 ? '+' : '−') + Math.abs(d);
+  return m.unidad === 'nivel' ? s : m.unidad === '%' ? s + ' %' : m.unidad === '°' ? s + '°' : (m.unidad ? `${s} ${m.unidad}` : s);
+}
+function esMejora(d, m) { return (m.mejor === 'sube' && d > 0) || (m.mejor === 'baja' && d < 0); }
+function evaluaciones() {
+  return [...datos.Cuerpo].sort((a, b) => (String(a.fecha) + String(a.hora)).localeCompare(String(b.fecha) + String(b.hora)));
+}
+function puntosMedida(m) {
+  return evaluaciones().filter(ev => valor(ev, m) != null).map(ev => ({ fecha: String(ev.fecha), peso: valor(ev, m) }));
+}
+
+function htmlCuerpo() {
+  const evs = evaluaciones();
+  if (!evs.length) {
+    return `<div class="tarjeta"><div class="etiqueta">Cuerpo</div>
+      <div class="vacio">Anota tus evaluaciones InBody para ver cómo cambia tu composición corporal.</div>
+      <button class="boton suave" style="margin-top:10px" onclick="nuevaEvaluacion()">+ Agregar evaluación</button></div>`;
+  }
+  const pri = evs[0], ult = evs[evs.length - 1];
+  const filas = MEDIDAS.filter(m => !m.extra && valor(ult, m) != null).map(m => {
+    const pts = puntosMedida(m);
+    const d = pts.length > 1 ? pts[pts.length - 1].peso - pts[0].peso : 0;
+    return `<button class="prog-ej" onclick="abrirMedida('${m.k}')">
+      <span class="nom">${esc(m.nombre)}</span>
+      ${sparkline(pts)}
+      <span class="val">${esc(fmtMedida(valor(ult, m), m))}${pts.length > 1
+        ? `<small class="${esMejora(d, m) ? '' : 'igual'}">${esc(fmtCambio(d, m))}</small>` : ''}</span></button>`;
+  }).join('');
+  return `<div class="tarjeta">
+    <div class="etiqueta">Cuerpo <button class="mini" onclick="verEvaluaciones()">Evaluaciones</button></div>
+    <p class="cuerpo-sub">${evs.length > 1
+      ? `${evs.length} evaluaciones · cambio desde el ${fechaCorta(pri.fecha)} hasta el ${fechaCorta(ult.fecha)}`
+      : `Evaluación del ${fechaCorta(ult.fecha)}`}</p>
+    ${filas}
+  </div>`;
+}
+
+function abrirMedida(k) {
+  const m = medida(k);
+  const pts = puntosMedida(m);
+  const e = { nombre: m.nombre, unidad: m.unidad, paso: m.paso, fmt: v => fmtMedida(v, m) };
+  abrirHoja(`
+    ${cabHoja(m.nombre)}
+    <div class="grafico" id="grafico">${grafico(pts, e)}<div class="tip oculto"></div></div>
+    <div class="fotos-pie">Una medición por evaluación. Toca el gráfico para ver cada punto.</div>
+    <h3>Historial</h3>
+    <ul class="hist">${pts.slice().reverse().map((p, i, a) => {
+      const prev = a[i + 1];
+      return `<li><span class="d">${fechaCorta(p.fecha)}</span>
+        <span class="n">${esc(fmtMedida(p.peso, m))}${prev ? ` · ${esc(fmtCambio(p.peso - prev.peso, m))}` : ''}</span></li>`;
+    }).join('')}</ul>
+    <button class="boton suave" onclick="verEvaluaciones()">Ver evaluaciones completas</button>`, repintar);
+  activarGrafico(pts, e);
+}
+
+function verEvaluaciones() {
+  const evs = evaluaciones().reverse();
+  abrirHoja(`
+    ${cabHoja('Evaluaciones')}
+    ${evs.map(ev => `<div class="det-ej">
+      <h4>${fechaCorta(ev.fecha)}${ev.hora ? ' · ' + esc(ev.hora) : ''}</h4>
+      <div class="ev-datos">${MEDIDAS.filter(m => valor(ev, m) != null).map(m =>
+        `<span>${esc(m.nombre)}<strong>${esc(fmtMedida(valor(ev, m), m))}</strong></span>`).join('')}</div>
+      ${ev.nota ? `<p class="sin" style="margin-top:6px">${esc(ev.nota)}</p>` : ''}
+      <button class="descartar" style="margin:8px 0 4px" onclick="borrarEvaluacion('${esc(ev.id)}')">Borrar esta evaluación</button>
+    </div>`).join('') || '<p class="sin">Ninguna todavía.</p>'}
+    <button class="boton" onclick="nuevaEvaluacion()">+ Agregar evaluación</button>`, repintar);
+}
+
+function nuevaEvaluacion() {
+  const campo = m => `<label class="campo"><span>${esc(m.nombre)}${m.unidad && m.unidad !== 'nivel' ? ` (${esc(m.unidad)})` : ''}</span>
+    <input inputmode="decimal" id="cu_${m.k}"></label>`;
+  abrirHoja(`
+    ${cabHoja('Nueva evaluación')}
+    <div class="dos">
+      <label class="campo"><span>Fecha</span><input type="date" id="cuFecha" value="${isoLocal()}"></label>
+      <label class="campo"><span>Hora (opcional)</span><input type="time" id="cuHora"></label>
+    </div>
+    <div class="dos">${MEDIDAS.filter(m => !m.extra).map(campo).join('')}</div>
+    <h3>Más datos (opcional)</h3>
+    <div class="dos">${MEDIDAS.filter(m => m.extra).map(campo).join('')}</div>
+    <label class="campo"><span>Nota (opcional)</span><input id="cuNota" placeholder="Por ejemplo: en ayunas"></label>
+    <button class="boton" onclick="guardarEvaluacion()">Guardar</button>
+    <p class="sin" style="margin-top:12px">Deja en blanco lo que no tengas. Para comparar bien, mídete siempre a la misma hora y en las mismas condiciones.</p>`, repintar);
+}
+function guardarEvaluacion() {
+  const fecha = document.getElementById('cuFecha').value;
+  if (!fecha) { alert('Falta la fecha.'); return; }
+  const obj = { id: fecha, fecha, hora: document.getElementById('cuHora').value, nota: document.getElementById('cuNota').value.trim() };
+  let alguno = false;
+  MEDIDAS.forEach(m => {
+    const v = document.getElementById('cu_' + m.k).value.trim();
+    obj[m.k] = v === '' ? '' : redondo(num(v));
+    if (v !== '') alguno = true;
+  });
+  if (!alguno) { alert('Anota al menos un dato.'); return; }
+  if (datos.Cuerpo.some(ev => String(ev.id) === fecha) && !confirm(`Ya hay una evaluación del ${fechaCorta(fecha)}. ¿Reemplazarla?`)) return;
+  cambiar({ tabla: 'Cuerpo', accion: 'poner', obj });
+  cerrarHoja();
+  avisar('Evaluación guardada');
+}
+function borrarEvaluacion(id) {
+  if (!confirm('¿Borrar esta evaluación?')) return;
+  cambiar({ tabla: 'Cuerpo', accion: 'borrar', id });
+  verEvaluaciones();
+}
+
+// Un enlace con #cuerpo=<datos> carga evaluaciones sin que sus números
+// pasen por el repositorio. Lo que va después de # no llega al servidor.
+function importarDesdeEnlace() {
+  const m = location.hash.match(/^#cuerpo=([\w-]+)$/);
+  if (!m) return;
+  history.replaceState(null, '', location.pathname + location.search);
+  let lista;
+  try {
+    lista = JSON.parse(decodeURIComponent(escape(atob(m[1].replace(/-/g, '+').replace(/_/g, '/')))));
+  } catch (e) { avisar('No se pudo leer el enlace.'); return; }
+  lista = (Array.isArray(lista) ? lista : []).filter(x => x && /^\d{4}-\d{2}-\d{2}$/.test(x.fecha));
+  if (!lista.length) return;
+  if (!confirm(`¿Agregar ${lista.length} ${lista.length === 1 ? 'evaluación' : 'evaluaciones'} de composición corporal?`)) return;
+  lista.forEach(x => {
+    const obj = { id: x.fecha, fecha: x.fecha, hora: /^\d{2}:\d{2}$/.test(x.hora || '') ? x.hora : '', nota: String(x.nota || '').slice(0, 200) };
+    MEDIDAS.forEach(md => { obj[md.k] = x[md.k] == null || x[md.k] === '' ? '' : redondo(num(x[md.k])); });
+    cambiar({ tabla: 'Cuerpo', accion: 'poner', obj });
+  });
+  mostrar('progreso');
+  avisar(`${lista.length} ${lista.length === 1 ? 'evaluación agregada' : 'evaluaciones agregadas'}`);
 }
 
 // ── Detalle de una sesión pasada (para revisar o corregir) ───────────
@@ -1973,6 +2135,7 @@ cerrarOlvidada();
 
 window.addEventListener('online', () => programarEnvio(300));
 if (activa && sesionActiva()) continuar(); else mostrar('inicio');
+importarDesdeEnlace();
 cargar();
 
 if ('serviceWorker' in navigator) {
