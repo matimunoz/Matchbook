@@ -739,10 +739,17 @@ function todasRutinas(conArchivadas = false) {
   return [...mapa.values()].filter(r => conArchivadas || !r.archivada).sort((a, b) => a.pos - b.pos);
 }
 function oficiales() { return todasRutinas().filter(r => r.orden).sort((a, b) => a.orden - b.orden); }
+// Un entrenamiento libre se guarda como una sesión con dia = 'libre', sin
+// series. Cuenta para la meta semanal pero no mueve la rotación.
+const LIBRE = 'libre';
 function rutina(id) {
+  if (String(id) === LIBRE) return { id: LIBRE, nombre: 'Entrenamiento libre', foco: '', ejercicios: [] };
   return todasRutinas(true).find(r => r.id === String(id)) || { id, nombre: 'Rutina borrada', foco: '', ejercicios: [] };
 }
-function corto(r) { return r.nombre.startsWith('Día ') ? r.nombre.slice(4) : r.nombre.slice(0, 1).toUpperCase(); }
+function corto(r) {
+  if (r.id === LIBRE) return 'L';
+  return r.nombre.startsWith('Día ') ? r.nombre.slice(4) : r.nombre.slice(0, 1).toUpperCase();
+}
 
 function guardarRutina(r) {
   cambiar({ tabla: 'Rutinas', accion: 'poner', obj: {
@@ -827,7 +834,8 @@ function pintarInicio() {
     <div class="otros">¿Otra?
       ${oficiales().map(x => `<button class="chip ${x.id === id ? 'on' : ''}" onclick="elegir('${esc(x.id)}')">${esc(x.nombre)}</button>`).join('')}
       ${otras.map(x => `<button class="chip otra ${x.id === id ? 'on' : ''}" onclick="elegir('${esc(x.id)}')">${esc(x.nombre)}</button>`).join('')}
-    </div>`;
+    </div>
+    <button class="boton punteado" style="margin-top:12px" onclick="nuevoLibre()">Anotar entrenamiento libre</button>`;
 
   // Semana (lunes a domingo)
   const hoy = new Date();
@@ -854,14 +862,52 @@ function pintarInicio() {
   pintarSync();
 }
 
-// Sesiones terminadas (o con series), de la más nueva a la más antigua.
+// Sesiones terminadas (o con series) y entrenamientos libres, de la más
+// nueva a la más antigua.
 function sesionesPasadas() {
-  return sesionesOrdenadas().filter(s => (!activa || s.id !== activa.id) && seriesDe(s.id).length);
+  return sesionesOrdenadas().filter(s => (!activa || s.id !== activa.id) && cuenta(s));
 }
 function filaSesion(s) {
   const k = seriesDe(s.id).length;
-  return `<li onclick="abrirSesion('${esc(s.id)}')"><span class="d">${fechaCorta(s.fecha)} · <strong>${esc(rutina(s.dia).nombre)}</strong></span>
-    <span class="n">${k} series${s.minutos ? ` · ${s.minutos} min` : ''}</span></li>`;
+  const libre = s.dia === LIBRE;
+  const detalle = libre ? [s.nota ? String(s.nota).split('\n')[0] : '', s.minutos ? `${s.minutos} min` : ''].filter(Boolean).join(' · ')
+                        : `${k} series${s.minutos ? ` · ${s.minutos} min` : ''}`;
+  return `<li onclick="abrirSesion('${esc(s.id)}')"><span class="d">${fechaCorta(s.fecha)} · <strong>${libre ? 'Libre' : esc(rutina(s.dia).nombre)}</strong></span>
+    <span class="n">${esc(detalle)}</span></li>`;
+}
+
+// ── Entrenamiento libre (sin anotar cada ejercicio) ──────────────────
+const TIPOS_LIBRE = ['Gimnasio', 'Cardio', 'Deporte', 'Clase', 'Caminata'];
+function nuevoLibre() {
+  abrirHoja(`
+    ${cabHoja('Entrenamiento libre')}
+    <p class="sin" style="margin-bottom:14px">Para los días en que entrenas sin anotar cada ejercicio. Cuenta para tu meta de la semana y no cambia qué rutina te toca.</p>
+    <div class="dos">
+      <label class="campo"><span>Fecha</span><input type="date" id="liFecha" value="${isoLocal()}" max="${isoLocal()}"></label>
+      <label class="campo"><span>Minutos (opcional)</span><input inputmode="numeric" id="liMin" placeholder="60"></label>
+    </div>
+    <label class="campo"><span>¿Qué hiciste? (opcional)</span>
+      <input id="liNota" placeholder="Por ejemplo: espalda y bíceps a mi aire"></label>
+    <div class="otros" style="margin:-4px 0 14px">${TIPOS_LIBRE.map(t =>
+      `<button class="chip" onclick="document.getElementById('liNota').value='${t}'">${t}</button>`).join('')}</div>
+    <button class="boton" onclick="guardarLibre()">Anotar</button>`, repintar);
+}
+function guardarLibre() {
+  const fecha = document.getElementById('liFecha').value;
+  if (!fecha) { alert('Falta la fecha.'); return; }
+  if (fecha > isoLocal()) { alert('No puedes anotar un día que todavía no llega.'); return; }
+  const min = Math.round(num(document.getElementById('liMin').value));
+  const hora = fecha === isoLocal() ? horaHM() : '';
+  cambiar({ tabla: 'Sesiones', accion: 'poner', obj: {
+    id: uid('s'), fecha, programa: '', dia: LIBRE, inicio: hora, fin: hora || '—', minutos: min > 0 ? min : '',
+    calentamiento: '', nota: document.getElementById('liNota').value.trim() } });
+  cerrarHoja();
+  avisar(fecha === isoLocal() ? '💪 Entrenamiento libre anotado' : `💪 Anotado el ${fechaCorta(fecha)}`);
+}
+function corregirMinutos(id, v) {
+  const s = datos.Sesiones.find(x => x.id === id);
+  const min = Math.round(num(v));
+  if (s) cambiar({ tabla: 'Sesiones', accion: 'poner', obj: { ...s, minutos: min > 0 ? min : '' } });
 }
 
 // Semanas seguidas en que se cumplió la meta (cuenta esta si ya se cumplió).
@@ -1532,7 +1578,8 @@ function htmlSesion(id) {
     ${cabHoja(rutina(s.dia).nombre)}
     <div class="ej-tags">
       <span class="tag">${fechaCorta(s.fecha)}</span>
-      ${s.inicio ? `<span class="tag">${esc(s.inicio)}${s.fin ? '–' + esc(s.fin) : ''}</span>` : ''}
+      ${s.dia === LIBRE ? (s.inicio ? `<span class="tag">${esc(s.inicio)}</span>` : '')
+        : s.inicio ? `<span class="tag">${esc(s.inicio)}${s.fin ? '–' + esc(s.fin) : ''}</span>` : ''}
       ${s.minutos ? `<span class="tag">${esc(s.minutos)} min</span>` : ''}
       ${s.calentamiento ? '<span class="tag uni">Calentamiento ✓</span>' : ''}
     </div>
@@ -1547,7 +1594,9 @@ function htmlSesion(id) {
           <button onclick="borrarSerie('${esc(x.id)}','${esc(id)}')" aria-label="Borrar serie">✕</button>
         </div>`).join('')}</div>`;
     }).join('')}
-    <h3>Nota</h3>
+    ${s.dia === LIBRE ? `<h3>Minutos</h3>
+      <div class="det-serie"><input inputmode="numeric" value="${esc(s.minutos)}" onchange="corregirMinutos('${esc(id)}',this.value)"> min</div>` : ''}
+    <h3>${s.dia === LIBRE ? 'Qué hiciste' : 'Nota'}</h3>
     <textarea class="nota-sesion" placeholder="Cómo te sentiste, si cambiaste algo…" onchange="corregirNota('${esc(id)}',this.value)">${esc(s.nota)}</textarea>
     <button class="descartar" onclick="borrarSesion('${esc(id)}')">Borrar esta sesión</button>`;
 }
