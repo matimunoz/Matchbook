@@ -322,6 +322,31 @@
     padding: 11px 13px; font-size: .95rem; color: var(--t1);
   }
   .campo input:focus, .campo select:focus, .buscar:focus { outline: none; border-color: var(--c2); }
+  /* En iPhone los campos de fecha y hora son más anchos y altos que el resto. */
+  input[type=date], input[type=time] {
+    -webkit-appearance: none; appearance: none; display: block; min-width: 0; max-width: 100%;
+    height: 46px; text-align: left; line-height: normal;
+  }
+  input[type=date]::-webkit-date-and-time-value, input[type=time]::-webkit-date-and-time-value { text-align: left; }
+
+  /* ── Hoja de entrenamiento libre ── */
+  .hoja-intro { font-size: .85rem; color: var(--t3); line-height: 1.45; margin: -4px 0 6px; }
+  .grupo-tit { font-size: .7rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--t2); margin: 18px 0 9px; }
+  .grupo-tit small { text-transform: none; letter-spacing: 0; font-weight: normal; color: var(--t3); font-size: .76rem; margin-left: 4px; }
+  .opciones { display: flex; flex-wrap: wrap; gap: 8px; }
+  .opcion {
+    border: 1.5px solid var(--c4); background: var(--card); border-radius: 50px;
+    padding: 9px 15px; font-size: .9rem; color: var(--t1); min-height: 42px;
+  }
+  .minutos .opcion { flex: 1; padding: 9px 0; text-align: center; }
+  .opcion small { color: var(--t3); font-size: .74rem; margin-left: 2px; }
+  .opcion.on { background: var(--c2); border-color: var(--c2); color: #fff; font-weight: 600; }
+  .opcion.on small { color: rgba(255,255,255,.8); }
+  .fecha-otra, .detalle-libre {
+    width: 100%; margin-top: 10px; border: 1.5px solid var(--c4); border-radius: var(--rsm);
+    background: var(--c5); padding: 11px 13px; font-size: .95rem; color: var(--t1);
+  }
+  .fecha-otra:focus, .detalle-libre:focus { outline: none; border-color: var(--c2); }
   .campo.check-l { display: flex; align-items: center; gap: 10px; font-size: .88rem; color: var(--t2); }
   .campo.check-l input { width: 20px; height: 20px; accent-color: var(--c2); }
   .dos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
@@ -877,30 +902,58 @@ function filaSesion(s) {
 }
 
 // ── Entrenamiento libre (sin anotar cada ejercicio) ──────────────────
-const TIPOS_LIBRE = ['Gimnasio', 'Cardio', 'Deporte', 'Clase', 'Caminata'];
+const TIPOS_LIBRE = [['Gimnasio', '🏋️'], ['Cardio', '🏃'], ['Deporte', '⚽'], ['Clase', '🧘'], ['Caminata', '🚶']];
+const MINUTOS_LIBRE = [30, 45, 60, 90, 120];
+let libre = null;   // lo elegido en la hoja: { cuando, tipo, min }
+
 function nuevoLibre() {
+  libre = { cuando: 'hoy', tipo: '', min: 0 };
+  const h = new Date();
+  const ayer = isoLocal(new Date(h.getFullYear(), h.getMonth(), h.getDate() - 1));
+  const op = (grupo, valor, txt) =>
+    `<button class="opcion ${libre[grupo] === valor ? 'on' : ''}" data-grupo="${grupo}" data-valor="${esc(valor)}" onclick="opcionLibre(this)">${txt}</button>`;
   abrirHoja(`
     ${cabHoja('Entrenamiento libre')}
-    <p class="sin" style="margin-bottom:14px">Para los días en que entrenas sin anotar cada ejercicio. Cuenta para tu meta de la semana y no cambia qué rutina te toca.</p>
-    <div class="dos">
-      <label class="campo"><span>Fecha</span><input type="date" id="liFecha" value="${isoLocal()}" max="${isoLocal()}"></label>
-      <label class="campo"><span>Minutos (opcional)</span><input inputmode="numeric" id="liMin" placeholder="60"></label>
+    <p class="hoja-intro">Suma a tu meta de la semana y no cambia qué rutina te toca.</p>
+
+    <div class="grupo-tit">¿Cuándo?</div>
+    <div class="opciones">
+      ${op('cuando', 'hoy', 'Hoy')}
+      ${op('cuando', 'ayer', `Ayer <small>${fechaCorta(ayer).split(' ').slice(0, 2).join(' ')}</small>`)}
+      ${op('cuando', 'otro', 'Otro día')}
     </div>
-    <label class="campo"><span>¿Qué hiciste? (opcional)</span>
-      <input id="liNota" placeholder="Por ejemplo: espalda y bíceps a mi aire"></label>
-    <div class="otros" style="margin:-4px 0 14px">${TIPOS_LIBRE.map(t =>
-      `<button class="chip" onclick="document.getElementById('liNota').value='${t}'">${t}</button>`).join('')}</div>
-    <button class="boton" onclick="guardarLibre()">Anotar</button>`, repintar);
+    <input type="date" class="fecha-otra oculto" id="liFecha" max="${isoLocal()}" value="${ayer}">
+
+    <div class="grupo-tit">¿Qué hiciste?</div>
+    <div class="opciones">${TIPOS_LIBRE.map(([t, ico]) => op('tipo', t, `${ico} ${t}`)).join('')}</div>
+    <input class="detalle-libre" id="liNota" placeholder="Detalle (opcional): espalda y bíceps…">
+
+    <div class="grupo-tit">Minutos <small>opcional</small></div>
+    <div class="opciones minutos">${MINUTOS_LIBRE.map(m => op('min', m, String(m))).join('')}</div>
+
+    <button class="boton" style="margin-top:22px" onclick="guardarLibre()">Anotar entrenamiento</button>`, repintar);
+}
+// Elige una opción de su grupo; en tipo y duración, tocarla de nuevo la suelta.
+function opcionLibre(btn) {
+  const g = btn.dataset.grupo;
+  const v = g === 'min' ? Number(btn.dataset.valor) : btn.dataset.valor;
+  libre[g] = g !== 'cuando' && libre[g] === v ? (g === 'min' ? 0 : '') : v;
+  document.querySelectorAll(`.opcion[data-grupo="${g}"]`).forEach(b =>
+    b.classList.toggle('on', String(libre[g]) === b.dataset.valor));
+  if (g === 'cuando') document.getElementById('liFecha').classList.toggle('oculto', libre.cuando !== 'otro');
 }
 function guardarLibre() {
-  const fecha = document.getElementById('liFecha').value;
-  if (!fecha) { alert('Falta la fecha.'); return; }
+  const h = new Date();
+  const fecha = libre.cuando === 'hoy' ? isoLocal()
+    : libre.cuando === 'ayer' ? isoLocal(new Date(h.getFullYear(), h.getMonth(), h.getDate() - 1))
+    : document.getElementById('liFecha').value;
+  if (!fecha) { alert('Elige la fecha.'); return; }
   if (fecha > isoLocal()) { alert('No puedes anotar un día que todavía no llega.'); return; }
-  const min = Math.round(num(document.getElementById('liMin').value));
+  const detalle = document.getElementById('liNota').value.trim();
   const hora = fecha === isoLocal() ? horaHM() : '';
   cambiar({ tabla: 'Sesiones', accion: 'poner', obj: {
-    id: uid('s'), fecha, programa: '', dia: LIBRE, inicio: hora, fin: hora || '—', minutos: min > 0 ? min : '',
-    calentamiento: '', nota: document.getElementById('liNota').value.trim() } });
+    id: uid('s'), fecha, programa: '', dia: LIBRE, inicio: hora, fin: hora || '—', minutos: libre.min || '',
+    calentamiento: '', nota: [libre.tipo, detalle].filter(Boolean).join(' · ') } });
   cerrarHoja();
   avisar(fecha === isoLocal() ? '💪 Entrenamiento libre anotado' : `💪 Anotado el ${fechaCorta(fecha)}`);
 }
