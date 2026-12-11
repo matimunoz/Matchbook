@@ -63,13 +63,13 @@
       "portada": "/portadas/La buena Tierra - Pearl S. Buck.webp"
     },
     {
-      "autor": "Angus Fletcher",
+      "autor": "Humberto Maturana",
       "color": "#c9821f",
       "precio": 10000,
       "sesiones": [
         {
           "cuposTotal": 10,
-          "fecha": "Martes 24 de noviembre, 19:00 | Santiago",
+          "fecha": "Martes 26 de enero, 19:00 | Santiago",
           "lugar": "Between Coffee & Bar",
           "moderador": {
             "nombre": "Gonzalo",
@@ -78,16 +78,7 @@
         },
         {
           "cuposTotal": 10,
-          "fecha": "Miércoles 25 de noviembre, 19:00 hrs | Santiago",
-          "lugar": "Between Coffee & Bar",
-          "moderador": {
-            "nombre": "Gonzalo",
-            "foto": "/portadas/gonzalo-valdebenito.jpeg"
-          }
-        },
-        {
-          "cuposTotal": 10,
-          "fecha": "Viernes 4 de diciembre, 19:00 | Viña del Mar",
+          "fecha": "Viernes 29 de enero, 19:00 | Viña del Mar",
           "lugar": "Club 2D",
           "moderador": {
             "nombre": "Gonzalo",
@@ -97,10 +88,10 @@
       ],
       "club": "Books Up ",
       "sobreElClub": "Un club de lectura enfocado en el desarrollo personal y profesional. Leemos libros de no ficción que nos invitan a aprender, cuestionar nuestras ideas y comprender mejor el mundo. Cada trimestre votamos y planificamos juntos nuestras próximas lecturas.",
-      "curaduria": "Cada mes leemos un libro para nuestro desarrollo integral. Este mes: ¿cuánto espacio les damos a la creatividad y la intuición en nuestras decisiones, nuestro trabajo y nuestra vida cotidiana? Angus Fletcher explora el papel de la intuición, la imaginación y las emociones en nuestra capacidad para crear, resolver problemas y adaptarnos a los cambios.",
-      "titulo": "Inteligencia Primitiva",
+      "curaduria": "Cada mes leemos un libro para nuestro desarrollo integral. Este mes: a través de una profunda reflexión sobre el vínculo entre las emociones, el lenguaje y la convivencia humana, el Humberto Maturana cuestiona la primacía de la razón y nos propone una nueva mirada sobre la educación, la democracia y el reconocimiento del otro.",
+      "titulo": "Emociones y lenguaje en educación y política",
       "mpLink": "https://mpago.la/1eHGFXB",
-      "portada": "/portadas/inteligencia-primitiva.jpg"
+      "portada": "/portadas/emociones-y-lenguaje-en-educación-y-política-humberto-maturana.jpg"
     },
     {
       "autor": "Becky Chambers",

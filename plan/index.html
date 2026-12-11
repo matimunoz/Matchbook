@@ -373,7 +373,11 @@ function pintar() {
     }).join('');
 
   if (!datos.frentes.length) {
-    $('vista').innerHTML = `<div class="vacio">Todavía no hay categorías en la hoja.</div>`;
+    // Las categorías se guardan en la hoja usando el id de cada fila de la
+    // pestaña Frentes; si esa pestaña quedó vacía, no hay dónde guardarlas.
+    $('vista').innerHTML = `<div class="vacio"><b>La pestaña Frentes de la hoja quedó vacía.</b><br>
+      Escribe una letra por fila en la columna A, desde la fila 2:
+      ${CATEGORIAS.map(c => `<b>${c.prefijo}</b>`).join(', ')}. Después toca ↻.</div>`;
     return;
   }
 
