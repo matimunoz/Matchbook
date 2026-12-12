@@ -146,15 +146,16 @@
 
   /* ── Progreso ── */
   .prog-ej {
-    display: grid; grid-template-columns: 1fr 84px 86px; gap: 10px; align-items: center; width: 100%;
-    border: none; border-top: 1px solid var(--c5); background: none; padding: 11px 0; text-align: left;
+    display: grid; grid-template-columns: minmax(0, 1fr) 56px 108px; gap: 10px; align-items: center; width: 100%;
+    border: none; border-top: 1px solid var(--c5); background: none; padding: 12px 0; text-align: left;
   }
   .prog-ej:first-of-type { border-top: none; padding-top: 0; }
-  .prog-ej .nom { font-size: .9rem; font-weight: 600; color: var(--t1); min-width: 0; }
-  .prog-ej .nom small { display: block; font-weight: normal; font-size: .72rem; color: var(--t3); margin-top: 1px; }
-  .prog-ej svg { width: 84px; height: 28px; display: block; }
-  .prog-ej .val { text-align: right; font-size: .84rem; color: var(--t1); white-space: nowrap; }
-  .prog-ej .val small { display: block; font-size: .72rem; color: var(--c2); font-weight: 600; margin-top: 1px; }
+  .prog-ej .nom { font-size: .9rem; font-weight: 600; color: var(--t1); min-width: 0; line-height: 1.25; }
+  .prog-ej .nom small { display: block; font-weight: normal; font-size: .72rem; color: var(--t3); margin-top: 3px; }
+  .prog-ej svg { width: 56px; height: 26px; display: block; }
+  .prog-ej .val { text-align: right; font-size: .9rem; font-weight: 600; color: var(--t1); white-space: nowrap; line-height: 1.25; }
+  .prog-ej .val small { display: block; font-size: .72rem; color: var(--t3); font-weight: normal; margin-top: 3px; white-space: normal; }
+  .prog-ej .val small b { color: var(--c2); font-weight: 600; }
   .prog-ej .val small.igual { color: var(--t3); font-weight: normal; }
   .grafico { position: relative; margin: 14px 0 4px; }
   .grafico svg { width: 100%; height: auto; display: block; overflow: visible; touch-action: pan-y; }
@@ -1301,6 +1302,8 @@ function historialEj(ejId) {
   }).sort((a, b) => (a.fecha + a.hora).localeCompare(b.fecha + b.hora));
 }
 
+// Para columnas angostas: "20 kg c/lado" en vez de "20 kg por lado".
+function fmtCorto(p, u) { return u === 'kg/lado' ? `${p} kg c/lado` : fmtPeso(p, u); }
 function fmtDelta(d, u) {
   d = redondo(d);
   const txt = u === 'placas' ? `${Math.abs(d)} ${Math.abs(d) === 1 ? 'placa' : 'placas'}` : `${Math.abs(d)} ${u}`;
@@ -1352,13 +1355,12 @@ function pintarProgreso() {
     if (!pts.length) return '';
     const ult = pts[pts.length - 1], pri = pts[0];
     const d = ult.peso - pri.peso;
-    const cambio = pts.length < 2 ? '<small class="igual">1 sesión</small>'
-      : d === 0 ? `<small class="igual">sin cambio</small>`
-      : `<small>${fmtDelta(d, e.unidad)}</small>`;
+    // Peso arriba; reps y cambio desde el inicio abajo, para que quepa.
+    const cambio = pts.length < 2 ? '' : d === 0 ? ' · igual' : ` · <b>${fmtDelta(d, e.unidad)}</b>`;
     return `<button class="prog-ej" onclick="abrirProgreso('${esc(id)}')">
       <span class="nom">${esc(e.nombre)}<small>${pts.length} ${pts.length === 1 ? 'sesión' : 'sesiones'} · ${fechaCorta(ult.fecha)}</small></span>
-      ${sparkline(pts)}
-      <span class="val">${esc(fmtPeso(ult.peso, e.unidad))} × ${ult.reps}${cambio}</span></button>`;
+      ${pts.length > 1 ? sparkline(pts) : '<span></span>'}
+      <span class="val">${esc(fmtCorto(ult.peso, e.unidad))}<small>× ${ult.reps}${e.medida === 'vueltas' ? ' ' + medidaTxt(e, ult.reps) : ''}${cambio}</small></span></button>`;
   };
 
   el.innerHTML = `
@@ -1515,9 +1517,9 @@ function htmlCuerpo() {
     const d = pts.length > 1 ? pts[pts.length - 1].peso - pts[0].peso : 0;
     return `<button class="prog-ej" onclick="abrirMedida('${m.k}')">
       <span class="nom">${esc(m.nombre)}</span>
-      ${sparkline(pts)}
+      ${pts.length > 1 ? sparkline(pts) : '<span></span>'}
       <span class="val">${esc(fmtMedida(valor(ult, m), m))}${pts.length > 1
-        ? `<small class="${esMejora(d, m) ? '' : 'igual'}">${esc(fmtCambio(d, m))}</small>` : ''}</span></button>`;
+        ? `<small>${esMejora(d, m) ? `<b>${esc(fmtCambio(d, m))}</b>` : esc(fmtCambio(d, m))}</small>` : ''}</span></button>`;
   }).join('');
   return `<div class="tarjeta">
     <div class="etiqueta">Cuerpo <button class="mini" onclick="verEvaluaciones()">Evaluaciones</button></div>
