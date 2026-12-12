@@ -302,6 +302,7 @@
   .precio small{font-weight:400;font-style:italic;font-size:.78rem;color:var(--tinta-suave);display:block}
   .cupos-label{font-family:var(--serif);font-variant-caps:all-small-caps;letter-spacing:.13em;font-size:.9rem;color:var(--tinta-suave)}
   .cupos.agotado .cupos-label{color:#B0492E;font-weight:600}
+  .cupos-label.pocos{color:#C2581F;font-weight:700;font-variant-caps:normal;letter-spacing:0;font-size:.86rem;white-space:nowrap}
   .matches{display:flex;gap:5px;align-items:flex-end;padding-top:16px}
   .match{width:6px;height:25px;position:relative;border-radius:2px;background:#E0CDA4}
   .match::before{content:"";position:absolute;top:-7px;left:50%;transform:translateX(-50%);width:8px;height:9px;border-radius:50% 50% 45% 45%;background:#A6402B}
@@ -506,6 +507,7 @@
   .ses-card-cupos{font-size:.78rem;font-weight:700;display:block;margin-top:5px}
   .ses-card:not(.full) .ses-card-cupos{color:var(--hoja)}
   .ses-card.full .ses-card-cupos{color:#B0492E}
+  .ses-card.pocos .ses-card-cupos{color:#C2581F}
   .field.invalid #sesionCards{outline:1.5px solid #B0492E;border-radius:14px}
   .resumen-datos{background:rgba(94,122,82,.09);border:1px solid rgba(94,122,82,.3);border-radius:14px;padding:13px 15px;margin-bottom:16px;position:relative}
   .resumen-quien{font-weight:800;font-size:.95rem;color:var(--noche);padding-right:66px}
@@ -538,6 +540,13 @@
   .confirm svg{margin:0 auto 14px;width:62px;height:62px}
   .confirm h3{margin-bottom:10px}
   .confirm p{font-family:var(--serif);color:var(--tinta-suave);font-size:.96rem;margin-bottom:6px}
+  .cal-links{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;margin-top:16px}
+  .cal-links .cal-tit{width:100%;font-family:var(--sans);font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tinta-suave)}
+  .cal-links a{font-family:var(--sans);font-size:.82rem;font-weight:700;color:var(--hoja);text-decoration:none;border:1.5px solid rgba(94,122,82,.4);border-radius:999px;padding:6px 14px;background:#FFFDF7}
+  .cal-links a:hover{background:var(--hoja);color:var(--crema)}
+  .prox .cal-links{justify-content:flex-start;margin-top:10px;gap:6px}
+  .prox .cal-links .cal-tit{font-size:.62rem}
+  .prox .cal-links a{font-size:.74rem;padding:4px 11px}
   .confirm .codigo{font-family:var(--serif);font-weight:700;font-size:1.25rem;background:#FFFDF7;border:1px solid rgba(94,122,82,.3);border-radius:12px;padding:10px 20px;display:inline-block;margin:12px 0;color:var(--noche);letter-spacing:.06em}
   .spinner{width:20px;height:20px;border:3px solid rgba(251,242,226,.4);border-top-color:var(--crema);border-radius:50%;animation:spin .7s linear infinite;display:inline-block;vertical-align:middle}
   @keyframes spin{to{transform:rotate(360deg)}}
@@ -965,9 +974,9 @@
   <div class="wrap">
     <p class="apoyo-titulo">Con el apoyo de</p>
     <div class="apoyo-logos">
-      <div class="acard chile"><img src="logos/Chile.png" alt="Marca Chile"></div>
-      <div class="acard corfo"><img src="logos/CORFO.png" alt="Proyecto apoyado por CORFO — Gobierno de Chile"></div>
-      <div class="acard pucv"><img src="logos/pucv.jpg" alt="Pontificia Universidad Católica de Valparaíso"></div>
+      <div class="acard chile"><img src="logos/Chile.webp" alt="Marca Chile"></div>
+      <div class="acard corfo"><img src="logos/CORFO.webp" alt="Proyecto apoyado por CORFO — Gobierno de Chile"></div>
+      <div class="acard pucv"><img src="logos/pucv.webp" alt="Pontificia Universidad Católica de Valparaíso"></div>
       <div class="acard santander"><img src="logos/santander.svg" alt="Banco Santander"></div>
     </div>
   </div>
@@ -1061,6 +1070,7 @@
       <a class="btn btn-sol" id="btnPagar" href="#" target="_blank" rel="noopener" style="display:inline-block;margin-top:12px;text-decoration:none">Pagar con Mercado Pago</a>
       <button class="btn btn-sol" id="btnListo" onclick="closeModal()" style="display:none;margin-top:12px">Listo, nos vemos</button>
       <p id="confirmNota" style="font-size:.84rem;margin-top:12px;font-style:italic">Si el pago no se completa en 24 horas, la silla vuelve a abrirse para otra persona.</p>
+      <div id="confirmCal"></div>
     </div>
   </div>
 </div>
@@ -1228,7 +1238,7 @@
     CLUBS.forEach(c => c.sesiones.forEach(s => {
       s.cuposTomados = counts[c.club + "||" + s.fecha] || 0;
     }));
-    renderClubs();
+    renderClubs(); publicarEventos();
     if(overlay.classList.contains("open")){
       const cur = document.getElementById("selClub").value;
       fillSesionCards(activeModalClubId);
@@ -1286,6 +1296,99 @@
   // no se toca porque con él se cruzan los cupos de la hoja.
   const fechaVisible = t => String(t||"").replace(/\b(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre)\b/g, m=>m.toLowerCase());
 
+  // ── Hora real de una sesión ──
+  // Chile usa UTC-3 desde el primer domingo de septiembre hasta el primer
+  // domingo de abril, y UTC-4 el resto del año.
+  function horasAUtc(y,m,d){
+    const primerDomingo = mes => 1 + (7 - new Date(Date.UTC(y,mes,1)).getUTCDay()) % 7;
+    if(m>3 && m<8) return 4;
+    if(m===3) return d>=primerDomingo(3) ? 4 : 3;
+    if(m===8) return d>=primerDomingo(8) ? 3 : 4;
+    return 3;
+  }
+  // Inicio y término en UTC. Sin hora escrita se asume 19:00; duran dos horas.
+  function horarioSesion(fecha){
+    const f = fechaSesion(fecha); if(!f) return null;
+    const h = String(fecha).match(/(\d{1,2})[:.](\d{2})/);
+    const y=f.getFullYear(), m=f.getMonth(), d=f.getDate(), off=horasAUtc(y,m,d);
+    const inicio = new Date(Date.UTC(y, m, d, (h ? +h[1] : 19) + off, h ? +h[2] : 0));
+    return { inicio, fin: new Date(inicio.getTime() + 2*3600e3), off };
+  }
+  // La ciudad va tras "|" en la fecha ("19:00 | Santiago") o tras la coma del lugar.
+  function ciudadDe(lugar, fecha){
+    const tras = String(fecha||"").split("|")[1];
+    if(tras) return tras.trim();
+    const partes = String(lugar||"").split(",");
+    return partes.length > 1 ? partes.pop().trim() : "";
+  }
+  function lugarCompleto(lugar, fecha){
+    const l = String(lugar||"").trim(), c = ciudadDe(lugar, fecha);
+    return c && !l.includes(c) ? (l ? l + ", " + c : c) : l;
+  }
+
+  // ── Agregar al calendario ──
+  // Google abre su formulario; el .ics lo arma una función de Netlify porque
+  // el iPhone solo lo ofrece al calendario si llega desde un servidor.
+  const utcCompacto = d => d.toISOString().replace(/[-:]/g,"").replace(/\.\d{3}/,"");
+  function botonesCalendario(x){
+    const h = horarioSesion(x.fecha); if(!h) return "";
+    const titulo = `Matchbook · ${String(x.club).trim()}: ${String(x.libro).trim()}`;
+    const lugar = lugarCompleto(x.lugar, x.fecha);
+    const detalle = `Club de lectura ${String(x.club).trim()}, con "${String(x.libro).trim()}".\nMás información: https://www.matchbook.cl`;
+    const i = utcCompacto(h.inicio), f = utcCompacto(h.fin);
+    const google = "https://calendar.google.com/calendar/render?" +
+      new URLSearchParams({action:"TEMPLATE", text:titulo, dates:i+"/"+f, location:lugar, details:detalle, ctz:"America/Santiago"});
+    const ics = "/.netlify/functions/calendario?" + new URLSearchParams({t:titulo, i, f, l:lugar, d:detalle});
+    return `<div class="cal-links"><span class="cal-tit">Agregar al calendario</span>` +
+      `<a href="${esc(google)}" target="_blank" rel="noopener">Google</a>` +
+      `<a href="${esc(ics)}">iPhone / Outlook</a></div>`;
+  }
+
+  // ── Datos para Google ──
+  // Cada sesión se publica como evento (schema.org/Event), para que pueda
+  // aparecer en las búsquedas de eventos con fecha, lugar y precio.
+  function publicarEventos(){
+    const base = "https://www.matchbook.cl";
+    const abs = p => p ? (/^https?:/.test(p) ? p : base + encodeURI(p.startsWith("/") ? p : "/" + p)) : base + "/og-image.jpg";
+    const isoLocal = (d, off) => new Date(d.getTime() - off*3600e3).toISOString().slice(0,19) + `-0${off}:00`;
+    const eventos = [];
+    CLUBS.forEach(c => c.sesiones.forEach(s => {
+      const h = horarioSesion(s.fecha); if(!h) return;
+      const ciudad = ciudadDe(s.lugar, s.fecha);
+      const ev = {
+        "@type": "Event",
+        name: `${String(c.club).trim()}: ${String(c.titulo).trim()}`,
+        description: c.curaduria || `Club de lectura ${c.club} con "${c.titulo}" de ${c.autor}.`,
+        startDate: isoLocal(h.inicio, h.off),
+        endDate: isoLocal(h.fin, h.off),
+        eventStatus: "https://schema.org/EventScheduled",
+        eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
+        inLanguage: /ingl[eé]s/i.test(s.fecha) ? "en" : "es",
+        location: {
+          "@type": "Place",
+          name: String(s.lugar||"").split(",")[0].trim() || ciudad || "Por confirmar",
+          address: Object.assign({"@type":"PostalAddress", addressCountry:"CL"}, ciudad ? {addressLocality: ciudad} : {})
+        },
+        image: [abs(c.portada)],
+        offers: {
+          "@type": "Offer", price: c.precio, priceCurrency: "CLP", url: base + "/#clubes",
+          availability: s.cuposTotal - s.cuposTomados > 0 ? "https://schema.org/InStock" : "https://schema.org/SoldOut"
+        },
+        organizer: { "@type": "Organization", name: "Matchbook", url: base + "/" }
+      };
+      if(s.moderador && s.moderador.nombre) ev.performer = { "@type": "Person", name: s.moderador.nombre };
+      eventos.push(ev);
+    }));
+    let tag = document.getElementById("ldEventos");
+    if(!eventos.length){ if(tag) tag.remove(); return; }
+    if(!tag){
+      tag = document.createElement("script");
+      tag.type = "application/ld+json"; tag.id = "ldEventos";
+      document.head.appendChild(tag);
+    }
+    tag.textContent = JSON.stringify({"@context":"https://schema.org", "@graph":eventos});
+  }
+
   async function loadData(){
     try {
       const r = await fetch("content/datos.json", {cache:"no-store"});
@@ -1308,6 +1411,7 @@
     applyTextos();
     renderStats();
     renderClubs();
+    publicarEventos();
     renderTestimonios();
     renderFaq();
     aplicarCuposEnVivo();
@@ -1401,6 +1505,10 @@
     ds.forEach(d => { d.style.minHeight = max + 'px'; });
   }
 
+  // Desde cuántas sillas libres se avisa que quedan pocas
+  const POCOS_CUPOS = 3;
+  const avisoPocos = d => d===1 ? "¡Última silla!" : `¡Solo quedan ${d}!`;
+
   function renderClubs(){
     document.getElementById("clubsGrid").innerHTML = CLUBS.map(c=>{
       const dispTotal=c.sesiones.reduce((a,s)=>a+(s.cuposTotal-s.cuposTomados),0), agotado=dispTotal<=0;
@@ -1412,7 +1520,7 @@
         ? `<div class="sesion sin-fechas"><span class="s-fecha">Próximas fechas pronto</span><span class="s-lugar">Estamos armando las mesas de este club.</span></div>`
         : c.sesiones.map(s=>{
         const tomados=Math.min(s.cuposTomados,s.cuposTotal);
-        const d=s.cuposTotal-tomados, full=d<=0;
+        const d=s.cuposTotal-tomados, full=d<=0, pocos=!full&&d<=POCOS_CUPOS;
         const matches=Array.from({length:s.cuposTotal},(_,i)=>
           `<span class="match ${i<tomados?"lit":""}"></span>`).join("");
         const [diaTxt,...restoFecha]=fechaVisible(s.fecha).split(",");
@@ -1428,7 +1536,7 @@
             <div class="cupos s-cupos ${full?"agotado":""}">
               ${full
                 ? `<span class="agotado-tag">Agotado</span>`
-                : `<span class="cupos-label">${d} ${d===1?"disponible":"disponibles"}</span>
+                : `<span class="cupos-label${pocos?" pocos":""}">${pocos ? avisoPocos(d) : `${d} ${d===1?"disponible":"disponibles"}`}</span>
                    <div class="matches mini" aria-hidden="true">${matches}</div>`}
             </div>
           </div>`;
@@ -1474,13 +1582,13 @@
         ? `<p class="ses-club-head">${esc(c.club)} · ${esc(c.titulo)}</p>` : "";
       const cards = c.sesiones.map(s=>{
         const d = s.cuposTotal - s.cuposTomados;
-        const full = d <= 0;
+        const full = d <= 0, pocos = !full && d <= POCOS_CUPOS;
         const [diaTxt,...resto] = fechaVisible(s.fecha).split(",");
         const horaTxt = resto.join(",").trim();
-        return `<div class="ses-card${full?" full":""}" data-id="${esc(s.id)}" role="radio" aria-checked="false" tabindex="${full?-1:0}">
+        return `<div class="ses-card${full?" full":""}${pocos?" pocos":""}" data-id="${esc(s.id)}" role="radio" aria-checked="false" tabindex="${full?-1:0}">
           <span class="ses-card-fecha">${esc(diaTxt.trim())}${horaTxt?`<br>${esc(horaTxt)}`:""}</span>
           <span class="ses-card-lugar">${esc(s.lugar)}</span>
-          <span class="ses-card-cupos">${full?"Sin cupos disponibles":`${d} disponible${d===1?"":"s"}`}</span>
+          <span class="ses-card-cupos">${full?"Sin cupos disponibles":pocos?avisoPocos(d):`${d} disponible${d===1?"":"s"}`}</span>
         </div>`;
       }).join("");
       return head + cards;
@@ -1724,6 +1832,7 @@
       ? "Tu silla ya está confirmada. Te escribiremos antes de la sesión con los últimos detalles."
       : "Si el pago no se completa en 24 horas, la silla vuelve a abrirse para otra persona.";
     btnPagar.href=c.mpLink;
+    document.getElementById("confirmCal").innerHTML = botonesCalendario({club:c.club, libro:c.titulo, fecha:s.fecha, lugar:s.lugar});
     formView.style.display="none";confirmView.style.display="block";
     btn.disabled=false;pintarModoPago();
 
@@ -1780,11 +1889,11 @@
   // El orden cambia en cada visita: así la primera foto que ve alguien que
   // vuelve no es siempre la misma, y todas las experiencias tienen turno.
   const REGISTROS = [
-    { foto: "/registros/fiesta-estrella-negra.jpg", pie: "Fiesta de Lectura en el Club de Jazz Estrella Negra" },
-    { foto: "/registros/trekking-el-palmar.jpg",    pie: "Trekking Literario en El Palmar" },
-    { foto: "/registros/exploracion-vina.jpg",      pie: "Exploración Literaria en Viña del Mar" },
-    { foto: "/registros/books-up-sisdef.jpg",       pie: "Books Up para Empresas en SISDEF" },
-    { foto: "/registros/books-up-santiago.jpg",     pie: "Books Up en Santiago" }
+    { foto: "/registros/fiesta-estrella-negra.webp", pie: "Fiesta de Lectura en el Club de Jazz Estrella Negra" },
+    { foto: "/registros/trekking-el-palmar.webp",    pie: "Trekking Literario en El Palmar" },
+    { foto: "/registros/exploracion-vina.webp",      pie: "Exploración Literaria en Viña del Mar" },
+    { foto: "/registros/books-up-sisdef.webp",       pie: "Books Up para Empresas en SISDEF" },
+    { foto: "/registros/books-up-santiago.webp",     pie: "Books Up en Santiago" }
   ];
 
   function pintarRegistros(){
@@ -2206,9 +2315,18 @@
     return m ? m[1] + ":" + m[2] + " hrs" : "";
   }
 
+  // Las portadas del historial vienen de la hoja con su .png o .jpg original.
+  // Se pide primero la versión WebP, que pesa una fracción; si no existe, el
+  // respaldo de abajo vuelve al archivo original.
+  function liviana(src){
+    return String(src || "").replace(/(portadas\/[^?#]+)\.(png|jpe?g)$/i, "$1.webp");
+  }
+
   function tapaHTML(x, clase){
+    const w = liviana(x.portada);
     return x.portada
-      ? '<div class="' + clase + '"><img src="' + esc(x.portada) + '" alt="' + esc(x.libro) + '" loading="lazy"></div>'
+      ? '<div class="' + clase + '"><img src="' + esc(w) + '"' + (w !== x.portada ? ' data-orig="' + esc(x.portada) + '"' : '') +
+        ' alt="' + esc(x.libro) + '" loading="lazy"></div>'
       : '<div class="' + clase + ' sin-img"><span>' + esc(x.libro) + '</span></div>';
   }
 
@@ -2359,6 +2477,7 @@
               '<div class="prox-club" style="color:' + colorClub(x.club) + '">' + esc(x.club) + '</div>' +
               '<div class="prox-cuando">' + esc(fechaCorta(x.fecha)) + (horaDe(x.fecha) ? ' · ' + esc(horaDe(x.fecha)) : '') + '</div>' +
               '<div class="prox-donde">' + esc(x.lugar) + '</div>' +
+              botonesCalendario(x) +
             '</div></div>';
         }).join('') + '</div>';
     }
@@ -2515,6 +2634,8 @@
   function activarRespaldoPortadas(raiz){
     raiz.querySelectorAll(".lib-mini img, .prox-tapa img").forEach(function(img){
       const caer = function(){
+        const orig = img.getAttribute("data-orig");
+        if(orig){ img.removeAttribute("data-orig"); img.src = orig; return; }
         const caja = img.parentElement;
         if(!caja || caja.classList.contains("sin-img")) return;
         console.warn("Portada que no carga:", img.getAttribute("src"));
