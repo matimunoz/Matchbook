@@ -29,7 +29,7 @@
           "fecha": "Sábado 7 de Noviembre, 11:30 hrs",
           "moderador": {
             "nombre": "Paulette",
-            "foto": "/portadas/pau.jpg"
+            "foto": "/portadas/pau.webp"
           },
           "lugar": "Café Madrid, Viña del Mar",
           "cuposTotal": 10,
@@ -41,14 +41,14 @@
           "lugar": "Café Madrid, Viña del Mar",
           "moderador": {
             "nombre": "Paulette",
-            "foto": "/portadas/pau.jpg"
+            "foto": "/portadas/pau.webp"
           }
         },
         {
           "fecha": "Domingo 15 de Noviembre en INGLÉS, 11:30 hrs",
           "moderador": {
             "nombre": "Brianna",
-            "foto": "/portadas/4c02e13f-c4e4-4816-bbcd-e9b17364307f.jpg"
+            "foto": "/portadas/4c02e13f-c4e4-4816-bbcd-e9b17364307f.webp"
           },
           "lugar": "La Florería, Viña del Mar",
           "cuposTotal": 10,
@@ -73,7 +73,7 @@
           "lugar": "Between Coffee & Bar",
           "moderador": {
             "nombre": "Gonzalo",
-            "foto": "/portadas/gonzalo-valdebenito.jpeg"
+            "foto": "/portadas/gonzalo-valdebenito.webp"
           }
         },
         {
@@ -82,7 +82,7 @@
           "lugar": "Club 2D",
           "moderador": {
             "nombre": "Gonzalo",
-            "foto": "/portadas/gonzalo-valdebenito.jpeg"
+            "foto": "/portadas/gonzalo-valdebenito.webp"
           }
         }
       ],
@@ -91,7 +91,7 @@
       "curaduria": "Cada mes leemos un libro para nuestro desarrollo integral. Este mes: a través de una profunda reflexión sobre el vínculo entre las emociones, el lenguaje y la convivencia humana, el Humberto Maturana cuestiona la primacía de la razón y nos propone una nueva mirada sobre la educación, la democracia y el reconocimiento del otro.",
       "titulo": "Emociones y lenguaje en educación y política",
       "mpLink": "https://mpago.la/1eHGFXB",
-      "portada": "/portadas/emociones-y-lenguaje-en-educación-y-política-humberto-maturana.jpg"
+      "portada": "/portadas/emociones-y-lenguaje-en-educación-y-política-humberto-maturana.webp"
     },
     {
       "autor": "Becky Chambers",
@@ -104,7 +104,7 @@
           "lugar": "La Pastora, Providencia",
           "moderador": {
             "nombre": "Matías",
-            "foto": "/portadas/mati.jpg"
+            "foto": "/portadas/mati.webp"
           }
         },
         {
@@ -113,7 +113,7 @@
           "lugar": "Café Madrid, Viña del Mar",
           "moderador": {
             "nombre": "Matías",
-            "foto": "/portadas/mati.jpg"
+            "foto": "/portadas/mati.webp"
           }
         }
       ],
@@ -122,7 +122,7 @@
       "curaduria": "Cada mes leemos una utopía distinta para imaginar otros mundos posibles. Este mes leemos Monje y robot, de Becky Chambers, una utopía solarpunk en la que un monje y un robot recorren un mundo reconciliado con la naturaleza mientras buscan qué necesitan de verdad las personas.",
       "titulo": "Monje y Robot",
       "mpLink": " https://mpago.la/2R9WruX",
-      "portada": "/portadas/a03f0022fc635c434f99b34051240655.jpeg"
+      "portada": "/portadas/a03f0022fc635c434f99b34051240655.webp"
     }
   ],
   "testimonios": [

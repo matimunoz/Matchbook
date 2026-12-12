@@ -13,7 +13,7 @@ Sitio de Matchbook (clubes de lectura en Santiago, Viña y Valparaíso), publica
 - `index.html`: home con clubes, fechas, cupos, moderadores, testimonios y preguntas frecuentes. Los cupos se leen en vivo desde Google Sheets mediante un Apps Script.
 - `content/datos.json`: contenido editable del sitio. Se edita desde el panel `/admin` (Decap CMS + Netlify Identity + Git Gateway); ver `GUIA-ADMIN.md`.
 - `portadas/`, `moderadores/`, `logos/`, `registros/`: imágenes (portadas de libros, fotos de moderadores, logos de aliados, fotos de los encuentros).
-- `netlify/functions/`: `mis-reservas.js` y `exportar-usuarios.js`.
+- `netlify/functions/`: `mis-reservas.js`, `exportar-usuarios.js` y `calendario.js` (entrega el .ics de "Agregar al calendario").
 - `matias.html` (perfil del cofundador), `bases-sorteo.html`, `privacidad.html`, `sitemap.xml`, `robots.txt`, `og-image.jpg`.
 
 ### Páginas personales (todas con `noindex`)
@@ -26,6 +26,7 @@ Sitio de Matchbook (clubes de lectura en Santiago, Viña y Valparaíso), publica
 - Paleta verde suave (`#EBF5ED` de fondo); las páginas personales fuerzan modo claro.
 - Textos en español de Chile, tuteando (no voseando).
 - Optimizar las imágenes antes de subirlas (JPG o WebP livianos; nunca PNG de varios MB).
+- Cada portada de `portadas/` tiene su copia `.webp`. El historial de "Mis lecturas" pide primero la `.webp` aunque la hoja diga `.png` o `.jpg`, y si no existe usa el original. Al subir una portada nueva, crear también su `.webp` (`convert "X.png" -resize "700x1050>" -quality 80 "X.webp"`).
 - No subir PDF pesados al repositorio. "Resultados y resumen marca gráfica Matchbook.pdf" (~100 MB) está en `.gitignore` y no viaja con Git.
 
 ## Cómo se agrega una página al hub
