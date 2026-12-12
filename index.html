@@ -272,6 +272,7 @@
     padding:4px 14px;border-radius:999px;margin-bottom:2px;
   }
   .sesion{display:flex;justify-content:space-between;align-items:center;gap:10px;border-top:1px dashed rgba(94,122,82,.35);padding:11px 0 6px}
+  .sesion.sin-fechas{display:block}
   .sesion .s-fecha{font-family:var(--serif);font-weight:700;font-size:.92rem;color:var(--noche);display:block}
   .sesion .s-lugar{font-family:var(--serif);font-size:.84rem;color:var(--tinta-suave);display:block;max-width:24ch}
   .moderador{display:flex;align-items:center;gap:8px;margin-top:9px}
@@ -380,8 +381,8 @@
   #comunidad .sec-eyebrow{color:var(--ambar-suave)}
   #comunidad .sec-head p{color:#A8C2DC}
   .testi-grid{
-    display:flex;gap:22px;position:relative;z-index:2;
-    overflow-x:auto;scroll-snap-type:x mandatory;scroll-behavior:smooth;
+    display:flex;gap:22px;position:relative;z-index:2;align-items:flex-start;
+    overflow-x:auto;overflow-y:hidden;transition:height .35s ease;scroll-snap-type:x mandatory;scroll-behavior:smooth;
     -ms-overflow-style:none;scrollbar-width:none;
   }
   .testi-grid::-webkit-scrollbar{display:none}
@@ -444,6 +445,11 @@
   }
   .apoyo-logos img{display:block;width:auto;height:80px}
   .apoyo-logos .chile img{border-radius:8px}
+  @media(max-width:600px){
+    .apoyo-logos{display:grid;grid-template-columns:1fr 1fr;gap:14px;max-width:420px;margin:0 auto}
+    .apoyo-logos .acard{padding:16px 14px}
+    .apoyo-logos img{height:auto;max-height:64px;max-width:100%}
+  }
 
   /* ---------- CIERRE ---------- */
   #cierre{
@@ -1257,6 +1263,29 @@
   const esc = s => String(s==null?"":s)
     .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
 
+  // ── Fechas de las sesiones ──
+  // Vienen escritas a mano ("Sábado 16 de Enero, 18:00 hrs") y sin año, así
+  // que se toma el año que deja la fecha más cerca de hoy.
+  const MES_NUM = {enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,
+                    septiembre:8,setiembre:8,octubre:9,noviembre:10,diciembre:11};
+  function fechaSesion(txt){
+    const t = String(txt||"").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+    const m = t.match(/(\d{1,2})\s+de\s+([a-z]+)(?:\s+(?:de|del)\s+(\d{4}))?/);
+    if(!m || !(m[2] in MES_NUM)) return null;
+    const dia = +m[1], mes = MES_NUM[m[2]], hoy = new Date();
+    if(m[3]) return new Date(+m[3], mes, dia);
+    return [-1,0,1].map(k=>new Date(hoy.getFullYear()+k, mes, dia))
+      .reduce((a,b)=>Math.abs(b-hoy) < Math.abs(a-hoy) ? b : a);
+  }
+  // Se esconde desde el día siguiente: el mismo día todavía se ve.
+  function yaPaso(s){
+    const f = fechaSesion(s.fecha);
+    return f ? Date.now() >= new Date(f.getFullYear(), f.getMonth(), f.getDate()+1).getTime() : false;
+  }
+  // Solo para mostrar: meses en minúscula ("16 de enero"). El texto original
+  // no se toca porque con él se cruzan los cupos de la hoja.
+  const fechaVisible = t => String(t||"").replace(/\b(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre)\b/g, m=>m.toLowerCase());
+
   async function loadData(){
     try {
       const r = await fetch("content/datos.json", {cache:"no-store"});
@@ -1265,10 +1294,16 @@
       console.error("No se pudo cargar el contenido:", e);
       return;
     }
-    // Asigna ids automáticos a clubes y sesiones (el admin no los maneja)
+    // Asigna ids automáticos a clubes y sesiones (el admin no los maneja).
+    // Los cupos parten en 0 tomados hasta que llegan los datos en vivo, y las
+    // sesiones que ya pasaron se esconden solas.
     CLUBS = (CONTENT.clubs||[]).map((c,ci)=>({
       ...c, id:"c"+ci,
-      sesiones:(c.sesiones||[]).map((s,si)=>({...s, id:ci+"-"+si}))
+      sesiones:(c.sesiones||[]).map((s,si)=>({
+        ...s, id:ci+"-"+si,
+        cuposTotal: Number(s.cuposTotal) || 10,
+        cuposTomados: Number(s.cuposTomados) || 0,
+      })).filter(s=>!yaPaso(s))
     }));
     applyTextos();
     renderStats();
@@ -1302,7 +1337,23 @@
         <div class="who">${esc(t.autor)} <span>· ${esc(t.detalle)}</span></div>
       </div>`
     ).join("");
+    document.fonts.ready.then(ajustarTesti);
   }
+
+  // El carrusel toma la altura de los testimonios que se ven, para que uno
+  // corto no quede con un hueco abajo por culpa del más largo.
+  function ajustarTesti(){
+    const g=document.getElementById("testiGrid"), r=g.getBoundingClientRect();
+    const visibles=[...g.querySelectorAll(".testi")].filter(c=>{
+      const b=c.getBoundingClientRect(); return b.right>r.left+20 && b.left<r.right-20;
+    });
+    if(visibles.length) g.style.height=Math.max(...visibles.map(c=>c.offsetHeight))+"px";
+  }
+  let testiRaf=0;
+  document.getElementById("testiGrid").addEventListener("scroll",()=>{
+    cancelAnimationFrame(testiRaf); testiRaf=requestAnimationFrame(ajustarTesti);
+  },{passive:true});
+  window.addEventListener("resize",ajustarTesti);
 
   function testiScroll(dir){
     const g=document.getElementById("testiGrid");
@@ -1353,12 +1404,18 @@
   function renderClubs(){
     document.getElementById("clubsGrid").innerHTML = CLUBS.map(c=>{
       const dispTotal=c.sesiones.reduce((a,s)=>a+(s.cuposTotal-s.cuposTomados),0), agotado=dispTotal<=0;
-      const sesiones=c.sesiones.map(s=>{
+      const sinFechas=!c.sesiones.length;
+      const boton = sinFechas
+        ? `<button class="btn btn-card" onclick="avisarFechas()">Avísame de las fechas</button>`
+        : `<button class="btn btn-card" ${agotado?"disabled":""} onclick="openModal('${c.id}')">${agotado?"Mesas completas":"Reservar silla"}</button>`;
+      const sesiones=sinFechas
+        ? `<div class="sesion sin-fechas"><span class="s-fecha">Próximas fechas pronto</span><span class="s-lugar">Estamos armando las mesas de este club.</span></div>`
+        : c.sesiones.map(s=>{
         const tomados=Math.min(s.cuposTomados,s.cuposTotal);
         const d=s.cuposTotal-tomados, full=d<=0;
         const matches=Array.from({length:s.cuposTotal},(_,i)=>
           `<span class="match ${i<tomados?"lit":""}"></span>`).join("");
-        const [diaTxt,...restoFecha]=String(s.fecha).split(",");
+        const [diaTxt,...restoFecha]=fechaVisible(s.fecha).split(",");
         const horaTxt=restoFecha.join(",").trim();
         const fechaHtml=esc(diaTxt.trim())+(horaTxt?`<br>${esc(horaTxt)}`:"");
         return `
@@ -1395,11 +1452,17 @@
           <div class="precio-row">
             <div class="precio">${clp(c.precio)}<small>por persona, CLP</small></div>
           </div>
-          <button class="btn btn-card" ${agotado?"disabled":""} onclick="openModal('${c.id}')">${agotado?"Mesas completas":"Reservar silla"}</button>
+          ${boton}
         </div>
       </article>`;
     }).join("");
     document.fonts.ready.then(() => requestAnimationFrame(equalizeDescriptions));
+  }
+
+  // Club sin fechas: lleva al formulario para avisar del próximo libro.
+  function avisarFechas(){
+    document.getElementById("lead").scrollIntoView({behavior:"smooth"});
+    setTimeout(()=>document.getElementById("leadEmail").focus({preventScroll:true}), 600);
   }
 
   function fillSesionCards(clubId){
@@ -1412,7 +1475,7 @@
       const cards = c.sesiones.map(s=>{
         const d = s.cuposTotal - s.cuposTomados;
         const full = d <= 0;
-        const [diaTxt,...resto] = String(s.fecha).split(",");
+        const [diaTxt,...resto] = fechaVisible(s.fecha).split(",");
         const horaTxt = resto.join(",").trim();
         return `<div class="ses-card${full?" full":""}" data-id="${esc(s.id)}" role="radio" aria-checked="false" tabindex="${full?-1:0}">
           <span class="ses-card-fecha">${esc(diaTxt.trim())}${horaTxt?`<br>${esc(horaTxt)}`:""}</span>
@@ -1446,9 +1509,15 @@
     // El botón lleva directo a reservar en este mismo club
     const dispTotal = c.sesiones.reduce(function(a,s){ return a + (s.cuposTotal - s.cuposTomados); }, 0);
     const btn = document.getElementById("infoReservar");
-    btn.disabled = dispTotal <= 0;
-    btn.textContent = dispTotal <= 0 ? "Mesas completas" : "Reservar silla";
-    btn.onclick = function(){ cerrarInfo(); openModal(id); };
+    if(!c.sesiones.length){
+      btn.disabled = false;
+      btn.textContent = "Avísame de las fechas";
+      btn.onclick = function(){ cerrarInfo(); avisarFechas(); };
+    } else {
+      btn.disabled = dispTotal <= 0;
+      btn.textContent = dispTotal <= 0 ? "Mesas completas" : "Reservar silla";
+      btn.onclick = function(){ cerrarInfo(); openModal(id); };
+    }
 
     document.getElementById("overlayInfo").classList.add("open");
     document.body.style.overflow = "hidden";
@@ -1643,7 +1712,7 @@
       });
     } catch(e){ console.warn("Formspree:",e) }
     s.cuposTomados++;renderClubs();
-    confirmDetail.textContent=`${nombre.split(" ")[0]}, apartamos tu silla en ${c.club} para "${c.titulo}" (${s.fecha}).`;
+    confirmDetail.textContent=`${nombre.split(" ")[0]}, apartamos tu silla en ${c.club} para "${c.titulo}" (${fechaVisible(s.fecha)}).`;
 
     // Al invitado no se le pide pagar: se le cierra la reserva ahí mismo.
     const invitado = !!INVITACION;
