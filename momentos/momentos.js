@@ -291,7 +291,7 @@ Te disfruté tanto. Nos levantamos tarde después de escuchar música desnudos m
 Te amo demasiado, más de lo que a veces siento poder expresar.`
   },
   {
-    emoji:   ``,
+    emoji:   `🎃`,
     titulo:  `Mini carrete de halloween`,
     resumen: `Viviendo la vida social como dúo, sintiéndonos cómodos y unidos.`,
     texto:   `Había dejado el ejercicio de escribir por diversos motivos tanto técnicos como emocionales, pero tras retomarlo e investigar hacia atrás las fechas que nos han ido forjando, veo el valor de todo el camino recorrido, disculpa por haber dejado esto de lado. Ahora bien, vamos al recuerdo.
@@ -305,7 +305,7 @@ Pero bueno, volvamos a la historia. Una vez llegaron mis amigos y sus parejas, m
 Espero que sigamos teniendo noches así.`
   },
   {
-    emoji:   ``,
+    emoji:   `🧀`,
     titulo:  `Chuck & Cheese`,
     resumen: `Día de jugar a ser padres`,
     texto:   `Un 1 de Noviembre, lo recuerdo con el Bastián llegando a almorzar con nosotros mientras cocinabas tofu con puré (mi plato favorito por su simpleza y sabor, me hace recordar el tipo de plato que ansiaba demasiado cuando era un niño, y con el que sentía que un día ya pasaba a ser automáticamente bueno). 
@@ -317,7 +317,7 @@ Después, al llegar, mientras los niños jugaban, nos bajó la calentura y decid
 Al irte, procedí a dejarte el siguiente mensaje en Whatsapp: "Te amo mucho, eres la mejor polola".`
   },
   {
-    emoji:   ``,
+    emoji:   `😔`,
     titulo:  `Un día difícil`,
     resumen: `En cada tormenta, encontrarás mi mano.`,
     texto:   `Un 6 de noviembre, fue un antes y un después de la vida que estábamos llevando. Lo que partió siendo la ida a una consulta psiquiátrica, terminó escalando a ser una vuelta cargada de emociones al hogar. Si es fuerte para mi recordarlo, me imagino para ti que lo viviste. Solo quiero que una cosa siempre te quede claro: entregaste todo de ti y siempre estaré orgulloso de ti por ello. 
@@ -327,10 +327,10 @@ Justo aquel día no viajé temprano como lo tenía planificado, así que pude en
 Al llegar al departamento no tengo recuerdos de conversación en sí, sino que más bien de contención. Hay momentos en que las palabras parecieran perder su efecto de transformar la realidad, y solo queda avanzar en la tormenta mientras el agua se calma. Al menos, quería que sintieras que en esa tormenta te sostenía la mano.`
   },
   {
-    emoji:   ``,
+    emoji:   `3️⃣`,
     titulo:  `3 meses`,
     resumen: `Cafeterías y películas`,
-    texto:   `Este día nos propusimos hacer un recorrido por las cafeterías de Concón para seguir rellenando nuestro pasaporte. Partimos en Lagomarsino, donde no nos gustó mucho ni el ambiente ni el café en sí, para después irnos literal a una cafetería que no existía. Sin embargo, decidimos ir al Fat Kid y ahí su tuvimos un buen pasar. (Y hasta el cajero me dijo mi amor jaja) 
+    texto:   `Un 13 de noviembre, nos propusimos hacer un recorrido por las cafeterías de Concón para seguir rellenando nuestro pasaporte. Partimos en Lagomarsino, donde no nos gustó mucho ni el ambiente ni el café en sí, para después irnos literal a una cafetería que no existía. Sin embargo, decidimos ir al Fat Kid y ahí su tuvimos un buen pasar. (Y hasta el cajero me dijo mi amor jaja) 
 
 Tras comprar, nos fuimos al cine a ver Wild Hood, la cual partió con una escena tan fuerte y tan similar a la realidad, que hasta me generó una sensación de que estuviese todo conectado. Finalmente, si bien no encontramos la película para cinco estrellas, nos hizo pasar por hartas emociones y consideramos había valido la pena ir a verla.`
   },
