@@ -75,33 +75,33 @@
   .segmento{display:inline-flex;background:var(--crema-2);border-radius:999px;padding:4px}
   .segmento button{border:0;background:none;border-radius:999px;padding:7px 15px;font-size:.88rem;font-weight:700;color:var(--tinta-suave);cursor:pointer}
   .segmento button.on{background:var(--papel);color:var(--noche);box-shadow:0 1px 3px rgba(0,0,0,.08)}
-  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 24px}
-  .chip{border:1px solid var(--linea);background:var(--papel);border-radius:999px;padding:6px 13px;font-size:.85rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:var(--tinta)}
-  .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
-  .chip.on{background:var(--noche);color:#fff;border-color:var(--noche)}
-  .chip small{opacity:.6;font-weight:600}
-
-  /* ── Tarjeta de sesión ── */
+  /* ── Tarjeta de club, con una fila por sesión ── */
   .sesiones{display:flex;flex-direction:column;gap:18px}
-  .sesion{background:var(--papel);border:1px solid var(--linea);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(44,42,32,.04)}
+  .club{background:var(--papel);border:1px solid var(--linea);border-radius:20px;overflow:hidden;box-shadow:inset 6px 0 0 var(--c,#5E7A52),0 1px 2px rgba(44,42,32,.04)}
   /* Entrada suave solo la primera vez: al buscar o filtrar no debe parpadear */
-  .animar .sesion{animation:entra .35s ease both}
+  .animar .club{animation:entra .35s ease both}
   @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
-  .ses-cab{display:flex;gap:18px;padding:20px 22px;border-left:6px solid var(--c,#5E7A52);align-items:flex-start}
+  .club-cab{padding:18px 22px 14px 28px}
+  .club-nombre{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+  .club-titulo{font-family:var(--serif);font-size:1.3rem;font-weight:600;color:var(--noche);margin:2px 0 2px;line-height:1.25}
+  .club-total{font-size:.85rem;color:var(--tinta-suave);font-weight:600}
+
+  .ses{border-top:1px solid var(--linea)}
+  .ses-cab{display:flex;gap:14px;padding:13px 18px 13px 28px;align-items:center}
   .ses-info{flex:1;min-width:0}
-  .ses-club{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
-  .ses-libro{font-family:var(--serif);font-size:1.3rem;font-weight:600;color:var(--noche);margin:2px 0 6px;line-height:1.25}
-  .ses-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;color:var(--tinta-suave)}
+  .ses-fecha{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-weight:800;color:var(--noche);font-size:.98rem}
+  .ses-meta{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:.84rem;color:var(--tinta-suave);margin-top:2px}
   .ses-meta span{display:inline-flex;align-items:center;gap:5px}
-  .cuando{font-weight:700;color:var(--tinta)}
-  .pronto{background:var(--ambar-suave);color:#7a4c0c;border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:800}
-  .ses-cupo{text-align:right;flex:0 0 150px}
-  .ses-cupo b{font-family:var(--serif);font-size:1.9rem;font-weight:600;color:var(--noche);line-height:1}
-  .ses-cupo b small{font-size:1rem;color:var(--tinta-suave);font-weight:500}
-  .ses-cupo .lbl{font-size:.78rem;color:var(--tinta-suave);font-weight:700;margin-top:2px}
-  .barra-cupo{height:7px;border-radius:99px;background:var(--crema-2);margin-top:9px;overflow:hidden}
+  .hora{font-weight:600;color:var(--tinta-suave)}
+  .pronto{background:var(--ambar-suave);color:#7a4c0c;border-radius:999px;padding:1px 9px;font-size:.75rem;font-weight:800}
+  .ses-cupo{text-align:right;flex:0 0 92px}
+  .ses-cupo b{font-family:var(--serif);font-size:1.35rem;font-weight:600;color:var(--noche);line-height:1}
+  .ses-cupo b small{font-size:.85rem;color:var(--tinta-suave);font-weight:500}
+  .ses-cupo .lbl{font-size:.72rem;color:var(--tinta-suave);font-weight:700;margin-top:3px;white-space:nowrap}
+  .barra-cupo{height:5px;border-radius:99px;background:var(--crema-2);margin-top:6px;overflow:hidden}
   .barra-cupo i{display:block;height:100%;border-radius:99px;background:var(--c);transition:width .6s ease}
   .lleno .lbl{color:var(--rojo)}
+  .flecha{flex:none;color:var(--tinta-suave);font-size:1.3rem;line-height:1;transition:transform .2s}
 
   .ses-acciones{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 14px 28px}
   .acc{border:1px solid var(--linea);background:transparent;border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:700;color:var(--tinta-suave);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
@@ -138,14 +138,13 @@
   .mas{text-align:center;margin-top:20px}
   .vacio-ses{padding:22px 28px 26px;color:var(--tinta-suave);border-top:1px solid var(--linea);font-style:italic}
 
-  /* Todas las sesiones plegadas: al tocar la tarjeta se ve quién viene */
-  details.sesion > summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-  details.sesion > summary::-webkit-details-marker{display:none}
-  details.sesion > summary:hover .ses-cab{background:#fffaf0}
-  .ver-lista{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:.82rem;font-weight:800;color:var(--c)}
-  .ver-lista .flecha{transition:transform .2s;display:inline-block;font-size:1.05rem;line-height:1}
-  details.sesion[open] .ver-lista .flecha{transform:rotate(90deg)}
-  details.sesion[open] .ver-lista .abrir,details.sesion:not([open]) .ver-lista .cerrar{display:none}
+  /* Sesiones plegadas: al tocar la fila se ve quién viene */
+  details.ses > summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  details.ses > summary::-webkit-details-marker{display:none}
+  details.ses > summary:hover .ses-cab{background:#fffaf0}
+  details.ses[open] > summary .ses-cab{background:#fdf8ee}
+  details.ses[open] .flecha{transform:rotate(90deg)}
+  details.ses[open] .ses-acciones{padding-top:12px}
 
   /* ── Estados ── */
   .estado{max-width:440px;margin:70px auto;text-align:center;background:var(--papel);border:1px solid var(--linea);border-radius:24px;padding:40px 32px}
@@ -179,9 +178,13 @@
     .filtros{gap:10px;margin-bottom:16px}
     .segmento{width:100%}
     .segmento button{flex:1}
-    .ses-cab{flex-direction:column;gap:12px;padding:18px 18px}
-    .ses-cupo{text-align:left;flex:none;width:100%}
-    .ses-acciones{padding:0 18px 12px 24px}
+    .club-cab{padding:16px 16px 12px 22px}
+    .club-titulo{font-size:1.2rem}
+    .ses-cab{gap:10px;padding:12px 12px 12px 22px}
+    .ses-fecha{font-size:.93rem}
+    .ses-meta{font-size:.8rem}
+    .ses-cupo{flex-basis:70px}
+    .ses-acciones{padding:0 16px 12px 22px}
     .gente thead{display:none}
     /* Cada persona en dos líneas: nombre y valor arriba; WhatsApp y correo
        abajo, como botones fáciles de tocar */
@@ -364,7 +367,7 @@
   // ─────────── Estado ───────────
   let SESIONES = [];          // ya agrupadas y ordenadas
   let HAY_HISTORICO = false;  // si el script mandó quiénes venían antes de la web
-  const filtro = { texto: "", vista: "proximas", club: "", todas: false };
+  const filtro = { texto: "", vista: "proximas", todas: false };
   const MESES_ANTERIORES = 3;   // las anteriores muestran solo los últimos meses
   const abiertas = new Set();   // sesiones desplegadas: siguen abiertas al buscar o actualizar
 
@@ -508,40 +511,45 @@
     '</tr>';
   }
 
-  function tarjeta(g, idx, gente){
+  // "Sábado 16 de enero" y aparte "18:00 hrs"; si la fecha no se entiende, tal como viene
+  function fechaFila(g){
+    if (!g.cuando) return esc(fechaVisible(g.fecha));
+    const d = DIA_LARGO[g.cuando.getDay()];
+    const hm = String(g.fecha).match(/(\d{1,2})[:.](\d{2})/);
+    return esc(d.charAt(0).toUpperCase() + d.slice(1) + " " + g.cuando.getDate() + " de " + MES_LARGO[g.cuando.getMonth()]) +
+      (hm ? '<span class="hora">' + hm[1] + ':' + hm[2] + ' hrs</span>' : '');
+  }
+
+  // Lo que da nombre a la sesión: el libro, o en las fiestas el lugar (ahí la
+  // columna del libro trae el tipo de entrada)
+  const tituloSesion = g => g.fiesta ? g.lugar.split("|")[0].trim() : g.libro;
+
+  // Una sesión dentro de la tarjeta de su club: una fila que se despliega.
+  // comun: el título que comparten todas las sesiones del club (va arriba, no se repite)
+  function filaSesion(g, idx, gente, comun){
     const n = g.gente.length;
     const pct = g.cupos ? Math.min(100, Math.round(n / g.cupos * 100)) : 0;
     const lleno = g.cupos && n >= g.cupos;
     const falta = !g.pasada ? cuantoFalta(g.cuando) : "";
     const nuevos = HAY_HISTORICO ? g.gente.filter(p => p.primeraVez).length : 0;
+    const titulo = tituloSesion(g);
     const meta = [
-      '<span class="cuando">📅 ' + esc(fechaVisible(g.fecha)) + '</span>',
-      falta ? '<span class="pronto">' + falta + '</span>' : '',
+      titulo && !comun ? '<span>' + (g.fiesta ? '📍 ' : '📖 ') + esc(titulo) + '</span>' : '',
       g.lugar && !g.fiesta ? '<span>📍 ' + esc(g.lugar) + '</span>' : '',
-      g.moderador ? '<span>🎙️ Modera ' + esc(g.moderador) + '</span>' : '',
-      nuevos ? '<span class="nuevos-ses">✨ ' + nuevos + (nuevos === 1 ? ' viene por primera vez' : ' vienen por primera vez') + '</span>' : ''
+      g.moderador ? '<span>🎙️ ' + esc(g.moderador) + '</span>' : '',
+      nuevos ? '<span class="nuevos-ses">✨ ' + nuevos + ' primera vez</span>' : ''
     ].join("");
 
-    let cupo = g.cupos
-      ? '<div class="ses-cupo' + (lleno ? ' lleno' : '') + '"><b>' + n + '<small> / ' + g.cupos + '</small></b>' +
-          '<div class="lbl">' + (lleno ? 'Sesión llena' : (g.cupos - n) + (g.cupos - n === 1 ? ' cupo libre' : ' cupos libres')) + '</div>' +
-          '<div class="barra-cupo"><i style="width:' + pct + '%"></i></div></div>'
-      : '<div class="ses-cupo"><b>' + n + '</b><div class="lbl">' + (n === 1 ? 'inscrito' : 'inscritos') + '</div></div>';
-
-    // Bajo la barra de cupos: avisa que la tarjeta se despliega
-    const ver = filtro.texto ? '' : '<div class="ver-lista"><span class="abrir">' +
-      (n ? (n === 1 ? 'Ver inscrito' : 'Ver los ' + n + ' inscritos') : 'Ver detalle') +
-      '</span><span class="cerrar">Ocultar</span><span class="flecha">›</span></div>';
-    cupo = cupo.replace(/<\/div>$/, ver + '</div>');
-
-    // En las fiestas la columna del libro trae el tipo de entrada: el título es el lugar
-    const titulo = g.fiesta ? (g.lugar.split("|")[0].trim() || "Fiesta") : (g.libro || "—");
+    const cupo = '<div class="ses-cupo' + (lleno ? ' lleno' : '') + '"><b>' + n + (g.cupos ? '<small> / ' + g.cupos + '</small>' : '') + '</b>' +
+      (g.cupos
+        ? '<div class="barra-cupo"><i style="width:' + pct + '%"></i></div>' +
+          '<div class="lbl">' + (lleno ? 'Llena' : (g.cupos - n) + (g.cupos - n === 1 ? ' libre' : ' libres')) + '</div>'
+        : '<div class="lbl">' + (n === 1 ? 'inscrito' : 'inscritos') + '</div>') + '</div>';
 
     const cab = '<div class="ses-cab"><div class="ses-info">' +
-        '<div class="ses-club">' + esc(g.club) + '</div>' +
-        '<div class="ses-libro">' + esc(titulo) + '</div>' +
-        '<div class="ses-meta">' + meta + '</div>' +
-      '</div>' + cupo + '</div>';
+        '<div class="ses-fecha">' + fechaFila(g) + (falta ? '<span class="pronto">' + falta + '</span>' : '') + '</div>' +
+        (meta ? '<div class="ses-meta">' + meta + '</div>' : '') +
+      '</div>' + cupo + (filtro.texto ? '' : '<span class="flecha" aria-hidden="true">›</span>') + '</div>';
 
     // El mensaje para el grupo sirve también sin inscritos: invita a reservar
     const btnGrupo = !g.pasada
@@ -559,12 +567,27 @@
       : (btnGrupo ? '<div class="ses-acciones">' + btnGrupo + '</div>' : '') +
         '<div class="vacio-ses">Todavía no se inscribe nadie.</div>';
 
-    const estilo = ' style="--c:' + esc(g.color) + ';animation-delay:' + Math.min(idx, 10) * 0.04 + 's"';
     // Plegadas hasta tocarlas. Al buscar se abren todas para ver quién coincide.
     return filtro.texto
-      ? '<section class="sesion"' + estilo + '>' + cab + cuerpo + '</section>'
-      : '<details class="sesion" data-clave="' + esc(g.clave) + '"' + (abiertas.has(g.clave) ? ' open' : '') + estilo +
+      ? '<section class="ses">' + cab + cuerpo + '</section>'
+      : '<details class="ses" data-clave="' + esc(g.clave) + '"' + (abiertas.has(g.clave) ? ' open' : '') +
           '><summary>' + cab + '</summary>' + cuerpo + '</details>';
+  }
+
+  // Tarjeta de un club: nombre, título común y una fila por sesión
+  function tarjetaClub(c, n){
+    const titulos = [...new Set(c.sesiones.map(x => tituloSesion(x.g) || ""))];
+    const comun = titulos.length === 1 ? titulos[0] : "";
+    const total = c.sesiones.reduce((a, x) => a + x.g.gente.length, 0);
+    const k = c.sesiones.length;
+    const cab = '<div class="club-cab">' +
+        '<div class="club-nombre">' + esc(c.nombre) + '</div>' +
+        (comun ? '<div class="club-titulo">' + esc(comun) + '</div>' : '') +
+        '<div class="club-total">' + total + (total === 1 ? ' inscrito' : ' inscritos') +
+          (k > 1 ? ' en ' + k + ' sesiones' : '') + '</div>' +
+      '</div>';
+    return '<section class="club" style="--c:' + esc(c.color) + ';animation-delay:' + Math.min(n, 10) * 0.05 + 's">' +
+      cab + c.sesiones.map(x => filaSesion(x.g, x.idx, x.gente, comun)).join("") + '</section>';
   }
 
   let yaPinto = false;
@@ -579,15 +602,6 @@
     const ocupados = proximas.reduce((a, g) => a + (g.cupos ? Math.min(g.gente.length, g.cupos) : 0), 0);
     const nuevos = SESIONES.reduce((a, g) => a + g.gente.filter(p => Date.now() - new Date(p.marca).getTime() < 86400000).length, 0);
     const invit = genteProx.filter(p => esInvitacion(p.precio)).length;
-
-    // Chips de clubes de la vista actual
-    const clubes = {};
-    enVista.forEach(g => {
-      const k = claveClub(g.club);
-      if (!clubes[k]) clubes[k] = { nombre: g.club, color: g.color, n: 0 };
-      clubes[k].n += g.gente.length;
-    });
-    if (filtro.club && !clubes[filtro.club]) filtro.club = "";
 
     let html =
       '<div class="titulo"><div><h1>Inscritos</h1>' +
@@ -606,15 +620,7 @@
         '</div>' +
       '</div>';
 
-    const claves = Object.keys(clubes);
-    if (claves.length > 1) {
-      html += '<div class="chips"><button class="chip' + (filtro.club ? '' : ' on') + '" data-club="">Todos</button>' +
-        claves.map(k => '<button class="chip' + (filtro.club === k ? ' on' : '') + '" data-club="' + esc(k) + '">' +
-          '<i style="background:' + esc(clubes[k].color) + '"></i>' + esc(clubes[k].nombre) + ' <small>' + clubes[k].n + '</small></button>').join("") +
-        '</div>';
-    }
-
-    let lista = enVista.filter(g => !filtro.club || claveClub(g.club) === filtro.club);
+    let lista = enVista;
 
     // Las anteriores crecen sin fin: por defecto solo los últimos meses.
     // Al buscar se mira todo, para poder encontrar a alguien de hace tiempo.
@@ -625,12 +631,18 @@
       escondidas = lista.length - recientes.length;
       lista = recientes;
     }
-    let tarjetas = [];
+    // Agrupadas por club. La lista ya viene ordenada por fecha, así que cada
+    // club queda donde cae su sesión más cercana (o la más reciente, en anteriores).
+    const porClub = [];
+    const deClub = {};
     lista.forEach(g => {
       const gente = g.gente.filter(p => coincide(p, q));
       if (q && !gente.length) return;
-      tarjetas.push(tarjeta(g, SESIONES.indexOf(g), gente));
+      const k = claveClub(g.club);
+      if (!deClub[k]) porClub.push(deClub[k] = { nombre: g.club, color: g.color, sesiones: [] });
+      deClub[k].sesiones.push({ g, idx: SESIONES.indexOf(g), gente });
     });
+    const tarjetas = porClub.map(tarjetaClub);
 
     html += tarjetas.length
       ? '<div class="sesiones">' + tarjetas.join("") + '</div>'
@@ -675,15 +687,14 @@
   // "toggle" no burbujea: se escucha en captura
   app.addEventListener("toggle", e => {
     const d = e.target;
-    if (!d.matches || !d.matches("details.sesion")) return;
+    if (!d.matches || !d.matches("details.ses")) return;
     if (d.open) abiertas.add(d.dataset.clave); else abiertas.delete(d.dataset.clave);
   }, true);
   app.addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.vista) { filtro.vista = b.dataset.vista; filtro.club = ""; filtro.todas = false; pintar(); return; }
+    if (b.dataset.vista) { filtro.vista = b.dataset.vista; filtro.todas = false; pintar(); return; }
     if (b.dataset.todas) { filtro.todas = true; pintar(); return; }
-    if (b.dataset.club !== undefined && b.classList.contains("chip")) { filtro.club = b.dataset.club; pintar(); return; }
     if (b.dataset.acc) {
       const g = SESIONES[+b.dataset.i];
       if (b.dataset.acc === "correos") {
