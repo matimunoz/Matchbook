@@ -49,7 +49,9 @@ exports.handler = async (event, context) => {
     if (data.error) throw new Error(data.error);
     if (!Array.isArray(data.inscritos)) throw sinAccion;
 
-    return json(200, { inscritos: data.inscritos });
+    // "historico" (correos y nombres de antes de la web) llega solo con la
+    // versión del script que lo incluye; sin él la página igual funciona.
+    return json(200, { inscritos: data.inscritos, historico: data.historico || null });
   } catch (err) {
     console.error("inscritos:", err.message);
     return json(502, { error: "No pudimos leer la planilla: " + err.message });

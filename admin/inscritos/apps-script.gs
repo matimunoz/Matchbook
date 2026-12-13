@@ -5,7 +5,7 @@
  *
  *   1. En doGet, justo ANTES de  if (p.action === "misreservas") {
  *      pega el bloque A.
- *   2. Al final del archivo pega la función del bloque B.
+ *   2. Al final del archivo pega las funciones del bloque B (listaInscritos y clavesHistorico).
  *   3. Implementar → Gestionar implementaciones → editar (lápiz) →
  *      Versión: "Nueva versión" → Implementar. Así la URL /exec no cambia.
  *
@@ -23,7 +23,8 @@
       return ContentService.createTextOutput(JSON.stringify({error:"no autorizado"}))
         .setMimeType(ContentService.MimeType.JSON);
     }
-    return ContentService.createTextOutput(JSON.stringify({inscritos: listaInscritos()}))
+    return ContentService.createTextOutput(JSON.stringify({inscritos: listaInscritos(),
+                                                       historico: clavesHistorico()}))
       .setMimeType(ContentService.MimeType.JSON);
   }
 
@@ -58,4 +59,21 @@ function listaInscritos() {
     });
   }
   return salida;
+}
+
+/* Quienes ya vinieron antes de la web, para que /admin/inscritos no marque
+ * como "Primera vez" a alguien que lleva años. Solo correos y nombres
+ * normalizados, sin más datos. */
+function clavesHistorico() {
+  var hoja = hojaHistorico(SpreadsheetApp.getActiveSpreadsheet());
+  var correos = {}, nombres = {};
+  if (hoja && hoja.getLastRow() > 1) {
+    var hr = hoja.getRange(2, 1, hoja.getLastRow() - 1, 2).getValues();   // A correo, B nombre
+    for (var i = 0; i < hr.length; i++) {
+      var c = correoLimpio(hr[i][0]), n = normNombre(hr[i][1]);
+      if (c) correos[c] = 1;
+      if (n) nombres[n] = 1;
+    }
+  }
+  return { correos: Object.keys(correos), nombres: Object.keys(nombres) };
 }

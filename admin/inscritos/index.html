@@ -2,10 +2,18 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
 <title>Inscritos · Matchbook</title>
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<!-- Para guardarla en la pantalla de inicio del teléfono como app -->
+<link rel="manifest" href="/admin/inscritos/manifest.json">
+<link rel="apple-touch-icon" href="/admin/inscritos/icons/icon-180.png">
+<meta name="apple-mobile-web-app-title" content="Inscritos">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#13293F">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
@@ -30,7 +38,7 @@
   a{color:inherit}
 
   /* ── Barra superior ── */
-  .barra{background:var(--noche);color:#fff;position:sticky;top:0;z-index:20}
+  .barra{background:var(--noche);color:#fff;position:sticky;top:0;z-index:20;padding-top:env(safe-area-inset-top)}
   .barra-in{max-width:1120px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:16px}
   .marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
   .marca img{width:30px;height:30px}
@@ -105,6 +113,10 @@
   .p-nombre{font-weight:700;color:var(--noche)}
   .p-cuando{display:block;font-size:.78rem;color:var(--tinta-suave)}
   .nuevo{display:inline-block;background:var(--hoja);color:#fff;border-radius:99px;font-size:.68rem;font-weight:800;padding:1px 7px;margin-left:6px;vertical-align:2px;letter-spacing:.03em}
+  .primera{display:inline-block;background:var(--ambar-suave);color:#7a4c0c;border-radius:99px;font-size:.68rem;font-weight:800;padding:1px 8px;margin-left:6px;vertical-align:2px}
+  .nuevos-ses{color:#9a5f10;font-weight:700}
+  .acc-grupo{background:#e9f7ee;border-color:#cde9d6;color:#1f6b3d}
+  .acc-grupo:hover{background:#dcf1e3;color:#17552f}
   .repetido{display:inline-block;background:#f6dcd4;color:var(--rojo);border-radius:99px;font-size:.68rem;font-weight:800;padding:1px 7px;margin-left:6px;vertical-align:2px}
   .wsp{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;color:var(--tinta);white-space:nowrap}
   .wsp svg{flex:none}
@@ -145,6 +157,9 @@
   @media (max-width:760px){
     .barra-in{padding:12px 16px}
     .marca span,.quien{display:none}
+    /* Con sesión iniciada hay tres botones: en el teléfono el logo va solo */
+    .con-sesion .marca b{display:none}
+    .btn-barra{padding:7px 12px}
     main{padding:22px 14px 70px}
     h1{font-size:1.6rem}
     .titulo{margin-bottom:14px}
@@ -274,19 +289,40 @@
   // El recordatorio que abre WhatsApp ya escrito, listo para enviar.
   const DIA_LARGO = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
   const MES_LARGO = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
-  function recordatorio(p, g){
-    const nombre = nombreBonito(p.nombre).split(" ")[0];
+  // "mañana a las 11:30", "el sábado 7 de noviembre a las 17:30"
+  function cuandoTexto(g){
     const falta = cuantoFalta(g.cuando);
     const dia = falta === "Hoy" ? "hoy" : falta === "Mañana" ? "mañana"
       : g.cuando ? "el " + DIA_LARGO[g.cuando.getDay()] + " " + g.cuando.getDate() + " de " + MES_LARGO[g.cuando.getMonth()] : "";
     const hm = String(g.fecha).match(/(\d{1,2})[:.](\d{2})/);
-    const hora = hm ? " a las " + hm[1] + ":" + hm[2] : "";
-    const donde = g.lugar ? " en " + g.lugar.split("|")[0].trim() : "";
+    return dia ? dia + (hm ? " a las " + hm[1] + ":" + hm[2] : "") : "pronto";
+  }
+  const dondeTexto = g => g.lugar ? " en " + g.lugar.split("|")[0].trim() : "";
+
+  function recordatorio(p, g){
+    const nombre = nombreBonito(p.nombre).split(" ")[0];
     const que = g.fiesta
       ? "para la " + g.club
       : (g.libro ? "para conversar «" + g.libro + "» en " : "en ") + g.club;
     return "¡Hola" + (nombre ? " " + nombre : "") + "! Te escribo de Matchbook para recordarte que " +
-      (dia ? dia + hora : "pronto") + " nos vemos" + donde + " " + que + ". ¡Te esperamos! 📚";
+      cuandoTexto(g) + " nos vemos" + dondeTexto(g) + " " + que + ". ¡Te esperamos! 📚";
+  }
+
+  // Un solo mensaje para pegar en el grupo de WhatsApp del club
+  function mensajeGrupo(g){
+    const n = g.gente.length;
+    const libres = g.cupos ? g.cupos - n : 0;
+    const saludo = g.fiesta ? "🎉 ¡Hola a todos!" : "📚 ¡Hola, lectores de " + g.club + "!";
+    const que = g.fiesta ? " para la " + g.club + "." : g.libro ? " para conversar «" + g.libro + "»." : ".";
+    let txt = saludo + " Les recordamos que " + cuandoTexto(g) + " nos vemos" + dondeTexto(g) + que;
+    if (g.moderador) txt += " Modera " + g.moderador + ".";
+    if (n) txt += " Ya somos " + n;
+    if (libres > 0) {
+      txt += (n ? " y quedan " : " Quedan ") + libres + (libres === 1 ? " cupo" : " cupos") +
+             ": si alguien quiere sumarse, puede reservar en matchbook.cl";
+    }
+    if (n || libres > 0) txt += ".";
+    return txt + " ¡Los esperamos!";
   }
 
   // Teléfono chileno a formato de WhatsApp (569XXXXXXXX)
@@ -320,6 +356,7 @@
 
   // ─────────── Estado ───────────
   let SESIONES = [];          // ya agrupadas y ordenadas
+  let HAY_HISTORICO = false;  // si el script mandó quiénes venían antes de la web
   const filtro = { texto: "", vista: "proximas", club: "", todas: false };
   const MESES_ANTERIORES = 3;   // las anteriores muestran solo los últimos meses
 
@@ -341,12 +378,33 @@
     let data = {};
     try { data = await r.json(); } catch (e) {}
     if (!r.ok) { const err = new Error(data.error || "Error " + r.status); err.status = r.status; throw err; }
-    return data.inscritos || [];
+    return { filas: data.inscritos || [], historico: data.historico || null };
+  }
+
+  // Marca la primera reserva de cada persona. Cuenta las reservas de la web y,
+  // si el script lo manda, el histórico de antes de la web: así no se marca
+  // como nueva a quien lleva años viniendo. Las fiestas no cuentan como club.
+  function marcarPrimeraVez(filas, historico){
+    HAY_HISTORICO = !!historico;
+    const correosH = new Set(historico ? historico.correos || [] : []);
+    const nombresH = new Set(historico ? historico.nombres || [] : []);
+    const visto = new Set();
+    filas.filter(f => !f.fiesta)
+      .sort((a, b) => String(a.marca).localeCompare(String(b.marca)))
+      .forEach(f => {
+        const c = String(f.email || "").trim().toLowerCase(), n = norm(f.nombre);
+        const conocida = (c && (visto.has("c:" + c) || correosH.has(c))) ||
+                         (n && (visto.has("n:" + n) || nombresH.has(n)));
+        f.primeraVez = !conocida;
+        if (c) visto.add("c:" + c);
+        if (n) visto.add("n:" + n);
+      });
   }
 
   // Junta las filas por sesión (club + fecha) y las cruza con datos.json para
   // traer cupos, moderador y color.
-  function agrupar(filas, clubes){
+  function agrupar(filas, clubes, historico){
+    marcarPrimeraVez(filas, historico);
     const info = {};          // claveClub → club de datos.json
     clubes.forEach(c => { info[claveClub(c.club)] = c; });
 
@@ -424,6 +482,9 @@
       '<td>' + (i + 1) + '</td>' +
       '<td><span class="p-nombre">' + esc(nombreBonito(p.nombre) || "Sin nombre") + '</span>' +
         (nuevo ? '<span class="nuevo">NUEVO</span>' : '') +
+        (p.primeraVez ? (HAY_HISTORICO
+          ? '<span class="primera" title="Es su primera sesión en Matchbook: dale la bienvenida">✨ Primera vez</span>'
+          : '<span class="primera" title="Su primera reserva por la web. Puede que haya venido antes de que existiera la web">✨ 1ª reserva web</span>') : '') +
         (p.repetido ? '<span class="repetido" title="Este correo reservó más de una vez en esta sesión">repetido</span>' : '') +
         '<span class="p-cuando">Reservó ' + esc(haceCuanto(p.marca)) + (p.compra ? ' · ' + esc(p.compra) : '') + '</span>' +
         conf + '</td>' +
@@ -443,11 +504,13 @@
     const pct = g.cupos ? Math.min(100, Math.round(n / g.cupos * 100)) : 0;
     const lleno = g.cupos && n >= g.cupos;
     const falta = !g.pasada ? cuantoFalta(g.cuando) : "";
+    const nuevos = HAY_HISTORICO ? g.gente.filter(p => p.primeraVez).length : 0;
     const meta = [
       '<span class="cuando">📅 ' + esc(fechaVisible(g.fecha)) + '</span>',
       falta ? '<span class="pronto">' + falta + '</span>' : '',
       g.lugar ? '<span>📍 ' + esc(g.lugar) + '</span>' : '',
-      g.moderador ? '<span>🎙️ Modera ' + esc(g.moderador) + '</span>' : ''
+      g.moderador ? '<span>🎙️ Modera ' + esc(g.moderador) + '</span>' : '',
+      nuevos ? '<span class="nuevos-ses">✨ ' + nuevos + (nuevos === 1 ? ' viene por primera vez' : ' vienen por primera vez') + '</span>' : ''
     ].join("");
 
     const cupo = g.cupos
@@ -462,8 +525,11 @@
         '<div class="ses-meta">' + meta + '</div>' +
       '</div>' + cupo + '</div>';
 
+    // El mensaje para el grupo sirve también sin inscritos: invita a reservar
+    const btnGrupo = !g.pasada
+      ? '<button class="acc acc-grupo" data-acc="grupo" data-i="' + idx + '">💬 Mensaje para el grupo</button>' : '';
     const cuerpo = n
-      ? '<div class="ses-acciones">' +
+      ? '<div class="ses-acciones">' + btnGrupo +
           '<button class="acc" data-acc="correos" data-i="' + idx + '">✉️ Copiar correos</button>' +
           '<button class="acc" data-acc="fonos" data-i="' + idx + '">📱 Copiar teléfonos</button>' +
           '<button class="acc" data-acc="csv" data-i="' + idx + '">⬇️ Descargar CSV</button>' +
@@ -472,7 +538,8 @@
           ? '<table class="gente"><thead><tr><th>#</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Valor</th></tr></thead><tbody>' +
               gente.map(p => filaPersona(p, g.gente.indexOf(p), g)).join("") + '</tbody></table>'
           : '<div class="vacio-ses">Nadie en esta sesión coincide con la búsqueda.</div>')
-      : '<div class="vacio-ses">Todavía no se inscribe nadie.</div>';
+      : (btnGrupo ? '<div class="ses-acciones">' + btnGrupo + '</div>' : '') +
+        '<div class="vacio-ses">Todavía no se inscribe nadie.</div>';
 
     const estilo = ' style="--c:' + esc(g.color) + ';animation-delay:' + Math.min(idx, 10) * 0.04 + 's"';
     return g.pasada && !filtro.texto
@@ -599,6 +666,8 @@
       } else if (b.dataset.acc === "fonos") {
         const f = [...new Set(g.gente.map(p => p.telefono).filter(Boolean))];
         copiar(f.join("\n"), f.length + (f.length === 1 ? " teléfono copiado" : " teléfonos copiados"));
+      } else if (b.dataset.acc === "grupo") {
+        copiar(mensajeGrupo(g), "Mensaje copiado: pégalo en el grupo");
       } else if (b.dataset.acc === "csv") csv(g);
     }
   });
@@ -625,6 +694,7 @@
     const u = netlifyIdentity.currentUser();
     document.getElementById("quien").textContent = u ? u.email : "";
     btnSalir.hidden = !u;
+    document.body.classList.toggle("con-sesion", !!u);
     btnAct.hidden = !u;
     if (!u) {
       pantalla("🔐", "Inicia sesión", "Esta página muestra los datos de quienes reservaron. Entra con tu cuenta de administrador.",
@@ -634,8 +704,8 @@
     if (!SESIONES.length) cargando();
     btnAct.disabled = true; btnAct.textContent = "↻ Cargando…";
     try {
-      const [clubes, filas] = await Promise.all([cargarClubes(), pedirInscritos()]);
-      SESIONES = agrupar(filas, clubes);
+      const [clubes, datos] = await Promise.all([cargarClubes(), pedirInscritos()]);
+      SESIONES = agrupar(datos.filas, clubes, datos.historico);
       pintar();
     } catch (e) {
       if (e.status === 403) pantalla("🚪", "Solo para administradores", esc(e.message) + " Si deberías tener acceso, pide que le asignen el rol admin a tu cuenta en Netlify.");
@@ -658,7 +728,7 @@
 
   // Para revisar el diseño en local sin la función: window.__inscritos(filas)
   if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
-    window.__inscritos = async filas => { SESIONES = agrupar(filas, await cargarClubes()); pintar(); };
+    window.__inscritos = async (filas, historico) => { SESIONES = agrupar(filas, await cargarClubes(), historico); pintar(); };
   }
 })();
 </script>
