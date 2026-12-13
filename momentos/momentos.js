@@ -290,10 +290,50 @@ Te disfruté tanto. Nos levantamos tarde después de escuchar música desnudos m
 
 Te amo demasiado, más de lo que a veces siento poder expresar.`
   },
-  null,
-  null,
-  null,
-  null,
+  {
+    emoji:   ``,
+    titulo:  `Mini carrete de halloween`,
+    resumen: `Viviendo la vida social como dúo, sintiéndonos cómodos y unidos.`,
+    texto:   `Había dejado el ejercicio de escribir por diversos motivos tanto técnicos como emocionales, pero tras retomarlo e investigar hacia atrás las fechas que nos han ido forjando, veo el valor de todo el camino recorrido, disculpa por haber dejado esto de lado. Ahora bien, vamos al recuerdo.
+
+Un 31 de Octubre, veníamos conversando hace días sobre hacer algo piola para halloween y aprovechamos de hacer un 2x1 al venirte a quedar con Alexis y al día siguiente irnos al Chuck & Cheese con los niños. Ante ello, nos juntamos en la tardecita en mi departamento una vez tu papá los vino a dejar e hicimos un recorrido por el edificio. Fue entretenido que también jugamos fútbol con el Alexis y me sorprendió que igual tuvieras base para jugar y hacer goles jaja después de eso, cuando ya se hizo tarde, dejamos durmiendo al Alexis mientras ordenábamos para la llegada de los invitados. Sin embargo, la calentura nos ganó e hicimos el amor de una forma tan apasionada en la cama del Seba, para evitar que pudiese llegar el Alexis a la pieza. Aún siento lo profundo que se sintió estar dentro de ti esa noche.
+
+Paréntesis. Cabe destacar que este día subí la foto que tienes de perfil a mis historias con la canción "(I Just) Died In Your Arms", porque salías tan linda, quería puro presumir que esa belleza era mi polola.
+
+Pero bueno, volvamos a la historia. Una vez llegaron mis amigos y sus parejas, me encantó verte tan cómoda y libre al compartir. Fue tan así que hasta siendo que no era un grupo que fuese tan conocido para ti, te prestaste para hacer la coreográfia de "la calabaza". Escribo y me da gracia jajaja. Y por otro lado, me da nostalgia leer al investigar sobre esta fecha el siguiente texto que me escribiste: "Te amo infinito mi amor. Gracias por todo lo que me das cada día. Me encanta compartir contigo y otras personas, nunca me había sentido tan cómoda con mi pareja en ambientes sociales. Lo agradezco mucho de vdd." 
+
+Espero que sigamos teniendo noches así.`
+  },
+  {
+    emoji:   ``,
+    titulo:  `Chuck & Cheese`,
+    resumen: `Día de jugar a ser padres`,
+    texto:   `Un 1 de Noviembre, lo recuerdo con el Bastián llegando a almorzar con nosotros mientras cocinabas tofu con puré (mi plato favorito por su simpleza y sabor, me hace recordar el tipo de plato que ansiaba demasiado cuando era un niño, y con el que sentía que un día ya pasaba a ser automáticamente bueno). 
+
+En fin, conociste finalmente a mi hermano!!! Tenía tantas ganas de presentártelo  y había llegado el día. Conversamos un poco en la mesa y después los niños pasaron a jugar mientras nos alistábamos para salir. Una vez llegamos, canjeamos un montón de fichas, nos sacamos fotos, comimos pizza y logramos que fuera un día totalmente ganado. 
+
+Después, al llegar, mientras los niños jugaban, nos bajó la calentura y decidimos hacerlo en el baño de la pieza de servicio. Piso mojado, luz oscura y solo la necesidad de sentirnos completamente, estuvo demasiado rico aunque fuese algo cortito. 
+
+Al irte, procedí a dejarte el siguiente mensaje en Whatsapp: "Te amo mucho, eres la mejor polola".`
+  },
+  {
+    emoji:   ``,
+    titulo:  `Un día difícil`,
+    resumen: `En cada tormenta, encontrarás mi mano.`,
+    texto:   `Un 6 de noviembre, fue un antes y un después de la vida que estábamos llevando. Lo que partió siendo la ida a una consulta psiquiátrica, terminó escalando a ser una vuelta cargada de emociones al hogar. Si es fuerte para mi recordarlo, me imagino para ti que lo viviste. Solo quiero que una cosa siempre te quede claro: entregaste todo de ti y siempre estaré orgulloso de ti por ello. 
+
+Justo aquel día no viajé temprano como lo tenía planificado, así que pude entregarte apoyo, dentro de lo que se podía. Nos reunimos después de todo en El Escondite para que pudieses comer algo y también desahogarte. Te veías tan afectada, tan confundida y desorientada. No podía irme así y desde ese día que tuve la intención de que también sintieses mi hogar como el tuyo. 
+
+Al llegar al departamento no tengo recuerdos de conversación en sí, sino que más bien de contención. Hay momentos en que las palabras parecieran perder su efecto de transformar la realidad, y solo queda avanzar en la tormenta mientras el agua se calma. Al menos, quería que sintieras que en esa tormenta te sostenía la mano.`
+  },
+  {
+    emoji:   ``,
+    titulo:  `3 meses`,
+    resumen: `Cafeterías y películas`,
+    texto:   `Este día nos propusimos hacer un recorrido por las cafeterías de Concón para seguir rellenando nuestro pasaporte. Partimos en Lagomarsino, donde no nos gustó mucho ni el ambiente ni el café en sí, para después irnos literal a una cafetería que no existía. Sin embargo, decidimos ir al Fat Kid y ahí su tuvimos un buen pasar. (Y hasta el cajero me dijo mi amor jaja) 
+
+Tras comprar, nos fuimos al cine a ver Wild Hood, la cual partió con una escena tan fuerte y tan similar a la realidad, que hasta me generó una sensación de que estuviese todo conectado. Finalmente, si bien no encontramos la película para cinco estrellas, nos hizo pasar por hartas emociones y consideramos había valido la pena ir a verla.`
+  },
   null,
   null,
   null,
