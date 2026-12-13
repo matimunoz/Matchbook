@@ -1111,7 +1111,8 @@ function unlockMomento() {
   const available = getAvailable(st.seen);
   if (available.length === 0) return;
 
-  const pick = available[Math.floor(Math.random() * available.length)];
+  // En orden: siempre el de número más bajo que todavía no ha abierto
+  const pick = available[0];
   st.seen.push(pick.i);
   st.seenDates[pick.i] = today();
   st.lastDate  = today();
