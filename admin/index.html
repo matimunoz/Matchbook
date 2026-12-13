@@ -9,6 +9,10 @@
 <body>
   <!-- Login de Netlify Identity -->
   <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+  <!-- Acceso a la lista de inscritos (página aparte, no es parte de Decap) -->
+  <a href="/admin/inscritos/" style="position:fixed;right:20px;bottom:20px;z-index:9999;
+     background:#13293F;color:#fff;text-decoration:none;font:700 14px/1 system-ui,sans-serif;
+     padding:12px 18px;border-radius:999px;box-shadow:0 4px 14px rgba(0,0,0,.2)">👥 Ver inscritos</a>
   <!-- Panel de administración Decap CMS -->
   <script src="https://unpkg.com/decap-cms@^3.6.0/dist/decap-cms.js"></script>
 </body>

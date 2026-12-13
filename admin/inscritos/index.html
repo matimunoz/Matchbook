@@ -1,0 +1,593 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Inscritos · Matchbook</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,500;7..72,600;7..72,700&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700;6..12,800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --crema:#FBF2E2; --crema-2:#F4E8D0; --papel:#FFFCF6;
+    --ambar:#F5A93B; --ambar-suave:#FBD08A;
+    --hoja:#5E7A52; --hoja-clara:#8CA67D;
+    --noche:#13293F; --noche-2:#1B3A57;
+    --tinta:#2C2A20; --tinta-suave:#6E6450;
+    --linea:rgba(44,42,32,.1);
+    --rojo:#B5462F;
+    --serif:'Literata',Georgia,serif;
+    --sans:'Nunito Sans',system-ui,sans-serif;
+    color-scheme: light;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  html,body{margin:0}
+  body{background:var(--crema);color:var(--tinta);font-family:var(--sans);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,input{font:inherit;color:inherit}
+  a{color:inherit}
+
+  /* ── Barra superior ── */
+  .barra{background:var(--noche);color:#fff;position:sticky;top:0;z-index:20}
+  .barra-in{max-width:1120px;margin:0 auto;padding:14px 22px;display:flex;align-items:center;gap:16px}
+  .marca{display:flex;align-items:center;gap:10px;text-decoration:none;color:#fff}
+  .marca img{width:30px;height:30px}
+  .marca b{font-family:var(--serif);font-size:1.15rem;font-weight:600;letter-spacing:.01em}
+  .marca span{opacity:.6;font-size:.95rem}
+  .barra-der{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .quien{font-size:.85rem;opacity:.7;margin-right:6px}
+  .btn-barra{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
+  .btn-barra:hover{background:rgba(255,255,255,.2)}
+  .btn-barra[disabled]{opacity:.5;cursor:default}
+
+  main{max-width:1120px;margin:0 auto;padding:30px 22px 80px}
+
+  /* ── Encabezado y cifras ── */
+  .titulo{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
+  h1{font-family:var(--serif);font-weight:600;font-size:2rem;line-height:1.15;margin:0;color:var(--noche)}
+  .sub{color:var(--tinta-suave);margin:4px 0 0;font-size:.95rem}
+  .cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+  .cifra{background:var(--papel);border:1px solid var(--linea);border-radius:16px;padding:14px 18px}
+  .cifra b{display:block;font-family:var(--serif);font-size:1.75rem;font-weight:600;color:var(--noche);line-height:1.2}
+  .cifra span{font-size:.82rem;color:var(--tinta-suave);font-weight:600}
+
+  /* ── Filtros ── */
+  .filtros{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
+  .buscar{flex:1 1 260px;position:relative}
+  .buscar input{width:100%;border:1px solid var(--linea);background:var(--papel);border-radius:999px;padding:11px 16px 11px 40px;font-size:.95rem;outline:none;transition:border-color .15s,box-shadow .15s}
+  .buscar input:focus{border-color:var(--hoja-clara);box-shadow:0 0 0 3px rgba(94,122,82,.15)}
+  .buscar svg{position:absolute;left:15px;top:50%;transform:translateY(-50%);opacity:.45}
+  .segmento{display:inline-flex;background:var(--crema-2);border-radius:999px;padding:4px}
+  .segmento button{border:0;background:none;border-radius:999px;padding:7px 15px;font-size:.88rem;font-weight:700;color:var(--tinta-suave);cursor:pointer}
+  .segmento button.on{background:var(--papel);color:var(--noche);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:-8px 0 24px}
+  .chip{border:1px solid var(--linea);background:var(--papel);border-radius:999px;padding:6px 13px;font-size:.85rem;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;gap:7px;color:var(--tinta)}
+  .chip i{width:9px;height:9px;border-radius:50%;display:inline-block}
+  .chip.on{background:var(--noche);color:#fff;border-color:var(--noche)}
+  .chip small{opacity:.6;font-weight:600}
+
+  /* ── Tarjeta de sesión ── */
+  .sesiones{display:flex;flex-direction:column;gap:18px}
+  .sesion{background:var(--papel);border:1px solid var(--linea);border-radius:20px;overflow:hidden;box-shadow:0 1px 2px rgba(44,42,32,.04)}
+  /* Entrada suave solo la primera vez: al buscar o filtrar no debe parpadear */
+  .animar .sesion{animation:entra .35s ease both}
+  @keyframes entra{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .ses-cab{display:flex;gap:18px;padding:20px 22px;border-left:6px solid var(--c,#5E7A52);align-items:flex-start}
+  .ses-info{flex:1;min-width:0}
+  .ses-club{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
+  .ses-libro{font-family:var(--serif);font-size:1.3rem;font-weight:600;color:var(--noche);margin:2px 0 6px;line-height:1.25}
+  .ses-meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:.88rem;color:var(--tinta-suave)}
+  .ses-meta span{display:inline-flex;align-items:center;gap:5px}
+  .cuando{font-weight:700;color:var(--tinta)}
+  .pronto{background:var(--ambar-suave);color:#7a4c0c;border-radius:999px;padding:1px 9px;font-size:.78rem;font-weight:800}
+  .ses-cupo{text-align:right;flex:0 0 150px}
+  .ses-cupo b{font-family:var(--serif);font-size:1.9rem;font-weight:600;color:var(--noche);line-height:1}
+  .ses-cupo b small{font-size:1rem;color:var(--tinta-suave);font-weight:500}
+  .ses-cupo .lbl{font-size:.78rem;color:var(--tinta-suave);font-weight:700;margin-top:2px}
+  .barra-cupo{height:7px;border-radius:99px;background:var(--crema-2);margin-top:9px;overflow:hidden}
+  .barra-cupo i{display:block;height:100%;border-radius:99px;background:var(--c);transition:width .6s ease}
+  .lleno .lbl{color:var(--rojo)}
+
+  .ses-acciones{display:flex;gap:8px;flex-wrap:wrap;padding:0 22px 14px 28px}
+  .acc{border:1px solid var(--linea);background:transparent;border-radius:999px;padding:6px 12px;font-size:.82rem;font-weight:700;color:var(--tinta-suave);cursor:pointer;display:inline-flex;align-items:center;gap:6px;transition:all .15s}
+  .acc:hover{background:var(--crema);color:var(--noche)}
+  .acc.ok{background:#e4efdf;color:var(--hoja);border-color:#cfe0c7}
+
+  /* ── Lista de personas ── */
+  .gente{width:100%;border-collapse:collapse}
+  .gente th{text-align:left;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--tinta-suave);font-weight:800;padding:9px 12px;border-top:1px solid var(--linea);background:#fdf8ee}
+  .gente td{padding:11px 12px;border-top:1px solid var(--linea);vertical-align:middle;font-size:.92rem}
+  .gente th:first-child,.gente td:first-child{padding-left:28px;width:44px;color:var(--tinta-suave);font-variant-numeric:tabular-nums}
+  .gente th:last-child,.gente td:last-child{padding-right:22px}
+  .gente tr:hover td{background:#fffaf0}
+  .p-nombre{font-weight:700;color:var(--noche)}
+  .p-cuando{display:block;font-size:.78rem;color:var(--tinta-suave)}
+  .nuevo{display:inline-block;background:var(--hoja);color:#fff;border-radius:99px;font-size:.68rem;font-weight:800;padding:1px 7px;margin-left:6px;vertical-align:2px;letter-spacing:.03em}
+  .repetido{display:inline-block;background:#f6dcd4;color:var(--rojo);border-radius:99px;font-size:.68rem;font-weight:800;padding:1px 7px;margin-left:6px;vertical-align:2px}
+  .wsp{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600;color:var(--tinta);white-space:nowrap}
+  .wsp svg{flex:none}
+  .wsp:hover{color:#128C4B}
+  .mail{text-decoration:none;color:var(--tinta-suave);word-break:break-all}
+  .mail:hover{color:var(--noche);text-decoration:underline}
+  .tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:800;white-space:nowrap}
+  .tag-pago{background:#e4efdf;color:var(--hoja)}
+  .tag-inv{background:var(--ambar-suave);color:#7a4c0c}
+  .conf{font-size:.78rem;color:var(--tinta-suave);white-space:nowrap}
+  .conf.err{color:var(--rojo);font-weight:700}
+  .vacio-ses{padding:22px 28px 26px;color:var(--tinta-suave);border-top:1px solid var(--linea);font-style:italic}
+
+  /* Anteriores: plegadas */
+  details.sesion > summary{list-style:none;cursor:pointer}
+  details.sesion > summary::-webkit-details-marker{display:none}
+  details.sesion .flecha{transition:transform .2s;display:inline-block;margin-left:4px}
+  details.sesion[open] .flecha{transform:rotate(90deg)}
+
+  /* ── Estados ── */
+  .estado{max-width:440px;margin:70px auto;text-align:center;background:var(--papel);border:1px solid var(--linea);border-radius:24px;padding:40px 32px}
+  .estado .ico{font-size:2.4rem;margin-bottom:6px}
+  .estado h2{font-family:var(--serif);font-weight:600;color:var(--noche);margin:0 0 8px;font-size:1.4rem}
+  .estado p{color:var(--tinta-suave);margin:0 0 20px}
+  .btn{background:var(--noche);color:#fff;border:0;border-radius:999px;padding:12px 26px;font-weight:800;cursor:pointer;font-size:.95rem}
+  .btn:hover{background:var(--noche-2)}
+  .esqueleto{background:linear-gradient(90deg,var(--crema-2) 0%,#f9efdc 50%,var(--crema-2) 100%);background-size:200% 100%;animation:brillo 1.4s infinite;border-radius:20px}
+  @keyframes brillo{to{background-position:-200% 0}}
+  .sin-res{text-align:center;color:var(--tinta-suave);padding:50px 0;font-style:italic}
+  .aviso{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:var(--noche);color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;font-size:.9rem;opacity:0;transition:all .25s;pointer-events:none;z-index:50}
+  .aviso.ver{opacity:1;transform:translateX(-50%)}
+  .pie{margin-top:34px;text-align:center;font-size:.8rem;color:var(--tinta-suave)}
+
+  /* ── Teléfono ── */
+  @media (max-width:760px){
+    .barra-in{padding:12px 16px}
+    .marca span,.quien{display:none}
+    main{padding:22px 14px 70px}
+    h1{font-size:1.6rem}
+    .cifras{grid-template-columns:repeat(2,1fr)}
+    .ses-cab{flex-direction:column;gap:12px;padding:18px 18px}
+    .ses-cupo{text-align:left;flex:none;width:100%}
+    .ses-acciones{padding:0 18px 12px 24px}
+    .gente thead{display:none}
+    .gente tr{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;padding:12px 18px 12px 24px;border-top:1px solid var(--linea)}
+    .gente td{border:0;padding:0 !important;width:auto !important}
+    .gente td:nth-child(1){grid-row:1 / span 4}
+    .gente td:nth-child(2){grid-column:2}
+    .gente td:nth-child(3),.gente td:nth-child(4){grid-column:2 / span 2}
+    .gente td:nth-child(5){grid-column:3;grid-row:1;text-align:right}
+    .gente td:nth-child(6){grid-column:2 / span 2}
+  }
+</style>
+</head>
+<body>
+
+<header class="barra">
+  <div class="barra-in">
+    <a class="marca" href="/admin/inscritos/">
+      <img src="/favicon.svg" alt="">
+      <b>Matchbook</b><span>· Inscritos</span>
+    </a>
+    <div class="barra-der">
+      <span class="quien" id="quien"></span>
+      <button class="btn-barra" id="btnActualizar" hidden>↻ Actualizar</button>
+      <a class="btn-barra" href="/admin/">Panel</a>
+      <button class="btn-barra" id="btnSalir" hidden>Salir</button>
+    </div>
+  </div>
+</header>
+
+<main id="app"></main>
+<div class="aviso" id="aviso"></div>
+
+<script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
+<script>
+(function(){
+  "use strict";
+
+  const app = document.getElementById("app");
+
+  // ─────────── Utilidades ───────────
+  const esc = s => String(s == null ? "" : s)
+    .replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+  const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g,"")
+    .toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+  const claveClub = s => norm(s).replace(/^(el|la|los|las) /,"");
+
+  const MES_NUM = {enero:0,febrero:1,marzo:2,abril:3,mayo:4,junio:5,julio:6,agosto:7,
+                   septiembre:8,setiembre:8,octubre:9,noviembre:10,diciembre:11};
+  const DIA_CORTO = ["dom","lun","mar","mié","jue","vie","sáb"];
+  const MES_CORTO = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+
+  // Las fechas vienen escritas a mano y sin año ("Sábado 7 de Noviembre, 11:30 hrs").
+  // El año se deduce de la primera reserva: se elige el que deja la sesión más
+  // cerca de esa reserva (sin reservas, el más cercano a hoy).
+  function fechaReal(txt, ancla){
+    const t = norm(txt);
+    const m = t.match(/(\d{1,2}) de ([a-z]+)(?: (?:de|del) (\d{4}))?/);
+    if (!m || !(m[2] in MES_NUM)) return null;
+    const hm = String(txt).match(/(\d{1,2})[:.](\d{2})/);
+    const h = hm ? +hm[1] : 12, mi = hm ? +hm[2] : 0;
+    const dia = +m[1], mes = MES_NUM[m[2]];
+    if (m[3]) return new Date(+m[3], mes, dia, h, mi);
+    const base = ancla || new Date();
+    return [-1, 0, 1].map(k => new Date(base.getFullYear() + k, mes, dia, h, mi))
+      .reduce((a, b) => Math.abs(b - base) < Math.abs(a - base) ? b : a);
+  }
+  const finDelDia = f => new Date(f.getFullYear(), f.getMonth(), f.getDate() + 1).getTime();
+
+  function cuantoFalta(f){
+    if (!f) return "";
+    const hoy = new Date(); hoy.setHours(0,0,0,0);
+    const d = new Date(f); d.setHours(0,0,0,0);
+    const n = Math.round((d - hoy) / 86400000);
+    if (n === 0) return "Hoy";
+    if (n === 1) return "Mañana";
+    if (n > 1 && n < 7) return "En " + n + " días";
+    return "";
+  }
+
+  function haceCuanto(iso){
+    const t = new Date(iso).getTime();
+    if (!t) return "";
+    const s = (Date.now() - t) / 1000;
+    if (s < 3600) return "hace " + Math.max(1, Math.round(s / 60)) + " min";
+    if (s < 86400) return "hace " + Math.round(s / 3600) + " h";
+    if (s < 86400 * 7) { const d = Math.round(s / 86400); return "hace " + d + (d === 1 ? " día" : " días"); }
+    const f = new Date(t);
+    return f.getDate() + " " + MES_CORTO[f.getMonth()];
+  }
+
+  // Solo para mostrar: meses en minúscula ("7 de noviembre")
+  const fechaVisible = t => String(t || "").replace(/\b(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre)\b/g, m => m.toLowerCase());
+
+  const esInvitacion = p => String(p || "").toUpperCase().indexOf("INVITACI") === 0;
+
+  // Teléfono chileno a formato de WhatsApp (569XXXXXXXX)
+  function numeroWsp(tel){
+    let d = String(tel || "").replace(/\D/g, "");
+    if (!d) return "";
+    if (d.length === 9 && d[0] === "9") d = "56" + d;
+    else if (d.length === 8) d = "569" + d;
+    return d;
+  }
+
+  const ICO_WSP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#25D366" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a15 15 0 0 1-1.5-.6 12 12 0 0 1-4.6-4c-.4-.5-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>';
+  const ICO_BUSCAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
+  const COLORES_RESPALDO = ["#2F8CC4","#c9821f","#548f57","#9a5ba8","#c0573e","#3f7f8c"];
+
+  function aviso(txt){
+    const a = document.getElementById("aviso");
+    a.textContent = txt; a.classList.add("ver");
+    clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), 2000);
+  }
+
+  async function copiar(txt, msj){
+    try { await navigator.clipboard.writeText(txt); }
+    catch (e) {
+      const ta = document.createElement("textarea"); ta.value = txt;
+      document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+    }
+    aviso(msj);
+  }
+
+  // ─────────── Estado ───────────
+  let SESIONES = [];          // ya agrupadas y ordenadas
+  const filtro = { texto: "", vista: "proximas", club: "" };
+
+  // ─────────── Datos ───────────
+  async function cargarClubes(){
+    try {
+      const r = await fetch("/content/datos.json", { cache: "no-store" });
+      const d = await r.json();
+      return d.clubs || [];
+    } catch (e) { return []; }
+  }
+
+  async function pedirInscritos(){
+    const u = netlifyIdentity.currentUser();
+    const token = await u.jwt();
+    const r = await fetch("/.netlify/functions/inscritos", {
+      headers: { Authorization: "Bearer " + token }, cache: "no-store"
+    });
+    let data = {};
+    try { data = await r.json(); } catch (e) {}
+    if (!r.ok) { const err = new Error(data.error || "Error " + r.status); err.status = r.status; throw err; }
+    return data.inscritos || [];
+  }
+
+  // Junta las filas por sesión (club + fecha) y las cruza con datos.json para
+  // traer cupos, moderador y color.
+  function agrupar(filas, clubes){
+    const info = {};          // claveClub → club de datos.json
+    clubes.forEach(c => { info[claveClub(c.club)] = c; });
+
+    const grupos = {};
+    const crear = (club, fecha) => {
+      const k = claveClub(club) + "||" + norm(fecha);
+      if (!grupos[k]) grupos[k] = { clave: k, club: String(club).trim(), fecha: String(fecha).trim(), gente: [] };
+      return grupos[k];
+    };
+
+    // Las sesiones publicadas aparecen aunque nadie se haya inscrito todavía
+    clubes.filter(c => !c.oculto).forEach(c => (c.sesiones || []).forEach(s => {
+      const g = crear(c.club, s.fecha);
+      g.publicada = true;
+    }));
+
+    filas.forEach(f => crear(f.club, f.fecha).gente.push(f));
+
+    const colorDe = {};
+    let iColor = 0;
+    const ahora = Date.now();
+
+    return Object.values(grupos).map(g => {
+      const c = info[claveClub(g.club)];
+      const s = c && (c.sesiones || []).find(x => norm(x.fecha) === norm(g.fecha));
+      g.gente.sort((a, b) => String(a.marca).localeCompare(String(b.marca)));
+      const primera = g.gente.length ? new Date(g.gente[0].marca) : null;
+      g.cuando = fechaReal(g.fecha, primera && !isNaN(primera) ? primera : null);
+      g.libro = (g.gente[g.gente.length - 1] || {}).libro || (c && c.titulo) || "";
+      g.lugar = (s && s.lugar) || (g.gente[g.gente.length - 1] || {}).lugar || "";
+      g.moderador = s && s.moderador && s.moderador.nombre;
+      g.cupos = s && +s.cuposTotal || 0;
+      g.fiesta = g.gente.some(x => x.fiesta);
+      const ck = claveClub(g.club);
+      g.color = (c && c.color) || colorDe[ck] || (colorDe[ck] = COLORES_RESPALDO[iColor++ % COLORES_RESPALDO.length]);
+      g.pasada = g.cuando ? ahora >= finDelDia(g.cuando) : !g.publicada;
+
+      // Correos repetidos dentro de la misma sesión: probable doble reserva
+      const vistos = {};
+      g.gente.forEach(p => { if (p.email) vistos[p.email] = (vistos[p.email] || 0) + 1; });
+      g.gente.forEach(p => { p.repetido = p.email && vistos[p.email] > 1; });
+      return g;
+    }).sort((a, b) => {
+      const ta = a.cuando ? a.cuando.getTime() : 0, tb = b.cuando ? b.cuando.getTime() : 0;
+      return a.pasada ? tb - ta : ta - tb;   // próximas: la más cercana primero; anteriores: la más reciente
+    });
+  }
+
+  // ─────────── Pintar ───────────
+  function coincide(p, q){
+    if (!q) return true;
+    return norm([p.nombre, p.email, p.telefono, p.compra].join(" ")).indexOf(q) !== -1;
+  }
+
+  function filaPersona(p, i){
+    const nuevo = (Date.now() - new Date(p.marca).getTime()) < 86400000;
+    const wsp = numeroWsp(p.telefono);
+    const inv = esInvitacion(p.precio);
+    const precio = inv
+      ? '<span class="tag tag-inv" title="' + esc(p.precio) + '">Invitación</span>'
+      : (p.precio ? '<span class="tag tag-pago">' + esc(p.precio) + '</span>' : "");
+
+    let conf = "";
+    const c = p.confirmacion || "";
+    if (/^enviada/i.test(c)) conf = '<span class="conf" title="' + esc(c) + '">✓ Correo enviado</span>';
+    else if (/^error/i.test(c)) conf = '<span class="conf err" title="' + esc(c) + '">⚠ Falló el correo</span>';
+    else if (/incompleta/i.test(c)) conf = '<span class="conf err" title="' + esc(c) + '">⚠ Fila incompleta</span>';
+    else if (Date.now() - new Date(p.marca).getTime() < 30 * 60000) conf = '<span class="conf">⏳ Por enviar</span>';
+
+    return '<tr>' +
+      '<td>' + (i + 1) + '</td>' +
+      '<td><span class="p-nombre">' + esc(p.nombre || "Sin nombre") + '</span>' +
+        (nuevo ? '<span class="nuevo">NUEVO</span>' : '') +
+        (p.repetido ? '<span class="repetido" title="Este correo reservó más de una vez en esta sesión">repetido</span>' : '') +
+        '<span class="p-cuando">Reservó ' + esc(haceCuanto(p.marca)) + (p.compra ? ' · ' + esc(p.compra) : '') + '</span></td>' +
+      '<td>' + (wsp
+        ? '<a class="wsp" href="https://wa.me/' + wsp + '" target="_blank" rel="noopener">' + ICO_WSP + esc(p.telefono) + '</a>'
+        : '<span class="conf">' + (esc(p.telefono) || "—") + '</span>') + '</td>' +
+      '<td>' + (p.email ? '<a class="mail" href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : '—') + '</td>' +
+      '<td>' + precio + '</td>' +
+      '<td>' + conf + '</td>' +
+    '</tr>';
+  }
+
+  function tarjeta(g, idx, gente){
+    const n = g.gente.length;
+    const pct = g.cupos ? Math.min(100, Math.round(n / g.cupos * 100)) : 0;
+    const lleno = g.cupos && n >= g.cupos;
+    const falta = !g.pasada ? cuantoFalta(g.cuando) : "";
+    const meta = [
+      '<span class="cuando">📅 ' + esc(fechaVisible(g.fecha)) + '</span>',
+      falta ? '<span class="pronto">' + falta + '</span>' : '',
+      g.lugar ? '<span>📍 ' + esc(g.lugar) + '</span>' : '',
+      g.moderador ? '<span>🎙️ Modera ' + esc(g.moderador) + '</span>' : ''
+    ].join("");
+
+    const cupo = g.cupos
+      ? '<div class="ses-cupo' + (lleno ? ' lleno' : '') + '"><b>' + n + '<small> / ' + g.cupos + '</small></b>' +
+          '<div class="lbl">' + (lleno ? 'Sesión llena' : (g.cupos - n) + (g.cupos - n === 1 ? ' cupo libre' : ' cupos libres')) + '</div>' +
+          '<div class="barra-cupo"><i style="width:' + pct + '%"></i></div></div>'
+      : '<div class="ses-cupo"><b>' + n + '</b><div class="lbl">' + (n === 1 ? 'inscrito' : 'inscritos') + '</div></div>';
+
+    const cab = '<div class="ses-cab"><div class="ses-info">' +
+        '<div class="ses-club">' + esc(g.club) + (g.pasada ? ' <span class="flecha">›</span>' : '') + '</div>' +
+        '<div class="ses-libro">' + esc(g.libro || (g.fiesta ? "Fiesta" : "—")) + '</div>' +
+        '<div class="ses-meta">' + meta + '</div>' +
+      '</div>' + cupo + '</div>';
+
+    const cuerpo = n
+      ? '<div class="ses-acciones">' +
+          '<button class="acc" data-acc="correos" data-i="' + idx + '">✉️ Copiar correos</button>' +
+          '<button class="acc" data-acc="fonos" data-i="' + idx + '">📱 Copiar teléfonos</button>' +
+          '<button class="acc" data-acc="csv" data-i="' + idx + '">⬇️ Descargar CSV</button>' +
+        '</div>' +
+        (gente.length
+          ? '<table class="gente"><thead><tr><th>#</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Valor</th><th>Confirmación</th></tr></thead><tbody>' +
+              gente.map(p => filaPersona(p, g.gente.indexOf(p))).join("") + '</tbody></table>'
+          : '<div class="vacio-ses">Nadie en esta sesión coincide con la búsqueda.</div>')
+      : '<div class="vacio-ses">Todavía no se inscribe nadie.</div>';
+
+    const estilo = ' style="--c:' + esc(g.color) + ';animation-delay:' + Math.min(idx, 10) * 0.04 + 's"';
+    return g.pasada && !filtro.texto
+      ? '<details class="sesion"' + estilo + '><summary>' + cab + '</summary>' + cuerpo + '</details>'
+      : '<section class="sesion"' + estilo + '>' + cab + cuerpo + '</section>';
+  }
+
+  let yaPinto = false;
+  function pintar(){
+    const q = norm(filtro.texto);
+    const proximas = SESIONES.filter(g => !g.pasada);
+    const enVista = SESIONES.filter(g => filtro.vista === "proximas" ? !g.pasada : g.pasada);
+
+    // Cifras de las próximas sesiones
+    const genteProx = proximas.reduce((a, g) => a.concat(g.gente), []);
+    const cuposProx = proximas.reduce((a, g) => a + (g.cupos || 0), 0);
+    const ocupados = proximas.reduce((a, g) => a + (g.cupos ? Math.min(g.gente.length, g.cupos) : 0), 0);
+    const nuevos = SESIONES.reduce((a, g) => a + g.gente.filter(p => Date.now() - new Date(p.marca).getTime() < 86400000).length, 0);
+    const invit = genteProx.filter(p => esInvitacion(p.precio)).length;
+
+    // Chips de clubes de la vista actual
+    const clubes = {};
+    enVista.forEach(g => {
+      const k = claveClub(g.club);
+      if (!clubes[k]) clubes[k] = { nombre: g.club, color: g.color, n: 0 };
+      clubes[k].n += g.gente.length;
+    });
+    if (filtro.club && !clubes[filtro.club]) filtro.club = "";
+
+    let html =
+      '<div class="titulo"><div><h1>Inscritos</h1>' +
+        '<p class="sub">Quién viene a cada sesión, directo desde la planilla.</p></div></div>' +
+      '<div class="cifras">' +
+        '<div class="cifra"><b>' + genteProx.length + '</b><span>inscritos en próximas sesiones</span></div>' +
+        '<div class="cifra"><b>' + (cuposProx ? Math.round(ocupados / cuposProx * 100) + '%' : '—') + '</b><span>de los cupos ocupados</span></div>' +
+        '<div class="cifra"><b>' + nuevos + '</b><span>reservas en las últimas 24 h</span></div>' +
+        '<div class="cifra"><b>' + invit + '</b><span>con invitación</span></div>' +
+      '</div>' +
+      '<div class="filtros">' +
+        '<label class="buscar">' + ICO_BUSCAR + '<input id="q" type="search" placeholder="Buscar por nombre, correo o teléfono" value="' + esc(filtro.texto) + '" autocomplete="off"></label>' +
+        '<div class="segmento">' +
+          '<button data-vista="proximas" class="' + (filtro.vista === "proximas" ? "on" : "") + '">Próximas · ' + proximas.length + '</button>' +
+          '<button data-vista="anteriores" class="' + (filtro.vista === "anteriores" ? "on" : "") + '">Anteriores · ' + (SESIONES.length - proximas.length) + '</button>' +
+        '</div>' +
+      '</div>';
+
+    const claves = Object.keys(clubes);
+    if (claves.length > 1) {
+      html += '<div class="chips"><button class="chip' + (filtro.club ? '' : ' on') + '" data-club="">Todos</button>' +
+        claves.map(k => '<button class="chip' + (filtro.club === k ? ' on' : '') + '" data-club="' + esc(k) + '">' +
+          '<i style="background:' + esc(clubes[k].color) + '"></i>' + esc(clubes[k].nombre) + ' <small>' + clubes[k].n + '</small></button>').join("") +
+        '</div>';
+    }
+
+    let lista = enVista.filter(g => !filtro.club || claveClub(g.club) === filtro.club);
+    let tarjetas = [];
+    lista.forEach(g => {
+      const gente = g.gente.filter(p => coincide(p, q));
+      if (q && !gente.length) return;
+      tarjetas.push(tarjeta(g, SESIONES.indexOf(g), gente));
+    });
+
+    html += tarjetas.length
+      ? '<div class="sesiones">' + tarjetas.join("") + '</div>'
+      : '<p class="sin-res">' + (q ? 'Nadie coincide con “' + esc(filtro.texto) + '”.' :
+          filtro.vista === "proximas" ? 'No hay sesiones próximas publicadas.' : 'Todavía no hay sesiones anteriores.') + '</p>';
+
+    html += '<p class="pie">Actualizado a las ' + new Date().toLocaleTimeString("es-CL", {hour:"2-digit", minute:"2-digit"}) +
+            '. Los pagos se revisan en Mercado Pago: la planilla solo registra la reserva.</p>';
+
+    // Conserva el foco del buscador mientras se escribe
+    const activo = document.activeElement && document.activeElement.id === "q";
+    const pos = activo ? document.activeElement.selectionStart : 0;
+    app.classList.toggle("animar", !yaPinto);
+    yaPinto = true;
+    app.innerHTML = html;
+    if (activo) { const i = document.getElementById("q"); i.focus(); i.setSelectionRange(pos, pos); }
+  }
+
+  // ─────────── Acciones ───────────
+  function csv(g){
+    const celda = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
+    const cab = ["Nombre","Correo","Teléfono","Club","Libro","Fecha sesión","Lugar","Valor","Reservó"];
+    const filas = g.gente.map(p => [p.nombre, p.email, p.telefono, p.club, p.libro, p.fecha, p.lugar, p.precio,
+      p.marca ? new Date(p.marca).toLocaleString("es-CL") : ""].map(celda).join(";"));
+    const blob = new Blob(["﻿" + [cab.map(celda).join(";")].concat(filas).join("\r\n")], { type: "text/csv;charset=utf-8" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = ("inscritos " + g.club + " " + g.fecha.split(",")[0]).replace(/[\\/:*?"<>|]+/g, "").trim() + ".csv";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  app.addEventListener("input", e => {
+    if (e.target.id === "q") { filtro.texto = e.target.value; pintar(); }
+  });
+  app.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    if (b.dataset.vista) { filtro.vista = b.dataset.vista; filtro.club = ""; pintar(); return; }
+    if (b.dataset.club !== undefined && b.classList.contains("chip")) { filtro.club = b.dataset.club; pintar(); return; }
+    if (b.dataset.acc) {
+      const g = SESIONES[+b.dataset.i];
+      if (b.dataset.acc === "correos") {
+        const c = [...new Set(g.gente.map(p => p.email).filter(Boolean))];
+        copiar(c.join(", "), c.length + (c.length === 1 ? " correo copiado" : " correos copiados"));
+      } else if (b.dataset.acc === "fonos") {
+        const f = [...new Set(g.gente.map(p => p.telefono).filter(Boolean))];
+        copiar(f.join("\n"), f.length + (f.length === 1 ? " teléfono copiado" : " teléfonos copiados"));
+      } else if (b.dataset.acc === "csv") csv(g);
+    }
+  });
+
+  // ─────────── Pantallas ───────────
+  function pantalla(ico, titulo, texto, boton, accion){
+    app.innerHTML = '<div class="estado"><div class="ico">' + ico + '</div><h2>' + titulo + '</h2><p>' + texto + '</p>' +
+      (boton ? '<button class="btn" id="btnEstado">' + boton + '</button>' : '') + '</div>';
+    if (boton) document.getElementById("btnEstado").onclick = accion;
+  }
+
+  function cargando(){
+    app.innerHTML = '<div style="height:70px;width:220px;margin-bottom:22px" class="esqueleto"></div>' +
+      '<div class="cifras">' + '<div class="esqueleto" style="height:78px"></div>'.repeat(4) + '</div>' +
+      '<div class="sesiones">' + '<div class="esqueleto" style="height:230px"></div>'.repeat(3) + '</div>';
+  }
+
+  const btnAct = document.getElementById("btnActualizar");
+  const btnSalir = document.getElementById("btnSalir");
+
+  let arranco = false;
+  async function cargar(){
+    arranco = true;
+    const u = netlifyIdentity.currentUser();
+    document.getElementById("quien").textContent = u ? u.email : "";
+    btnSalir.hidden = !u;
+    btnAct.hidden = !u;
+    if (!u) {
+      pantalla("🔐", "Inicia sesión", "Esta página muestra los datos de quienes reservaron. Entra con tu cuenta de administrador.",
+               "Iniciar sesión", () => netlifyIdentity.open("login"));
+      return;
+    }
+    if (!SESIONES.length) cargando();
+    btnAct.disabled = true; btnAct.textContent = "↻ Cargando…";
+    try {
+      const [clubes, filas] = await Promise.all([cargarClubes(), pedirInscritos()]);
+      SESIONES = agrupar(filas, clubes);
+      pintar();
+    } catch (e) {
+      if (e.status === 403) pantalla("🚪", "Solo para administradores", esc(e.message) + " Si deberías tener acceso, pide que le asignen el rol admin a tu cuenta en Netlify.");
+      else pantalla("📭", "No pudimos cargar la lista", esc(e.message), "Reintentar", cargar);
+    } finally {
+      btnAct.disabled = false; btnAct.textContent = "↻ Actualizar";
+    }
+  }
+
+  btnAct.onclick = cargar;
+  btnSalir.onclick = () => netlifyIdentity.logout();
+
+  netlifyIdentity.on("init", cargar);
+  netlifyIdentity.on("login", () => { netlifyIdentity.close(); cargar(); });
+  netlifyIdentity.on("logout", () => { SESIONES = []; cargar(); });
+  // El widget se inicia solo al cargar la página (igual que en la home). Si
+  // por algo no avisa (red lenta, bloqueador), igual se muestra la pantalla.
+  if (!SESIONES.length) cargando();
+  setTimeout(() => { if (!arranco) cargar(); }, 4000);
+
+  // Para revisar el diseño en local sin la función: window.__inscritos(filas)
+  if (/^(localhost|127\.0\.0\.1)$/.test(location.hostname)) {
+    window.__inscritos = async filas => { SESIONES = agrupar(filas, await cargarClubes()); pintar(); };
+  }
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+// Devuelve todas las reservas de la planilla para la página /admin/inscritos.
+//
+// Son los datos personales de quienes reservaron (correo y teléfono), así que
+// solo responde a cuentas con el rol "admin". El secreto del Apps Script vive
+// aquí dentro y nunca llega al navegador.
+//
+// Variables de entorno: las mismas de mis-reservas.js
+//   APPS_SCRIPT_URL    la URL /exec del Apps Script
+//   APPS_SCRIPT_SECRET el valor de API_SECRET en las propiedades del script
+//
+// El Apps Script tiene que conocer la acción "inscritos" (ver listaInscritos
+// en el script). Si responde sin la lista, es porque todavía no se publicó
+// la versión nueva.
+
+exports.handler = async (event, context) => {
+  const json = (statusCode, body) => ({
+    statusCode,
+    headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+    body: JSON.stringify(body)
+  });
+
+  const user = context.clientContext && context.clientContext.user;
+  if (!user) return json(401, { error: "Necesitas iniciar sesión." });
+
+  const roles = (user.app_metadata && user.app_metadata.roles) || [];
+  if (roles.indexOf("admin") === -1) {
+    return json(403, { error: "Esta página es solo para administradores." });
+  }
+
+  const { APPS_SCRIPT_URL, APPS_SCRIPT_SECRET } = process.env;
+  if (!APPS_SCRIPT_URL || !APPS_SCRIPT_SECRET) {
+    console.error("Faltan APPS_SCRIPT_URL o APPS_SCRIPT_SECRET");
+    return json(500, { error: "La lista de inscritos no está configurada todavía." });
+  }
+
+  const url = APPS_SCRIPT_URL
+    + "?action=inscritos"
+    + "&secret=" + encodeURIComponent(APPS_SCRIPT_SECRET);
+
+  try {
+    const r = await fetch(url, { redirect: "follow" });
+    if (!r.ok) throw new Error("Apps Script respondió " + r.status);
+
+    // Una versión vieja del script no conoce la acción y cae en la respuesta
+    // de los cupos, que es JSONP y no JSON.
+    const sinAccion = new Error("el Apps Script no conoce la acción inscritos (¿falta publicar la versión nueva?)");
+    let data;
+    try { data = JSON.parse(await r.text()); } catch (e) { throw sinAccion; }
+    if (data.error) throw new Error(data.error);
+    if (!Array.isArray(data.inscritos)) throw sinAccion;
+
+    return json(200, { inscritos: data.inscritos });
+  } catch (err) {
+    console.error("inscritos:", err.message);
+    return json(502, { error: "No pudimos leer la planilla: " + err.message });
+  }
+};

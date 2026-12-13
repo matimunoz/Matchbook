@@ -13,7 +13,8 @@ Sitio de Matchbook (clubes de lectura en Santiago, Viña y Valparaíso), publica
 - `index.html`: home con clubes, fechas, cupos, moderadores, testimonios y preguntas frecuentes. Los cupos se leen en vivo desde Google Sheets mediante un Apps Script.
 - `content/datos.json`: contenido editable del sitio. Se edita desde el panel `/admin` (Decap CMS + Netlify Identity + Git Gateway); ver `GUIA-ADMIN.md`.
 - `portadas/`, `moderadores/`, `logos/`, `registros/`: imágenes (portadas de libros, fotos de moderadores, logos de aliados, fotos de los encuentros).
-- `netlify/functions/`: `mis-reservas.js`, `exportar-usuarios.js` y `calendario.js` (entrega el .ics de "Agregar al calendario").
+- `netlify/functions/`: `mis-reservas.js`, `exportar-usuarios.js`, `inscritos.js` y `calendario.js` (entrega el .ics de "Agregar al calendario").
+- `admin/inscritos/`: lista de inscritos por sesión, solo para cuentas con rol `admin`. La alimenta `inscritos.js`, que le pide al Apps Script de reservas la acción `inscritos`. Ese script no está en el repositorio; el agregado que necesita está en `admin/inscritos/apps-script.gs` y hay que pegarlo y publicarlo como versión nueva.
 - `matias.html` (perfil del cofundador), `bases-sorteo.html`, `privacidad.html`, `sitemap.xml`, `robots.txt`, `og-image.jpg`.
 
 ### Páginas personales (todas con `noindex`)
