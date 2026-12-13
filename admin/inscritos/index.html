@@ -114,8 +114,11 @@
   .tag{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.78rem;font-weight:800;white-space:nowrap}
   .tag-pago{background:#e4efdf;color:var(--hoja)}
   .tag-inv{background:var(--ambar-suave);color:#7a4c0c}
-  .conf{font-size:.78rem;color:var(--tinta-suave);white-space:nowrap}
+  .conf{display:block;font-size:.78rem;color:var(--tinta-suave);margin-top:2px}
   .conf.err{color:var(--rojo);font-weight:700}
+  .sin-dato{font-size:.85rem;color:var(--tinta-suave)}
+  .mail-ico{display:none}
+  .mas{text-align:center;margin-top:20px}
   .vacio-ses{padding:22px 28px 26px;color:var(--tinta-suave);border-top:1px solid var(--linea);font-style:italic}
 
   /* Anteriores: plegadas */
@@ -144,18 +147,33 @@
     .marca span,.quien{display:none}
     main{padding:22px 14px 70px}
     h1{font-size:1.6rem}
-    .cifras{grid-template-columns:repeat(2,1fr)}
+    .titulo{margin-bottom:14px}
+    .sub{display:none}
+    /* Cifras en una franja compacta: lo importante es llegar rápido a la lista */
+    .cifras{grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:18px}
+    .cifra{padding:9px 8px;border-radius:12px;text-align:center}
+    .cifra b{font-size:1.2rem}
+    .cifra span{display:block;font-size:.64rem;line-height:1.2;font-weight:700}
+    .filtros{gap:10px;margin-bottom:16px}
+    .segmento{width:100%}
+    .segmento button{flex:1}
     .ses-cab{flex-direction:column;gap:12px;padding:18px 18px}
     .ses-cupo{text-align:left;flex:none;width:100%}
     .ses-acciones{padding:0 18px 12px 24px}
     .gente thead{display:none}
-    .gente tr{display:grid;grid-template-columns:30px 1fr auto;gap:2px 10px;padding:12px 18px 12px 24px;border-top:1px solid var(--linea)}
-    .gente td{border:0;padding:0 !important;width:auto !important}
-    .gente td:nth-child(1){grid-row:1 / span 4}
-    .gente td:nth-child(2){grid-column:2}
-    .gente td:nth-child(3),.gente td:nth-child(4){grid-column:2 / span 2}
-    .gente td:nth-child(5){grid-column:3;grid-row:1;text-align:right}
-    .gente td:nth-child(6){grid-column:2 / span 2}
+    /* Cada persona en dos líneas: nombre y valor arriba; WhatsApp y correo
+       abajo, como botones fáciles de tocar */
+    .gente tr{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px 10px;padding:12px 16px 12px 20px;border-top:1px solid var(--linea)}
+    .gente td{border:0;padding:0 !important;width:auto !important;font-size:.9rem}
+    .gente td:nth-child(1){grid-row:1;align-self:start;padding-top:1px !important}
+    .gente td:nth-child(2){grid-column:2;grid-row:1}
+    .gente td:nth-child(5){grid-column:3;grid-row:1;align-self:start;text-align:right}
+    .gente td:nth-child(3){grid-column:2;grid-row:2}
+    .gente td:nth-child(4){grid-column:3;grid-row:2;text-align:right}
+    .wsp{background:#e9f7ee;border-radius:999px;padding:7px 13px;min-height:36px;font-size:.88rem}
+    .mail{display:inline-flex;align-items:center;justify-content:center;width:38px;height:36px;border-radius:999px;background:var(--crema-2);text-decoration:none}
+    .mail-ico{display:inline-flex}
+    .mail-txt{display:none}
   }
 </style>
 </head>
@@ -242,6 +260,35 @@
 
   const esInvitacion = p => String(p || "").toUpperCase().indexOf("INVITACI") === 0;
 
+  // "camila rojas" o "CAMILA ROJAS" → "Camila Rojas". Si la persona ya usó
+  // mayúsculas y minúsculas se respeta tal cual ("de la Fuente", "McKay").
+  const MINUSCULAS = ["de","del","la","las","los","y","e","da","van","von"];
+  function nombreBonito(s){
+    const t = String(s || "").trim().replace(/\s+/g, " ");
+    if (!t || (t !== t.toLowerCase() && t !== t.toUpperCase())) return t;
+    return t.toLowerCase().split(" ").map((w, i) =>
+      i > 0 && MINUSCULAS.indexOf(w) !== -1 ? w : w.charAt(0).toUpperCase() + w.slice(1)
+    ).join(" ");
+  }
+
+  // El recordatorio que abre WhatsApp ya escrito, listo para enviar.
+  const DIA_LARGO = ["domingo","lunes","martes","miércoles","jueves","viernes","sábado"];
+  const MES_LARGO = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  function recordatorio(p, g){
+    const nombre = nombreBonito(p.nombre).split(" ")[0];
+    const falta = cuantoFalta(g.cuando);
+    const dia = falta === "Hoy" ? "hoy" : falta === "Mañana" ? "mañana"
+      : g.cuando ? "el " + DIA_LARGO[g.cuando.getDay()] + " " + g.cuando.getDate() + " de " + MES_LARGO[g.cuando.getMonth()] : "";
+    const hm = String(g.fecha).match(/(\d{1,2})[:.](\d{2})/);
+    const hora = hm ? " a las " + hm[1] + ":" + hm[2] : "";
+    const donde = g.lugar ? " en " + g.lugar.split("|")[0].trim() : "";
+    const que = g.fiesta
+      ? "para la " + g.club
+      : (g.libro ? "para conversar «" + g.libro + "» en " : "en ") + g.club;
+    return "¡Hola" + (nombre ? " " + nombre : "") + "! Te escribo de Matchbook para recordarte que " +
+      (dia ? dia + hora : "pronto") + " nos vemos" + donde + " " + que + ". ¡Te esperamos! 📚";
+  }
+
   // Teléfono chileno a formato de WhatsApp (569XXXXXXXX)
   function numeroWsp(tel){
     let d = String(tel || "").replace(/\D/g, "");
@@ -252,6 +299,7 @@
   }
 
   const ICO_WSP = '<svg width="16" height="16" viewBox="0 0 24 24" fill="#25D366" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.3 14.2c-.2.6-1.3 1.2-1.8 1.2-.5.1-1 .1-1.7-.1a15 15 0 0 1-1.5-.6 12 12 0 0 1-4.6-4c-.4-.5-1.1-1.5-1.1-2.9s.7-2 1-2.3c.3-.3.6-.3.8-.3h.6c.2 0 .4 0 .6.5l.9 2.1c.1.2.1.3 0 .5l-.3.5-.4.5c-.1.1-.3.3-.1.6.2.3.8 1.3 1.7 2.1 1.2 1 2.1 1.3 2.4 1.5.3.1.5.1.7-.1l.9-1.1c.2-.3.4-.2.7-.1l2 1c.3.1.5.2.5.3.1.2.1.7-.1 1.2z"/></svg>';
+  const ICO_MAIL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#13293F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>';
   const ICO_BUSCAR = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>';
   const COLORES_RESPALDO = ["#2F8CC4","#c9821f","#548f57","#9a5ba8","#c0573e","#3f7f8c"];
 
@@ -272,7 +320,8 @@
 
   // ─────────── Estado ───────────
   let SESIONES = [];          // ya agrupadas y ordenadas
-  const filtro = { texto: "", vista: "proximas", club: "" };
+  const filtro = { texto: "", vista: "proximas", club: "", todas: false };
+  const MESES_ANTERIORES = 3;   // las anteriores muestran solo los últimos meses
 
   // ─────────── Datos ───────────
   async function cargarClubes(){
@@ -352,7 +401,7 @@
     return norm([p.nombre, p.email, p.telefono, p.compra].join(" ")).indexOf(q) !== -1;
   }
 
-  function filaPersona(p, i){
+  function filaPersona(p, i, g){
     const nuevo = (Date.now() - new Date(p.marca).getTime()) < 86400000;
     const wsp = numeroWsp(p.telefono);
     const inv = esInvitacion(p.precio);
@@ -360,25 +409,32 @@
       ? '<span class="tag tag-inv" title="' + esc(p.precio) + '">Invitación</span>'
       : (p.precio ? '<span class="tag tag-pago">' + esc(p.precio) + '</span>' : "");
 
+    // La confirmación solo se muestra cuando hay algo que hacer: si se envió
+    // bien, que es lo normal, no ocupa espacio.
     let conf = "";
     const c = p.confirmacion || "";
-    if (/^enviada/i.test(c)) conf = '<span class="conf" title="' + esc(c) + '">✓ Correo enviado</span>';
-    else if (/^error/i.test(c)) conf = '<span class="conf err" title="' + esc(c) + '">⚠ Falló el correo</span>';
-    else if (/incompleta/i.test(c)) conf = '<span class="conf err" title="' + esc(c) + '">⚠ Fila incompleta</span>';
-    else if (Date.now() - new Date(p.marca).getTime() < 30 * 60000) conf = '<span class="conf">⏳ Por enviar</span>';
+    if (/^error/i.test(c)) conf = '<span class="conf err" title="' + esc(c) + '">⚠ Falló el correo de confirmación</span>';
+    else if (/incompleta/i.test(c)) conf = '<span class="conf err" title="' + esc(c) + '">⚠ Fila incompleta en la planilla</span>';
+    else if (!c && Date.now() - new Date(p.marca).getTime() < 30 * 60000) conf = '<span class="conf">⏳ Confirmación por enviar</span>';
+
+    // En sesiones próximas, WhatsApp se abre con el recordatorio ya escrito
+    const enlaceWsp = wsp ? "https://wa.me/" + wsp + (g.pasada ? "" : "?text=" + encodeURIComponent(recordatorio(p, g))) : "";
 
     return '<tr>' +
       '<td>' + (i + 1) + '</td>' +
-      '<td><span class="p-nombre">' + esc(p.nombre || "Sin nombre") + '</span>' +
+      '<td><span class="p-nombre">' + esc(nombreBonito(p.nombre) || "Sin nombre") + '</span>' +
         (nuevo ? '<span class="nuevo">NUEVO</span>' : '') +
         (p.repetido ? '<span class="repetido" title="Este correo reservó más de una vez en esta sesión">repetido</span>' : '') +
-        '<span class="p-cuando">Reservó ' + esc(haceCuanto(p.marca)) + (p.compra ? ' · ' + esc(p.compra) : '') + '</span></td>' +
+        '<span class="p-cuando">Reservó ' + esc(haceCuanto(p.marca)) + (p.compra ? ' · ' + esc(p.compra) : '') + '</span>' +
+        conf + '</td>' +
       '<td>' + (wsp
-        ? '<a class="wsp" href="https://wa.me/' + wsp + '" target="_blank" rel="noopener">' + ICO_WSP + esc(p.telefono) + '</a>'
-        : '<span class="conf">' + (esc(p.telefono) || "—") + '</span>') + '</td>' +
-      '<td>' + (p.email ? '<a class="mail" href="mailto:' + esc(p.email) + '">' + esc(p.email) + '</a>' : '—') + '</td>' +
+        ? '<a class="wsp" href="' + esc(enlaceWsp) + '" target="_blank" rel="noopener" title="' +
+            (g.pasada ? 'Abrir WhatsApp' : 'Abrir WhatsApp con un recordatorio de la sesión') + '">' + ICO_WSP + '<span>' + esc(p.telefono) + '</span></a>'
+        : '<span class="sin-dato">' + (esc(p.telefono) || "Sin teléfono") + '</span>') + '</td>' +
+      '<td>' + (p.email
+        ? '<a class="mail" href="mailto:' + esc(p.email) + '" title="' + esc(p.email) + '"><span class="mail-ico" aria-hidden="true">' + ICO_MAIL + '</span><span class="mail-txt">' + esc(p.email) + '</span></a>'
+        : '<span class="sin-dato">—</span>') + '</td>' +
       '<td>' + precio + '</td>' +
-      '<td>' + conf + '</td>' +
     '</tr>';
   }
 
@@ -413,8 +469,8 @@
           '<button class="acc" data-acc="csv" data-i="' + idx + '">⬇️ Descargar CSV</button>' +
         '</div>' +
         (gente.length
-          ? '<table class="gente"><thead><tr><th>#</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Valor</th><th>Confirmación</th></tr></thead><tbody>' +
-              gente.map(p => filaPersona(p, g.gente.indexOf(p))).join("") + '</tbody></table>'
+          ? '<table class="gente"><thead><tr><th>#</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Valor</th></tr></thead><tbody>' +
+              gente.map(p => filaPersona(p, g.gente.indexOf(p), g)).join("") + '</tbody></table>'
           : '<div class="vacio-ses">Nadie en esta sesión coincide con la búsqueda.</div>')
       : '<div class="vacio-ses">Todavía no se inscribe nadie.</div>';
 
@@ -472,6 +528,16 @@
     }
 
     let lista = enVista.filter(g => !filtro.club || claveClub(g.club) === filtro.club);
+
+    // Las anteriores crecen sin fin: por defecto solo los últimos meses.
+    // Al buscar se mira todo, para poder encontrar a alguien de hace tiempo.
+    let escondidas = 0;
+    if (filtro.vista === "anteriores" && !filtro.todas && !q) {
+      const limite = new Date(); limite.setMonth(limite.getMonth() - MESES_ANTERIORES);
+      const recientes = lista.filter(g => !g.cuando || g.cuando >= limite);
+      escondidas = lista.length - recientes.length;
+      lista = recientes;
+    }
     let tarjetas = [];
     lista.forEach(g => {
       const gente = g.gente.filter(p => coincide(p, q));
@@ -482,7 +548,13 @@
     html += tarjetas.length
       ? '<div class="sesiones">' + tarjetas.join("") + '</div>'
       : '<p class="sin-res">' + (q ? 'Nadie coincide con “' + esc(filtro.texto) + '”.' :
-          filtro.vista === "proximas" ? 'No hay sesiones próximas publicadas.' : 'Todavía no hay sesiones anteriores.') + '</p>';
+          filtro.vista === "proximas" ? 'No hay sesiones próximas publicadas.'
+          : escondidas ? 'No hubo sesiones en los últimos ' + MESES_ANTERIORES + ' meses.' : 'Todavía no hay sesiones anteriores.') + '</p>';
+
+    if (escondidas) {
+      html += '<div class="mas"><button class="acc" data-todas="1">Ver ' + escondidas +
+              (escondidas === 1 ? ' sesión más antigua' : ' sesiones más antiguas') + '</button></div>';
+    }
 
     html += '<p class="pie">Actualizado a las ' + new Date().toLocaleTimeString("es-CL", {hour:"2-digit", minute:"2-digit"}) +
             '. Los pagos se revisan en Mercado Pago: la planilla solo registra la reserva.</p>';
@@ -516,7 +588,8 @@
   app.addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
-    if (b.dataset.vista) { filtro.vista = b.dataset.vista; filtro.club = ""; pintar(); return; }
+    if (b.dataset.vista) { filtro.vista = b.dataset.vista; filtro.club = ""; filtro.todas = false; pintar(); return; }
+    if (b.dataset.todas) { filtro.todas = true; pintar(); return; }
     if (b.dataset.club !== undefined && b.classList.contains("chip")) { filtro.club = b.dataset.club; pintar(); return; }
     if (b.dataset.acc) {
       const g = SESIONES[+b.dataset.i];
