@@ -494,7 +494,8 @@
           ? '<span class="primera" title="Es su primera sesión en Matchbook: dale la bienvenida">✨ Primera vez</span>'
           : '<span class="primera" title="Su primera reserva por la web. Puede que haya venido antes de que existiera la web">✨ 1ª reserva web</span>') : '') +
         (p.repetido ? '<span class="repetido" title="Este correo reservó más de una vez en esta sesión">repetido</span>' : '') +
-        '<span class="p-cuando">Reservó ' + esc(haceCuanto(p.marca)) + (p.compra ? ' · ' + esc(p.compra) : '') + '</span>' +
+        '<span class="p-cuando">Reservó ' + esc(haceCuanto(p.marca)) + (g.fiesta && p.libro ? ' · ' + esc(p.libro) : '') +
+          (p.compra ? ' · ' + esc(p.compra) : '') + '</span>' +
         conf + '</td>' +
       '<td>' + (wsp
         ? '<a class="wsp" href="' + esc(enlaceWsp) + '" target="_blank" rel="noopener" title="' +
@@ -516,7 +517,7 @@
     const meta = [
       '<span class="cuando">📅 ' + esc(fechaVisible(g.fecha)) + '</span>',
       falta ? '<span class="pronto">' + falta + '</span>' : '',
-      g.lugar ? '<span>📍 ' + esc(g.lugar) + '</span>' : '',
+      g.lugar && !g.fiesta ? '<span>📍 ' + esc(g.lugar) + '</span>' : '',
       g.moderador ? '<span>🎙️ Modera ' + esc(g.moderador) + '</span>' : '',
       nuevos ? '<span class="nuevos-ses">✨ ' + nuevos + (nuevos === 1 ? ' viene por primera vez' : ' vienen por primera vez') + '</span>' : ''
     ].join("");
@@ -533,9 +534,12 @@
       '</span><span class="cerrar">Ocultar</span><span class="flecha">›</span></div>';
     cupo = cupo.replace(/<\/div>$/, ver + '</div>');
 
+    // En las fiestas la columna del libro trae el tipo de entrada: el título es el lugar
+    const titulo = g.fiesta ? (g.lugar.split("|")[0].trim() || "Fiesta") : (g.libro || "—");
+
     const cab = '<div class="ses-cab"><div class="ses-info">' +
         '<div class="ses-club">' + esc(g.club) + '</div>' +
-        '<div class="ses-libro">' + esc(g.libro || (g.fiesta ? "Fiesta" : "—")) + '</div>' +
+        '<div class="ses-libro">' + esc(titulo) + '</div>' +
         '<div class="ses-meta">' + meta + '</div>' +
       '</div>' + cupo + '</div>';
 
