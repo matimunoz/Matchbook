@@ -49,6 +49,11 @@
   .btn-barra{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:#fff;border-radius:999px;padding:7px 14px;font-size:.85rem;font-weight:700;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px;transition:background .15s}
   .btn-barra:hover{background:rgba(255,255,255,.2)}
   .btn-barra[disabled]{opacity:.5;cursor:default}
+  /* Actualizar: solo el símbolo, para que todo quepa en la barra del teléfono */
+  .btn-icono{width:36px;height:34px;padding:0;justify-content:center;font-size:1.15rem;line-height:1}
+  .btn-icono span{display:inline-block}
+  .btn-icono.girando span{animation:gira 1s linear infinite}
+  @keyframes gira{to{transform:rotate(360deg)}}
 
   main{max-width:1120px;margin:0 auto;padding:30px 22px 80px}
 
@@ -133,11 +138,14 @@
   .mas{text-align:center;margin-top:20px}
   .vacio-ses{padding:22px 28px 26px;color:var(--tinta-suave);border-top:1px solid var(--linea);font-style:italic}
 
-  /* Anteriores: plegadas */
-  details.sesion > summary{list-style:none;cursor:pointer}
+  /* Todas las sesiones plegadas: al tocar la tarjeta se ve quién viene */
+  details.sesion > summary{list-style:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
   details.sesion > summary::-webkit-details-marker{display:none}
-  details.sesion .flecha{transition:transform .2s;display:inline-block;margin-left:4px}
-  details.sesion[open] .flecha{transform:rotate(90deg)}
+  details.sesion > summary:hover .ses-cab{background:#fffaf0}
+  .ver-lista{display:inline-flex;align-items:center;gap:4px;margin-top:10px;font-size:.82rem;font-weight:800;color:var(--c)}
+  .ver-lista .flecha{transition:transform .2s;display:inline-block;font-size:1.05rem;line-height:1}
+  details.sesion[open] .ver-lista .flecha{transform:rotate(90deg)}
+  details.sesion[open] .ver-lista .abrir,details.sesion:not([open]) .ver-lista .cerrar{display:none}
 
   /* ── Estados ── */
   .estado{max-width:440px;margin:70px auto;text-align:center;background:var(--papel);border:1px solid var(--linea);border-radius:24px;padding:40px 32px}
@@ -157,9 +165,8 @@
   @media (max-width:760px){
     .barra-in{padding:12px 16px}
     .marca span,.quien{display:none}
-    /* Con sesión iniciada hay tres botones: en el teléfono el logo va solo */
-    .con-sesion .marca b{display:none}
     .btn-barra{padding:7px 12px}
+    .btn-icono{padding:0}
     main{padding:22px 14px 70px}
     h1{font-size:1.6rem}
     .titulo{margin-bottom:14px}
@@ -202,7 +209,7 @@
     </a>
     <div class="barra-der">
       <span class="quien" id="quien"></span>
-      <button class="btn-barra" id="btnActualizar" hidden>↻ Actualizar</button>
+      <button class="btn-barra btn-icono" id="btnActualizar" title="Actualizar" aria-label="Actualizar" hidden><span aria-hidden="true">↻</span></button>
       <a class="btn-barra" href="/admin/">Panel</a>
       <button class="btn-barra" id="btnSalir" hidden>Salir</button>
     </div>
@@ -359,6 +366,7 @@
   let HAY_HISTORICO = false;  // si el script mandó quiénes venían antes de la web
   const filtro = { texto: "", vista: "proximas", club: "", todas: false };
   const MESES_ANTERIORES = 3;   // las anteriores muestran solo los últimos meses
+  const abiertas = new Set();   // sesiones desplegadas: siguen abiertas al buscar o actualizar
 
   // ─────────── Datos ───────────
   async function cargarClubes(){
@@ -513,14 +521,20 @@
       nuevos ? '<span class="nuevos-ses">✨ ' + nuevos + (nuevos === 1 ? ' viene por primera vez' : ' vienen por primera vez') + '</span>' : ''
     ].join("");
 
-    const cupo = g.cupos
+    let cupo = g.cupos
       ? '<div class="ses-cupo' + (lleno ? ' lleno' : '') + '"><b>' + n + '<small> / ' + g.cupos + '</small></b>' +
           '<div class="lbl">' + (lleno ? 'Sesión llena' : (g.cupos - n) + (g.cupos - n === 1 ? ' cupo libre' : ' cupos libres')) + '</div>' +
           '<div class="barra-cupo"><i style="width:' + pct + '%"></i></div></div>'
       : '<div class="ses-cupo"><b>' + n + '</b><div class="lbl">' + (n === 1 ? 'inscrito' : 'inscritos') + '</div></div>';
 
+    // Bajo la barra de cupos: avisa que la tarjeta se despliega
+    const ver = filtro.texto ? '' : '<div class="ver-lista"><span class="abrir">' +
+      (n ? (n === 1 ? 'Ver inscrito' : 'Ver los ' + n + ' inscritos') : 'Ver detalle') +
+      '</span><span class="cerrar">Ocultar</span><span class="flecha">›</span></div>';
+    cupo = cupo.replace(/<\/div>$/, ver + '</div>');
+
     const cab = '<div class="ses-cab"><div class="ses-info">' +
-        '<div class="ses-club">' + esc(g.club) + (g.pasada ? ' <span class="flecha">›</span>' : '') + '</div>' +
+        '<div class="ses-club">' + esc(g.club) + '</div>' +
         '<div class="ses-libro">' + esc(g.libro || (g.fiesta ? "Fiesta" : "—")) + '</div>' +
         '<div class="ses-meta">' + meta + '</div>' +
       '</div>' + cupo + '</div>';
@@ -542,9 +556,11 @@
         '<div class="vacio-ses">Todavía no se inscribe nadie.</div>';
 
     const estilo = ' style="--c:' + esc(g.color) + ';animation-delay:' + Math.min(idx, 10) * 0.04 + 's"';
-    return g.pasada && !filtro.texto
-      ? '<details class="sesion"' + estilo + '><summary>' + cab + '</summary>' + cuerpo + '</details>'
-      : '<section class="sesion"' + estilo + '>' + cab + cuerpo + '</section>';
+    // Plegadas hasta tocarlas. Al buscar se abren todas para ver quién coincide.
+    return filtro.texto
+      ? '<section class="sesion"' + estilo + '>' + cab + cuerpo + '</section>'
+      : '<details class="sesion" data-clave="' + esc(g.clave) + '"' + (abiertas.has(g.clave) ? ' open' : '') + estilo +
+          '><summary>' + cab + '</summary>' + cuerpo + '</details>';
   }
 
   let yaPinto = false;
@@ -652,6 +668,12 @@
   app.addEventListener("input", e => {
     if (e.target.id === "q") { filtro.texto = e.target.value; pintar(); }
   });
+  // "toggle" no burbujea: se escucha en captura
+  app.addEventListener("toggle", e => {
+    const d = e.target;
+    if (!d.matches || !d.matches("details.sesion")) return;
+    if (d.open) abiertas.add(d.dataset.clave); else abiertas.delete(d.dataset.clave);
+  }, true);
   app.addEventListener("click", e => {
     const b = e.target.closest("button");
     if (!b) return;
@@ -702,7 +724,7 @@
       return;
     }
     if (!SESIONES.length) cargando();
-    btnAct.disabled = true; btnAct.textContent = "↻ Cargando…";
+    btnAct.disabled = true; btnAct.classList.add("girando");
     try {
       const [clubes, datos] = await Promise.all([cargarClubes(), pedirInscritos()]);
       SESIONES = agrupar(datos.filas, clubes, datos.historico);
@@ -711,7 +733,7 @@
       if (e.status === 403) pantalla("🚪", "Solo para administradores", esc(e.message) + " Si deberías tener acceso, pide que le asignen el rol admin a tu cuenta en Netlify.");
       else pantalla("📭", "No pudimos cargar la lista", esc(e.message), "Reintentar", cargar);
     } finally {
-      btnAct.disabled = false; btnAct.textContent = "↻ Actualizar";
+      btnAct.disabled = false; btnAct.classList.remove("girando");
     }
   }
 
