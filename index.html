@@ -1172,6 +1172,7 @@
 <script>
   // El contenido se carga desde content/datos.json (editable en /admin)
   let CLUBS = [];
+  let TODOS_CLUBS = [];
   let CONTENT = {};
   let activeModalClubId = null;
   let USUARIO = null;   // sesión de Netlify Identity (ver bloque al final del archivo)
@@ -1400,7 +1401,9 @@
     // Asigna ids automáticos a clubes y sesiones (el admin no los maneja).
     // Los cupos parten en 0 tomados hasta que llegan los datos en vivo, y las
     // sesiones que ya pasaron se esconden solas.
-    CLUBS = (CONTENT.clubs||[]).map((c,ci)=>({
+    // TODOS_CLUBS guarda también los ocultos, para colores y autores del historial;
+    // CLUBS es lo que se muestra y se puede reservar.
+    TODOS_CLUBS = (CONTENT.clubs||[]).map((c,ci)=>({
       ...c, id:"c"+ci,
       sesiones:(c.sesiones||[]).map((s,si)=>({
         ...s, id:ci+"-"+si,
@@ -1408,6 +1411,7 @@
         cuposTomados: Number(s.cuposTomados) || 0,
       })).filter(s=>!yaPaso(s))
     }));
+    CLUBS = TODOS_CLUBS.filter(c => !c.oculto);
     applyTextos();
     renderStats();
     renderClubs();
@@ -2340,12 +2344,12 @@
     if(corte > 0) return base.slice(corte + 3).trim();
 
     const t = String(x.libro || "").trim().toLowerCase();
-    const c = CLUBS.find(function(k){ return String(k.titulo || "").trim().toLowerCase() === t; });
+    const c = TODOS_CLUBS.find(function(k){ return String(k.titulo || "").trim().toLowerCase() === t; });
     return (c && c.autor) ? String(c.autor).trim() : "";
   }
 
   function colorClub(nombre){
-    const c = CLUBS.find(function(x){ return x.club === nombre; });
+    const c = TODOS_CLUBS.find(function(x){ return x.club === nombre; });
     return (c && c.color) ? c.color : "var(--hoja)";
   }
 

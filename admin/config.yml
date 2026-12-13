@@ -46,6 +46,7 @@ collections:
             label_singular: "Club"
             summary: "{{fields.club}} · {{fields.titulo}}"
             fields:
+              - { label: "Ocultar este club", name: "oculto", widget: "boolean", default: false, required: false, hint: "Actívalo si el club no está funcionando por ahora: deja de verse en el sitio, pero se guarda todo lo que tiene. Desactívalo para que vuelva a aparecer." }
               - { label: "Nombre del club", name: "club", widget: "string", hint: "Ej: Exploración Literaria, Books Up, El Viaje del Héroe" }
               - { label: "Color del club", name: "color", widget: "color", enableAlpha: false, hint: "Color que identifica al club en su tarjeta (cabecera, nombre y borde)." }
               - { label: "Título del libro", name: "titulo", widget: "string" }
