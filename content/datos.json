@@ -23,6 +23,7 @@
     {
       "autor": "Pearl S. Buck",
       "color": "#2F8CC4",
+      "oculto": true,
       "precio": 5000,
       "sesiones": [
         {
