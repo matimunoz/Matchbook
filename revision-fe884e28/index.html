@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mi consulta 🗓️</title>
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#EBF5ED">
+
+<style>
+  :root {
+    color-scheme: only light;
+    --bg: #EBF5ED; --card: #FFFFFF;
+    --g1: #2A5040; --g2: #45856A; --g3: #78B896; --g4: #C0DECA; --g5: #EAF5EE;
+    --t1: #1C3A2C; --t2: #466355; --t3: #8AADA0;
+    --rojo: #B5543F; --rojo-suave: #FBEDE8;
+    --ambar: #A8722A; --ambar-suave: #FBF1DF;
+    --shadow: 0 6px 32px rgba(42,80,64,.12);
+    --r: 18px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  [hidden] { display: none !important; }
+  button, input, select { font: inherit; color: inherit; }
+
+  body {
+    background: var(--bg);
+    font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+    min-height: 100vh; color: var(--t1);
+    padding: 34px 16px calc(90px + env(safe-area-inset-bottom));
+  }
+  .wrap { max-width: 520px; margin: 0 auto; }
+
+  /* ── Encabezado ── */
+  .header { text-align: center; margin-bottom: 18px; }
+  .header-deco { font-size: 1.9rem; display: block; margin-bottom: 8px; }
+  .header h1 {
+    font-family: Georgia, 'Times New Roman', serif;
+    font-size: 1.8rem; font-weight: normal; color: var(--g1); margin-bottom: 6px;
+  }
+  .header p { font-size: .82rem; color: var(--t3); }
+
+  /* ── Semana ── */
+  .semana {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+  .semana-txt { flex: 1; text-align: center; }
+  .semana-txt b { display: block; font-size: .95rem; color: var(--g1); }
+  .semana-txt span { font-size: .74rem; color: var(--t3); }
+  .flecha {
+    width: 40px; height: 40px; flex-shrink: 0; border-radius: 50%;
+    border: 1.5px solid var(--g4); background: var(--card); color: var(--g2);
+    font-size: 1.2rem; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .flecha:active { background: var(--g5); }
+  .ir-hoy {
+    border: 0; background: none; color: var(--g2); font-weight: 700;
+    font-size: .74rem; text-decoration: underline; cursor: pointer; padding: 0;
+  }
+
+  /* ── Resumen de la semana ── */
+  .resumen {
+    background: linear-gradient(145deg, var(--g1) 0%, var(--g2) 130%);
+    color: #fff; border-radius: var(--r);
+    padding: 20px 22px; margin-bottom: 16px;
+    box-shadow: var(--shadow); text-align: center;
+  }
+  .resumen-lbl { font-size: .7rem; letter-spacing: .1em; text-transform: uppercase; opacity: .8; }
+  .resumen-monto { font-family: Georgia, serif; font-size: 2.3rem; line-height: 1.15; margin: 4px 0 6px; }
+  .resumen-det { font-size: .8rem; opacity: .9; }
+  .resumen-dias { display: flex; margin-top: 14px; border-top: 1px solid rgba(255,255,255,.2); padding-top: 12px; }
+  .resumen-dias div { flex: 1; }
+  .resumen-dias div + div { border-left: 1px solid rgba(255,255,255,.2); }
+  .resumen-dias b { display: block; font-family: Georgia, serif; font-size: 1.15rem; font-weight: normal; }
+  .resumen-dias span { font-size: .7rem; opacity: .8; }
+
+  /* ── Día ── */
+  .dia {
+    background: var(--card); border: 1.5px solid var(--g4);
+    border-radius: var(--r); box-shadow: var(--shadow);
+    margin-bottom: 14px; overflow: hidden;
+  }
+  .dia.hoy { border-color: var(--g3); }
+  .dia-cab { display: flex; align-items: center; gap: 10px; padding: 15px 18px 12px; }
+  .dia-nombre { flex: 1; min-width: 0; }
+  .dia-nombre b { font-family: Georgia, serif; font-size: 1.15rem; font-weight: normal; color: var(--g1); }
+  .chip-hoy {
+    display: inline-block; margin-left: 6px; vertical-align: 2px;
+    background: var(--g2); color: #fff; border-radius: 50px;
+    padding: 2px 8px; font-size: .6rem; font-weight: 700; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .dia-nombre .dia-det { display: block; font-size: .76rem; color: var(--t3); margin-top: 2px; }
+  .dia-monto { text-align: right; flex-shrink: 0; }
+  .dia-monto b { display: block; font-family: Georgia, serif; font-size: 1.2rem; font-weight: normal; color: var(--g2); }
+  .dia-monto span { font-size: .7rem; color: var(--t3); }
+
+  .cita { border-top: 1px solid var(--g5); }
+  .cita-fila {
+    display: flex; align-items: center; gap: 12px; width: 100%;
+    padding: 12px 18px; background: none; border: 0; text-align: left;
+    cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .cita-fila:active { background: var(--g5); }
+  .cita.abierta .cita-fila { background: var(--g5); }
+  .hora { width: 46px; flex-shrink: 0; font-size: .84rem; font-weight: 700; color: var(--g2); font-variant-numeric: tabular-nums; }
+  .quien { flex: 1; min-width: 0; }
+  .quien b { display: block; font-size: .95rem; font-weight: 600; color: var(--t1); overflow-wrap: anywhere; }
+  .quien .det { display: block; font-size: .74rem; color: var(--t3); margin-top: 1px; }
+  .precio { flex-shrink: 0; font-size: .9rem; font-weight: 600; color: var(--t2); font-variant-numeric: tabular-nums; }
+
+  .tag {
+    display: inline-block; border-radius: 50px; padding: 1px 8px; margin-left: 6px;
+    font-size: .64rem; font-weight: 700; vertical-align: 1px;
+  }
+  .tag-movida { background: var(--ambar-suave); color: var(--ambar); }
+  .tag-cancela { background: var(--rojo-suave); color: var(--rojo); }
+
+  /* Canceladas y reagendadas a otro día: quedan a la vista, pero no suman */
+  .cita.cancelada .quien b, .cita.cancelada .precio,
+  .cita.fantasma .quien b { text-decoration: line-through; color: var(--t3); }
+  .cita.cancelada .hora, .cita.fantasma .hora { color: var(--t3); }
+  .cita.fantasma .cita-fila { cursor: default; }
+
+  .acciones { display: none; gap: 8px; flex-wrap: wrap; padding: 2px 18px 14px 76px; background: var(--g5); }
+  .cita.abierta .acciones { display: flex; }
+  .acc {
+    border: 1.5px solid var(--g4); background: var(--card); border-radius: 50px;
+    padding: 7px 13px; font-size: .8rem; font-weight: 600; color: var(--t2); cursor: pointer;
+  }
+  .acc:active { background: var(--g5); }
+  .acc.peligro { color: var(--rojo); border-color: #EFCFC6; }
+
+  .vacio { padding: 6px 18px 14px; font-size: .84rem; color: var(--t3); font-style: italic; }
+  .agregar {
+    display: block; width: calc(100% - 28px); margin: 4px 14px 14px;
+    border: 1.5px dashed var(--g3); background: none; border-radius: 14px;
+    padding: 11px; color: var(--g2); font-weight: 700; font-size: .88rem; cursor: pointer;
+  }
+  .agregar:active { background: var(--g5); }
+
+  /* ── Mes y respaldo ── */
+  .caja {
+    background: var(--card); border: 1.5px dashed var(--g4);
+    border-radius: var(--r); padding: 16px 18px; margin-bottom: 14px;
+  }
+  .caja h2 { font-family: Georgia, serif; font-size: 1.05rem; font-weight: normal; color: var(--g1); margin-bottom: 8px; }
+  .caja p { font-size: .84rem; line-height: 1.55; color: var(--t2); }
+  .caja p + p { margin-top: 6px; }
+  .mes-fila { display: flex; justify-content: space-between; gap: 10px; font-size: .88rem; color: var(--t2); padding: 3px 0; }
+  .mes-fila b { color: var(--g1); font-variant-numeric: tabular-nums; }
+  .mes-fila.total { border-top: 1px solid var(--g4); margin-top: 5px; padding-top: 8px; }
+  .mes-fila.total b { color: var(--g2); font-size: 1rem; }
+  .botones { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .nota-resp { font-size: .74rem !important; color: var(--t3) !important; margin-top: 8px !important; }
+  .nota-resp.alerta { color: var(--ambar) !important; font-weight: 600; }
+
+  /* ── Hoja para agregar, editar o reagendar ── */
+  .velo {
+    position: fixed; inset: 0; z-index: 80; background: rgba(28,58,44,.35);
+    display: flex; align-items: flex-end; justify-content: center;
+    animation: aparece .2s ease both;
+  }
+  @keyframes aparece { from { opacity: 0; } }
+  .hoja {
+    width: 100%; max-width: 520px; background: var(--card);
+    border-radius: 22px 22px 0 0; padding: 20px 20px calc(20px + env(safe-area-inset-bottom));
+    max-height: 92vh; overflow-y: auto;
+    animation: sube .25s cubic-bezier(.22,1,.36,1) both;
+  }
+  @keyframes sube { from { transform: translateY(40px); } }
+  .hoja h3 { font-family: Georgia, serif; font-weight: normal; font-size: 1.25rem; color: var(--g1); margin-bottom: 2px; }
+  .hoja .hoja-sub { font-size: .8rem; color: var(--t3); margin-bottom: 14px; }
+  .campo { display: block; margin-bottom: 12px; }
+  .campo > span { display: block; font-size: .7rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; color: var(--t2); margin-bottom: 5px; }
+  .campo input, .campo select {
+    width: 100%; border: 1.5px solid var(--g4); border-radius: 12px;
+    padding: 11px 13px; font-size: 1rem; background: #fff; outline: none;
+    -webkit-appearance: none; appearance: none;
+  }
+  .campo input:focus, .campo select:focus { border-color: var(--g3); box-shadow: 0 0 0 3px var(--g5); }
+  .dos { display: flex; gap: 10px; }
+  .dos .campo { flex: 1; min-width: 0; }
+  .hoja-botones { display: flex; gap: 10px; margin-top: 6px; }
+  .btn {
+    flex: 1; border: 0; border-radius: 14px; padding: 13px; font-weight: 700; font-size: .95rem; cursor: pointer;
+  }
+  .btn-prim { background: var(--g2); color: #fff; }
+  .btn-prim:active { background: var(--g1); }
+  .btn-sec { background: var(--g5); color: var(--t2); }
+
+  .aviso {
+    position: fixed; left: 50%; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 90;
+    transform: translateX(-50%) translateY(10px); opacity: 0; pointer-events: none;
+    background: var(--g1); color: #fff; border-radius: 50px; padding: 10px 18px;
+    font-size: .86rem; font-weight: 600; transition: all .25s; white-space: nowrap;
+  }
+  .aviso.ver { opacity: 1; transform: translateX(-50%); }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="header">
+    <span class="header-deco">🗓️</span>
+    <h1>Mi consulta</h1>
+    <p>tus pacientes de lunes y viernes</p>
+  </header>
+
+  <div class="semana">
+    <button class="flecha" id="antes" aria-label="Semana anterior">‹</button>
+    <div class="semana-txt" id="semanaTxt"></div>
+    <button class="flecha" id="despues" aria-label="Semana siguiente">›</button>
+  </div>
+
+  <main id="app"></main>
+
+  <section class="caja" id="mes"></section>
+
+  <section class="caja">
+    <h2>Tus datos</h2>
+    <p>Todo lo que anotas aquí se guarda solo en este teléfono: no lo ve nadie más.</p>
+    <p>Si cambias de teléfono o de navegador se pierde, así que respalda de vez en cuando y guarda el archivo en tu correo o en Drive.</p>
+    <div class="botones">
+      <button class="acc" id="respaldar">💾 Respaldar</button>
+      <button class="acc" id="restaurar">📂 Restaurar un respaldo</button>
+      <input type="file" id="archivo" accept=".json,application/json" hidden>
+    </div>
+    <p class="nota-resp" id="notaResp"></p>
+  </section>
+
+  <div class="foot-amor">te amo 💚</div>
+</div>
+
+<div class="aviso" id="aviso"></div>
+
+<script src="ajustes.js"></script>
+<script>
+(function () {
+  "use strict";
+
+  // ─────────── Guardado (solo en este teléfono) ───────────
+  const CLAVE = "alyn_consulta";
+  const CLAVE_RESP = "alyn_consulta_respaldo";
+
+  function leer() {
+    try {
+      const d = JSON.parse(localStorage.getItem(CLAVE));
+      if (d && Array.isArray(d.citas)) return d;
+    } catch (e) {}
+    return { citas: [] };
+  }
+  let datos = leer();
+  function guardar() { localStorage.setItem(CLAVE, JSON.stringify(datos)); }
+
+  // ─────────── Utilidades ───────────
+  const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
+    ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+  const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
+    .toLowerCase().replace(/\s+/g, " ").trim();
+  const clp = n => "$" + Math.round(n || 0).toLocaleString("es-CL");
+  const soloNum = s => { const d = String(s || "").replace(/\D/g, ""); return d ? +d : 0; };
+  const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  const DIA = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
+  const DIA_C = ["dom","lun","mar","mié","jue","vie","sáb"];
+  const MES = ["enero","febrero","marzo","abril","mayo","junio","julio","agosto","septiembre","octubre","noviembre","diciembre"];
+  const MES_C = ["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+
+  // Fechas como "2026-12-14", en hora local
+  const clave = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+  const deClave = k => { const [a, m, d] = k.split("-").map(Number); return new Date(a, m - 1, d); };
+  const sumarDias = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+  const lunesDe = d => sumarDias(d, -((d.getDay() + 6) % 7));
+  const hoy = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const fechaCorta = k => { const d = deClave(k); return DIA_C[d.getDay()] + " " + d.getDate() + " " + MES_C[d.getMonth()]; };
+
+  // Días de atención en el orden de la semana (lunes primero)
+  const DIAS = CONSULTA.dias.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
+  const fechaDeDia = (lunes, dia) => sumarDias(lunes, (dia + 6) % 7);
+
+  const cuenta = c => c.estado !== "cancelada";
+  const citasDe = k => datos.citas.filter(c => c.fecha === k)
+    .sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99"));
+
+  function aviso(txt) {
+    const a = document.getElementById("aviso");
+    a.textContent = txt; a.classList.add("ver");
+    clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), 2000);
+  }
+
+  // Pacientes que ya anotó, con el último precio que les cobró
+  function pacientes() {
+    const p = {};
+    datos.citas.slice().sort((a, b) => (a.creada || 0) - (b.creada || 0))
+      .forEach(c => { p[norm(c.nombre)] = { nombre: c.nombre, precio: c.precio }; });
+    return p;
+  }
+  function ultimoPrecio() {
+    const ult = datos.citas.slice().sort((a, b) => (b.creada || 0) - (a.creada || 0))[0];
+    return ult ? ult.precio : CONSULTA.precioInicial;
+  }
+
+  // ─────────── Estado ───────────
+  let lunes = lunesDe(hoy());
+  // Si esta semana ya pasaron todos sus días de atención, se abre la siguiente
+  if (clave(fechaDeDia(lunes, DIAS[DIAS.length - 1])) < clave(hoy())) lunes = sumarDias(lunes, 7);
+  let abierta = null;   // id de la cita con las acciones a la vista
+
+  // ─────────── Pintar ───────────
+  function pintar() {
+    const kHoy = clave(hoy());
+    const kLunes = clave(lunes);
+    const viernes = sumarDias(lunes, 4);
+    const esEsta = kLunes === clave(lunesDe(hoy()));
+    document.getElementById("semanaTxt").innerHTML =
+      '<b>' + (esEsta ? "Esta semana" : kLunes === clave(sumarDias(lunesDe(hoy()), 7)) ? "Próxima semana" : "Semana del " + lunes.getDate() + " " + MES_C[lunes.getMonth()]) + '</b>' +
+      '<span>' + lunes.getDate() + (lunes.getMonth() !== viernes.getMonth() ? " de " + MES[lunes.getMonth()] : "") +
+        " al " + viernes.getDate() + " de " + MES[viernes.getMonth()] + '</span>' +
+      (esEsta ? "" : ' · <button class="ir-hoy" id="irHoy">volver a hoy</button>');
+
+    let totalSem = 0, pacSem = 0, cancSem = 0;
+    const resumenDias = [];
+    let html = "";
+
+    DIAS.forEach(dia => {
+      const f = fechaDeDia(lunes, dia), k = clave(f);
+      const todas = citasDe(k);
+      const activas = todas.filter(cuenta);
+      const canceladas = todas.filter(c => !cuenta(c));
+      // Reagendadas desde este día a otro: se ven tachadas para no perderles la pista
+      const idas = datos.citas.filter(c => c.movidaDe === k && c.fecha !== k);
+      const monto = activas.reduce((a, c) => a + c.precio, 0);
+      totalSem += monto; pacSem += activas.length; cancSem += canceladas.length;
+      resumenDias.push({ dia, n: activas.length, monto });
+
+      const filas =
+        activas.map(c => filaCita(c)).join("") +
+        idas.map(c => filaIda(c)).join("") +
+        canceladas.map(c => filaCita(c)).join("");
+
+      html += '<section class="dia' + (k === kHoy ? " hoy" : "") + '">' +
+        '<div class="dia-cab">' +
+          '<div class="dia-nombre"><b>' + DIA[dia] + ' ' + f.getDate() + '</b>' +
+            (k === kHoy ? '<span class="chip-hoy">Hoy</span>' : '') +
+            '<span class="dia-det">' + f.getDate() + ' de ' + MES[f.getMonth()] + ' · ' +
+              (activas.length ? activas.length + (activas.length === 1 ? " paciente" : " pacientes") : "sin pacientes") + '</span></div>' +
+          '<div class="dia-monto"><b>' + clp(monto) + '</b><span>' + (k < kHoy ? "recaudado" : "por recaudar") + '</span></div>' +
+        '</div>' +
+        (filas || '<p class="vacio">Todavía no hay nadie agendado.</p>') +
+        '<button class="agregar" data-agregar="' + k + '">+ Agregar paciente</button>' +
+      '</section>';
+    });
+
+    const lblSem = clave(fechaDeDia(lunes, DIAS[DIAS.length - 1])) < kHoy ? "Recaudaste esta semana" :
+                   kLunes > kHoy ? "Deberías recaudar esa semana" : "Deberías recaudar esta semana";
+    document.getElementById("app").innerHTML =
+      '<div class="resumen">' +
+        '<div class="resumen-lbl">' + lblSem + '</div>' +
+        '<div class="resumen-monto">' + clp(totalSem) + '</div>' +
+        '<div class="resumen-det">' + pacSem + (pacSem === 1 ? " paciente" : " pacientes") +
+          (cancSem ? " · " + cancSem + (cancSem === 1 ? " canceló" : " cancelaron") : "") + '</div>' +
+        '<div class="resumen-dias">' + resumenDias.map(r =>
+          '<div><b>' + clp(r.monto) + '</b><span>' + DIA[r.dia].toLowerCase() + ' · ' + r.n + '</span></div>').join("") + '</div>' +
+      '</div>' + html;
+
+    pintarMes();
+    pintarRespaldo();
+  }
+
+  function filaCita(c) {
+    const cancelada = !cuenta(c);
+    const det = [
+      c.movidaDe && !cancelada ? '<span class="tag tag-movida">reagendada · era ' + esc(fechaCorta(c.movidaDe)) + '</span>' : "",
+      cancelada ? '<span class="tag tag-cancela">canceló</span>' : ""
+    ].join("");
+    const acciones = cancelada
+      ? '<button class="acc" data-acc="volver">↩︎ Sí viene</button>' +
+        '<button class="acc" data-acc="reagendar">🔁 Reagendar</button>' +
+        '<button class="acc peligro" data-acc="borrar">Borrar</button>'
+      : '<button class="acc" data-acc="cancelar">✕ Canceló</button>' +
+        '<button class="acc" data-acc="reagendar">🔁 Reagendar</button>' +
+        '<button class="acc" data-acc="editar">✎ Editar</button>' +
+        '<button class="acc peligro" data-acc="borrar">Borrar</button>';
+    return '<div class="cita' + (cancelada ? " cancelada" : "") + (abierta === c.id ? " abierta" : "") + '" data-id="' + c.id + '">' +
+      '<button class="cita-fila">' +
+        '<span class="hora">' + esc(c.hora || "—") + '</span>' +
+        '<span class="quien"><b>' + esc(c.nombre) + det + '</b>' + (c.nota ? '<span class="det">' + esc(c.nota) + '</span>' : '') + '</span>' +
+        '<span class="precio">' + clp(c.precio) + '</span>' +
+      '</button>' +
+      '<div class="acciones">' + acciones + '</div>' +
+    '</div>';
+  }
+
+  function filaIda(c) {
+    return '<div class="cita fantasma"><div class="cita-fila">' +
+      '<span class="hora">' + esc(c.horaAntes || "—") + '</span>' +
+      '<span class="quien"><b>' + esc(c.nombre) + '</b><span class="det">Reagendó al ' + esc(fechaCorta(c.fecha)) + (c.hora ? ', ' + esc(c.hora) : '') + '</span></span>' +
+      '<span class="precio"></span>' +
+    '</div></div>';
+  }
+
+  // Lo del mes de la semana que se está mirando
+  function pintarMes() {
+    const m = fechaDeDia(lunes, DIAS[0]);
+    const pref = clave(m).slice(0, 8);   // "2026-12-"
+    const kHoy = clave(hoy());
+    const delMes = datos.citas.filter(c => c.fecha.indexOf(pref) === 0 && cuenta(c));
+    const hecho = delMes.filter(c => c.fecha <= kHoy);
+    const falta = delMes.filter(c => c.fecha > kHoy);
+    const suma = l => l.reduce((a, c) => a + c.precio, 0);
+    const nom = MES[m.getMonth()].charAt(0).toUpperCase() + MES[m.getMonth()].slice(1);
+    const fila = (txt, l) => '<div class="mes-fila"><span>' + txt + ' · ' + l.length + (l.length === 1 ? " sesión" : " sesiones") + '</span><b>' + clp(suma(l)) + '</b></div>';
+    document.getElementById("mes").innerHTML =
+      '<h2>' + nom + ' completo</h2>' +
+      (delMes.length
+        ? (hecho.length ? fila("Ya atendidas", hecho) : "") +
+          (falta.length ? fila("Agendadas", falta) : "") +
+          '<div class="mes-fila total"><span>Total del mes</span><b>' + clp(suma(delMes)) + '</b></div>'
+        : '<p>Todavía no hay pacientes anotados en ' + MES[m.getMonth()] + '.</p>');
+  }
+
+  function pintarRespaldo() {
+    const n = document.getElementById("notaResp");
+    const t = +localStorage.getItem(CLAVE_RESP) || 0;
+    if (!datos.citas.length) { n.textContent = ""; return; }
+    if (!t) { n.textContent = "Todavía no has hecho ningún respaldo."; n.classList.add("alerta"); return; }
+    const dias = Math.floor((Date.now() - t) / 86400000);
+    n.textContent = "Último respaldo: " + (dias === 0 ? "hoy" : dias === 1 ? "ayer" : "hace " + dias + " días") + ".";
+    n.classList.toggle("alerta", dias >= 30);
+  }
+
+  // ─────────── Hoja para agregar / editar / reagendar ───────────
+  // Fechas de atención desde dos semanas atrás hasta las que diga ajustes.js
+  function opcionesFecha(actual) {
+    const ks = [];
+    const ini = sumarDias(lunesDe(hoy()), -14);
+    for (let w = 0; w < CONSULTA.semanasParaReagendar + 2; w++) {
+      DIAS.forEach(d => ks.push(clave(fechaDeDia(sumarDias(ini, w * 7), d))));
+    }
+    if (actual && ks.indexOf(actual) === -1) ks.push(actual);
+    ks.sort();
+    const kHoy = clave(hoy());
+    return ks.map(k => '<option value="' + k + '"' + (k === actual ? " selected" : "") + '>' +
+      fechaCorta(k) + (k === kHoy ? " (hoy)" : "") + '</option>').join("");
+  }
+
+  function abrirHoja(modo, c, fecha) {
+    // modo: "nueva" (en la fecha dada), "editar" o "reagendar"
+    const pac = pacientes();
+    const reag = modo === "reagendar";
+    const titulo = modo === "nueva" ? "Agregar paciente" : reag ? "Reagendar a " + c.nombre : "Editar";
+    const sub = modo === "nueva" ? DIA[deClave(fecha).getDay()] + " " + deClave(fecha).getDate() + " de " + MES[deClave(fecha).getMonth()]
+              : reag ? "Hoy está el " + fechaCorta(c.fecha) + (c.hora ? " a las " + c.hora : "") : c.nombre;
+    const velo = document.createElement("div");
+    velo.className = "velo";
+    velo.innerHTML =
+      '<form class="hoja" autocomplete="off">' +
+        '<h3>' + esc(titulo) + '</h3><p class="hoja-sub">' + esc(sub) + '</p>' +
+        (reag ? "" :
+          '<label class="campo"><span>Paciente</span><input name="nombre" list="lista-pac" required value="' + esc(c ? c.nombre : "") + '" placeholder="Nombre">' +
+          '<datalist id="lista-pac">' + Object.values(pac).map(p => '<option value="' + esc(p.nombre) + '">').join("") + '</datalist></label>') +
+        '<div class="dos">' +
+          (modo === "nueva" ? "" : '<label class="campo"><span>Día</span><select name="fecha">' + opcionesFecha(c.fecha) + '</select></label>') +
+          '<label class="campo"><span>Hora</span><input name="hora" type="time" value="' + esc(c ? c.hora || "" : "") + '"></label>' +
+          (reag ? "" : '<label class="campo"><span>Valor</span><input name="precio" inputmode="numeric" required value="' + clp(c ? c.precio : ultimoPrecio()) + '"></label>') +
+        '</div>' +
+        (reag ? "" : '<label class="campo"><span>Nota (opcional)</span><input name="nota" value="' + esc(c ? c.nota || "" : "") + '" placeholder="Ej. evaluación, a domicilio"></label>') +
+        '<div class="hoja-botones">' +
+          '<button type="button" class="btn btn-sec" data-cerrar>Cancelar</button>' +
+          '<button type="submit" class="btn btn-prim">' + (reag ? "Reagendar" : "Guardar") + '</button>' +
+        '</div>' +
+      '</form>';
+    document.body.appendChild(velo);
+    const form = velo.querySelector("form");
+    const cerrar = () => velo.remove();
+    velo.addEventListener("click", e => { if (e.target === velo || e.target.hasAttribute("data-cerrar")) cerrar(); });
+
+    // Al elegir un paciente conocido se pone su precio, si no se tocó a mano
+    const inPrecio = form.precio, inNombre = form.nombre;
+    let precioTocado = modo !== "nueva";
+    if (inPrecio) {
+      inPrecio.addEventListener("input", () => { precioTocado = true; });
+      inPrecio.addEventListener("blur", () => { const n = soloNum(inPrecio.value); inPrecio.value = n ? clp(n) : ""; });
+      inPrecio.addEventListener("focus", () => inPrecio.select());
+    }
+    if (inNombre) {
+      inNombre.addEventListener("input", () => {
+        const p = pac[norm(inNombre.value)];
+        if (p && !precioTocado) inPrecio.value = clp(p.precio);
+      });
+      if (modo === "nueva") setTimeout(() => inNombre.focus(), 250);
+    }
+
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const hora = form.hora.value;
+      const nuevaFecha = form.fecha ? form.fecha.value : fecha;
+      if (modo === "nueva") {
+        const precio = soloNum(form.precio.value);
+        datos.citas.push({ id: nuevoId(), fecha: nuevaFecha, hora, nombre: form.nombre.value.trim(),
+          precio, nota: form.nota.value.trim(), estado: "agendada", creada: Date.now() });
+        aviso("Agregado");
+      } else {
+        if (nuevaFecha !== c.fecha) { c.movidaDe = c.fecha; c.horaAntes = c.hora; }
+        if (reag) c.estado = "agendada";
+        c.fecha = nuevaFecha; c.hora = hora;
+        if (!reag) {
+          c.nombre = form.nombre.value.trim();
+          c.precio = soloNum(form.precio.value);
+          c.nota = form.nota.value.trim();
+        }
+        aviso(reag ? "Reagendado al " + fechaCorta(nuevaFecha) : "Guardado");
+      }
+      guardar(); cerrar(); abierta = null;
+      // Si se movió a otra semana, se queda en esta: así se ve el cambio aquí
+      pintar();
+    });
+  }
+
+  // ─────────── Acciones ───────────
+  document.addEventListener("click", e => {
+    if (e.target.closest(".velo")) return;
+    if (e.target.id === "irHoy") { lunes = lunesDe(hoy()); abierta = null; pintar(); return; }
+
+    const ag = e.target.closest("[data-agregar]");
+    if (ag) { abrirHoja("nueva", null, ag.dataset.agregar); return; }
+
+    const acc = e.target.closest("[data-acc]");
+    const cita = e.target.closest(".cita[data-id]");
+    if (acc && cita) {
+      const c = datos.citas.find(x => x.id === cita.dataset.id);
+      if (!c) return;
+      const a = acc.dataset.acc;
+      if (a === "cancelar") { c.estado = "cancelada"; aviso(c.nombre + " canceló"); }
+      else if (a === "volver") { c.estado = "agendada"; aviso(c.nombre + " sí viene"); }
+      else if (a === "reagendar") { abrirHoja("reagendar", c); return; }
+      else if (a === "editar") { abrirHoja("editar", c); return; }
+      else if (a === "borrar") {
+        if (!confirm("¿Borrar a " + c.nombre + " del " + fechaCorta(c.fecha) + "? Esto no se puede deshacer.")) return;
+        datos.citas = datos.citas.filter(x => x !== c);
+        aviso("Borrado");
+      }
+      guardar(); abierta = null; pintar();
+      return;
+    }
+    if (cita && e.target.closest(".cita-fila")) {
+      abierta = abierta === cita.dataset.id ? null : cita.dataset.id;
+      pintar();
+    }
+  });
+
+  document.getElementById("antes").onclick = () => { lunes = sumarDias(lunes, -7); abierta = null; pintar(); };
+  document.getElementById("despues").onclick = () => { lunes = sumarDias(lunes, 7); abierta = null; pintar(); };
+
+  // ─────────── Respaldo ───────────
+  document.getElementById("respaldar").onclick = async () => {
+    const nombre = "consulta-respaldo-" + clave(hoy()) + ".json";
+    const archivo = new File([JSON.stringify(datos, null, 1)], nombre, { type: "application/json" });
+    try {
+      if (navigator.canShare && navigator.canShare({ files: [archivo] })) {
+        await navigator.share({ files: [archivo], title: "Respaldo de Mi consulta" });
+      } else {
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(archivo); a.download = nombre;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+      }
+      localStorage.setItem(CLAVE_RESP, Date.now());
+      pintarRespaldo();
+    } catch (e) { /* cerró el menú de compartir sin elegir nada */ }
+  };
+
+  const inArchivo = document.getElementById("archivo");
+  document.getElementById("restaurar").onclick = () => inArchivo.click();
+  inArchivo.onchange = async () => {
+    const f = inArchivo.files[0];
+    inArchivo.value = "";
+    if (!f) return;
+    try {
+      const d = JSON.parse(await f.text());
+      if (!d || !Array.isArray(d.citas)) throw new Error();
+      if (datos.citas.length && !confirm("Esto reemplaza lo que tienes ahora por las " + d.citas.length + " citas del respaldo. ¿Seguir?")) return;
+      datos = d; guardar(); pintar();
+      aviso("Respaldo restaurado");
+    } catch (e) { alert("Ese archivo no es un respaldo de Mi consulta."); }
+  };
+
+  pintar();
+})();
+</script>
+<script src="/alyn/volver.js"></script>
+</body>
+</html>
