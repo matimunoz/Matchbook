@@ -233,8 +233,7 @@
   }
   .otro-dia { display: block; width: 100%; margin: 4px 0 18px; }
 
-  /* Resumen: líquido, meta y pagos */
-  .resumen-liq { font-size: .78rem; opacity: .85; margin-top: 4px; }
+  /* Resumen: meta y pagos */
   .meta { margin-top: 14px; text-align: left; }
   .meta-txt { display: flex; justify-content: space-between; font-size: .72rem; opacity: .9; margin-bottom: 5px; }
   .meta-barra { height: 7px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
@@ -320,10 +319,6 @@
       <input id="ajMeta" inputmode="numeric">
     </label>
     <label class="ajuste">
-      <span class="ajuste-txt">Emito boleta de honorarios<span id="ajBoletaTxt"></span></span>
-      <input type="checkbox" id="ajBoleta">
-    </label>
-    <label class="ajuste">
       <span class="ajuste-txt">Cobro cuando no llegan<span>Si no avisan o avisan tarde, la sesión igual suma.</span></span>
       <input type="checkbox" id="ajFalta">
     </label>
@@ -403,7 +398,7 @@
   //               y las sueltas "s:citaId"
   //  dias:        fecha → "abierto" (atiende aunque sea feriado) o el motivo
   //               por el que no atiende
-  //  ajustes:     meta, boleta, cobraFalta
+  //  ajustes:     meta, cobraFalta
   const CLAVE = "alyn_consulta";
   const CLAVE_RESP = "alyn_consulta_respaldo";
 
@@ -452,15 +447,8 @@
 
   const aj = () => ({
     meta: datos.ajustes.meta != null ? datos.ajustes.meta : CONSULTA.metaMensual,
-    boleta: datos.ajustes.boleta != null ? datos.ajustes.boleta : CONSULTA.emiteBoleta,
     cobraFalta: datos.ajustes.cobraFalta != null ? datos.ajustes.cobraFalta : CONSULTA.cobraInasistencias,
   });
-  const retencionDe = anio => {
-    const r = CONSULTA.retencion, anios = Object.keys(r).map(Number).sort();
-    const a = anios.filter(x => x <= anio).pop() || anios[0];
-    return r[a];
-  };
-  const pct = r => (r * 100).toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + "\u00a0%";
 
   // ─────────── Días sin atender ───────────
   // Un feriado parte cerrado; ella puede abrirlo. Cualquier otro día lo cierra ella.
@@ -664,7 +652,6 @@
     const pagado = valen.filter(s => s.pagado), debe = valen.filter(porCobrar);
     const futuras = valen.filter(s => !yaPaso(s));
     const total = suma(valen);
-    const ret = retencionDe(mes.getFullYear());
 
     const det = [
       valen.length ? plural(valen.length, "sesión", "sesiones") : "Sin pacientes anotados todavía",
@@ -683,7 +670,6 @@
         '<div class="resumen-lbl">' + (pasado ? "Hiciste en " : "Deberías hacer en ") + MES[mes.getMonth()] + '</div>' +
         '<div class="resumen-monto">' + clp(total) + '</div>' +
         '<div class="resumen-det">' + det + '</div>' +
-        (A.boleta && total ? '<div class="resumen-liq">≈ ' + clp(total * (1 - ret)) + ' líquido, después de la retención de ' + pct(ret) + '</div>' : '') +
         (A.meta ? '<div class="meta"><div class="meta-txt"><span>Meta ' + clp(A.meta) + '</span><span>' +
             (total >= A.meta ? "¡Lograda! 🎉" : Math.round(total / A.meta * 100) + " % · faltan " + clp(A.meta - total)) + '</span></div>' +
             '<div class="meta-barra"><i style="width:' + Math.min(100, Math.round(total / A.meta * 100)) + '%"></i></div></div>' : '') +
@@ -890,9 +876,7 @@
     const A = aj();
     const m = document.getElementById("ajMeta");
     if (document.activeElement !== m) m.value = clp(A.meta);
-    document.getElementById("ajBoleta").checked = A.boleta;
     document.getElementById("ajFalta").checked = A.cobraFalta;
-    document.getElementById("ajBoletaTxt").textContent = "Muestra cuánto te queda líquido después de la retención (" + pct(retencionDe(mes.getFullYear())) + " en " + mes.getFullYear() + ").";
   }
 
   function pintarRespaldo() {
@@ -1163,7 +1147,6 @@
   const inMeta = document.getElementById("ajMeta");
   inMeta.addEventListener("focus", () => inMeta.select());
   inMeta.addEventListener("change", () => { datos.ajustes.meta = soloNum(inMeta.value); guardar(); pintar(); });
-  document.getElementById("ajBoleta").onchange = e => { datos.ajustes.boleta = e.target.checked; guardar(); pintar(); };
   document.getElementById("ajFalta").onchange = e => { datos.ajustes.cobraFalta = e.target.checked; guardar(); pintar(); };
 
   // ─────────── Respaldo ───────────

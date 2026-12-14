@@ -4,7 +4,7 @@
 //  Aquí no hay pacientes: esos se guardan solo en el teléfono de Alyn
 //  (localStorage), nunca en el repositorio, que es público.
 //
-//  La meta mensual, la boleta y el cobro de inasistencias los cambia ella
+//  La meta mensual y el cobro de inasistencias los cambia ella
 //  desde la página (sección "Ajustes"); lo de aquí son los valores con que
 //  parte.
 // ══════════════════════════════════════════════════════════════════════
@@ -20,12 +20,7 @@ const CONSULTA = {
   // Hasta cuántas semanas adelante se ofrecen fechas para reagendar
   semanasParaReagendar: 8,
 
-  // Retención de la boleta de honorarios. Sube cada año hasta 2028:
-  // 2026 15,25 % · 2027 16 % · 2028 17 %
-  retencion: { 2026: 0.1525, 2027: 0.16, 2028: 0.17 },
-
   // Valores con que parten los ajustes de la página
-  emiteBoleta: true,
   cobraInasistencias: false,
   metaMensual: 0,
 
