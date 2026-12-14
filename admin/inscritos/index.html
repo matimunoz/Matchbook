@@ -61,10 +61,11 @@
   .titulo{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:22px}
   h1{font-family:var(--serif);font-weight:600;font-size:2rem;line-height:1.15;margin:0;color:var(--noche)}
   .sub{color:var(--tinta-suave);margin:4px 0 0;font-size:.95rem}
-  .cifras{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:26px}
+  .cifras{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:26px}
   .cifra{background:var(--papel);border:1px solid var(--linea);border-radius:16px;padding:14px 18px}
   .cifra b{display:block;font-family:var(--serif);font-size:1.75rem;font-weight:600;color:var(--noche);line-height:1.2}
   .cifra span{font-size:.82rem;color:var(--tinta-suave);font-weight:600}
+  .cifra-plata b{color:var(--hoja)}
 
   /* ── Filtros ── */
   .filtros{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:22px}
@@ -85,6 +86,8 @@
   .club-nombre{font-size:.78rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--c)}
   .club-titulo{font-family:var(--serif);font-size:1.3rem;font-weight:600;color:var(--noche);margin:2px 0 2px;line-height:1.25}
   .club-total{font-size:.85rem;color:var(--tinta-suave);font-weight:600}
+  .club-plata{color:var(--hoja);font-weight:800;white-space:nowrap}
+  .ses-meta .plata{color:var(--hoja);font-weight:800}
 
   .ses{border-top:1px solid var(--linea)}
   .ses-cab{display:flex;gap:14px;padding:13px 18px 13px 28px;align-items:center}
@@ -175,6 +178,10 @@
     .cifra{padding:9px 8px;border-radius:12px;text-align:center}
     .cifra b{font-size:1.2rem}
     .cifra span{display:block;font-size:.64rem;line-height:1.2;font-weight:700}
+    /* La plata va arriba, a lo ancho, con la cifra y el texto en una línea */
+    .cifra-plata{grid-column:1/-1;order:-1;display:flex;align-items:baseline;justify-content:center;gap:8px}
+    .cifra-plata b{font-size:1.35rem}
+    .cifra-plata span{display:inline;font-size:.78rem}
     .filtros{gap:10px;margin-bottom:16px}
     .segmento{width:100%}
     .segmento button{flex:1}
@@ -284,6 +291,17 @@
   const fechaVisible = t => String(t || "").replace(/\b(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre)\b/g, m => m.toLowerCase());
 
   const esInvitacion = p => String(p || "").toUpperCase().indexOf("INVITACI") === 0;
+
+  // Lo que pagó cada reserva, según el valor que quedó en la planilla
+  // ("$6.000" → 6000). Las invitaciones y lo que no traiga cifra cuentan 0.
+  // Es lo que debería haber entrado; los pagos reales están en Mercado Pago.
+  function monto(p){
+    if (esInvitacion(p)) return 0;
+    const d = String(p || "").split(",")[0].replace(/\D/g, "");
+    return d ? +d : 0;
+  }
+  const clp = n => "$" + Number(n).toLocaleString("es-CL");
+  const recaudado = gente => gente.reduce((a, p) => a + monto(p.precio), 0);
 
   // "camila rojas" o "CAMILA ROJAS" → "Camila Rojas". Si la persona ya usó
   // mayúsculas y minúsculas se respeta tal cual ("de la Fuente", "McKay").
@@ -533,10 +551,12 @@
     const falta = !g.pasada ? cuantoFalta(g.cuando) : "";
     const nuevos = HAY_HISTORICO ? g.gente.filter(p => p.primeraVez).length : 0;
     const titulo = tituloSesion(g);
+    const plata = recaudado(g.gente);
     const meta = [
       titulo && !comun ? '<span>' + (g.fiesta ? '📍 ' : '📖 ') + esc(titulo) + '</span>' : '',
       g.lugar && !g.fiesta ? '<span>📍 ' + esc(g.lugar) + '</span>' : '',
       g.moderador ? '<span>🎙️ ' + esc(g.moderador) + '</span>' : '',
+      plata ? '<span class="plata" title="Recaudado en esta sesión, según la planilla">💵 ' + clp(plata) + '</span>' : '',
       nuevos ? '<span class="nuevos-ses">✨ ' + nuevos + ' primera vez</span>' : ''
     ].join("");
 
@@ -580,11 +600,13 @@
     const comun = titulos.length === 1 ? titulos[0] : "";
     const total = c.sesiones.reduce((a, x) => a + x.g.gente.length, 0);
     const k = c.sesiones.length;
+    const plata = c.sesiones.reduce((a, x) => a + recaudado(x.g.gente), 0);
     const cab = '<div class="club-cab">' +
         '<div class="club-nombre">' + esc(c.nombre) + '</div>' +
         (comun ? '<div class="club-titulo">' + esc(comun) + '</div>' : '') +
         '<div class="club-total">' + total + (total === 1 ? ' inscrito' : ' inscritos') +
-          (k > 1 ? ' en ' + k + ' sesiones' : '') + '</div>' +
+          (k > 1 ? ' en ' + k + ' sesiones' : '') +
+          (plata ? ' · <span class="club-plata">' + clp(plata) + ' recaudados</span>' : '') + '</div>' +
       '</div>';
     return '<section class="club" style="--c:' + esc(c.color) + ';animation-delay:' + Math.min(n, 10) * 0.05 + 's">' +
       cab + c.sesiones.map(x => filaSesion(x.g, x.idx, x.gente, comun)).join("") + '</section>';
@@ -602,11 +624,13 @@
     const ocupados = proximas.reduce((a, g) => a + (g.cupos ? Math.min(g.gente.length, g.cupos) : 0), 0);
     const nuevos = SESIONES.reduce((a, g) => a + g.gente.filter(p => Date.now() - new Date(p.marca).getTime() < 86400000).length, 0);
     const invit = genteProx.filter(p => esInvitacion(p.precio)).length;
+    const plataProx = recaudado(genteProx);
 
     let html =
       '<div class="titulo"><div><h1>Inscritos</h1>' +
         '<p class="sub">Quién viene a cada sesión, directo desde la planilla.</p></div></div>' +
       '<div class="cifras">' +
+        '<div class="cifra cifra-plata"><b>' + clp(plataProx) + '</b><span>recaudados en próximas sesiones</span></div>' +
         '<div class="cifra"><b>' + genteProx.length + '</b><span>inscritos en próximas sesiones</span></div>' +
         '<div class="cifra"><b>' + (cuposProx ? Math.round(ocupados / cuposProx * 100) + '%' : '—') + '</b><span>de los cupos ocupados</span></div>' +
         '<div class="cifra"><b>' + nuevos + '</b><span>reservas en las últimas 24 h</span></div>' +
@@ -718,7 +742,7 @@
 
   function cargando(){
     app.innerHTML = '<div style="height:70px;width:220px;margin-bottom:22px" class="esqueleto"></div>' +
-      '<div class="cifras">' + '<div class="esqueleto" style="height:78px"></div>'.repeat(4) + '</div>' +
+      '<div class="cifras">' + '<div class="esqueleto" style="height:78px"></div>'.repeat(5) + '</div>' +
       '<div class="sesiones">' + '<div class="esqueleto" style="height:230px"></div>'.repeat(3) + '</div>';
   }
 
