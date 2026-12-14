@@ -280,6 +280,20 @@
   .ajuste input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--g2); flex-shrink: 0; }
   .ajuste input[inputmode] { width: 120px; border: 1.5px solid var(--g4); border-radius: 10px; padding: 8px 10px; text-align: right; font-size: .95rem; outline: none; }
 
+  /* Pestañas: agenda y pacientes */
+  .pestanas { display: flex; background: #DCEDE1; border-radius: 50px; padding: 4px; margin-bottom: 16px; }
+  .pestanas button {
+    flex: 1; border: 0; background: none; border-radius: 50px; padding: 9px 10px;
+    font-weight: 700; font-size: .88rem; color: var(--t2); cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .pestanas button.on { background: var(--card); color: var(--g1); box-shadow: 0 1px 4px rgba(42,80,64,.12); }
+
+  .pac-mama { display: block; font-size: .76rem; color: var(--t2); margin-top: 2px; }
+  .pac-mama.falta { color: var(--ambar); font-weight: 600; }
+  .pac-txt .pac-nota { display: inline; font-weight: 400; color: var(--t3); font-size: .8rem; margin: 0; }
+  a.acc { text-decoration: none; display: inline-block; }
+  .nuevo-pac { display: block; width: 100%; margin: 2px 0 6px; }
+
   .safari {
     background: var(--ambar-suave); border: 1.5px solid #EBD3A8; color: #6B4A16;
     border-radius: 14px; padding: 12px 14px; font-size: .8rem; line-height: 1.5; margin-bottom: 14px;
@@ -301,16 +315,24 @@
     Desde el navegador, el teléfono puede borrar lo que anotas si pasas unos días sin entrar. Desde el ícono no.
   </div>
 
-  <div class="nav-mes">
-    <button class="flecha" id="antes" aria-label="Mes anterior">‹</button>
-    <div class="nav-txt" id="mesTxt"></div>
-    <button class="flecha" id="despues" aria-label="Mes siguiente">›</button>
+  <div class="pestanas" role="tablist">
+    <button data-vista="agenda" class="on">🗓️ Agenda</button>
+    <button data-vista="pacientes">👧 Mis pacientes</button>
   </div>
 
-  <main id="app"></main>
+  <div id="vistaAgenda">
+    <div class="nav-mes">
+      <button class="flecha" id="antes" aria-label="Mes anterior">‹</button>
+      <div class="nav-txt" id="mesTxt"></div>
+      <button class="flecha" id="despues" aria-label="Mes siguiente">›</button>
+    </div>
+    <main id="app"></main>
+    <section class="caja" id="historia"></section>
+  </div>
 
-  <section class="caja" id="pacientes"></section>
-  <section class="caja" id="historia"></section>
+  <div id="vistaPacientes" hidden>
+    <section class="caja" id="pacientes"></section>
+  </div>
 
   <section class="caja" id="ajustes">
     <h2>Ajustes</h2>
@@ -400,10 +422,12 @@
   //  dias:        fecha → "abierto" (atiende aunque sea feriado) o el motivo
   //               por el que no atiende
   //  ajustes:     meta, cobraFalta
+  //  fichas:      nombre normalizado del paciente → { nombre, mama, telefono, nota }.
+  //               El teléfono es el de la mamá: a ella le llegan los recordatorios
   const CLAVE = "alyn_consulta";
   const CLAVE_RESP = "alyn_consulta_respaldo";
 
-  function vacio() { return { version: 3, fijos: [], excepciones: {}, citas: [], pagos: {}, dias: {}, ajustes: {} }; }
+  function vacio() { return { version: 3, fijos: [], excepciones: {}, citas: [], pagos: {}, dias: {}, ajustes: {}, fichas: {} }; }
 
   // La primera versión guardaba cada sesión por separado. Las de la misma
   // persona, el mismo día de la semana y a la misma hora pasan a ser un fijo
@@ -435,6 +459,13 @@
     }
     d = Object.assign(vacio(), d, { version: 3 });
     unirDuplicados(d);
+    // Los teléfonos que se anotaban en cada sesión pasan a la ficha del paciente
+    d.fijos.concat(d.citas).slice().sort((a, b) => (a.creada || 0) - (b.creada || 0)).forEach(x => {
+      if (!x.telefono) return;
+      const k = norm(x.nombre), f = d.fichas[k] = d.fichas[k] || { nombre: x.nombre };
+      if (!f.telefono) f.telefono = x.telefono;
+      delete x.telefono;
+    });
     return d;
   }
 
@@ -482,6 +513,30 @@
     cobraFalta: datos.ajustes.cobraFalta != null ? datos.ajustes.cobraFalta : CONSULTA.cobraInasistencias,
   });
 
+  // ─────────── Fichas de pacientes ───────────
+  const ficha = nombre => datos.fichas[norm(nombre)] || {};
+  const primerNombre = t => String(t || "").trim().split(/[\s(]+/)[0];
+  function guardarFicha(nombre, v) {
+    const k = norm(nombre);
+    const f = datos.fichas[k] = datos.fichas[k] || {};
+    f.nombre = nombre;
+    Object.keys(v).forEach(x => { if (v[x] != null) f[x] = v[x]; });
+  }
+  // Cambia el nombre en todas partes: sesiones, fijos y ficha
+  function renombrar(viejo, nuevo) {
+    const kv = norm(viejo), kn = norm(nuevo);
+    datos.fijos.concat(datos.citas).forEach(x => { if (norm(x.nombre) === kv) x.nombre = nuevo; });
+    if (kv !== kn) {
+      const a = datos.fichas[kv] || {}, b = datos.fichas[kn] || {};
+      const unida = {};
+      ["mama", "telefono", "nota"].forEach(x => { unida[x] = b[x] || a[x] || ""; });
+      delete datos.fichas[kv];
+      datos.fichas[kn] = unida;
+    }
+    if (datos.fichas[kn]) datos.fichas[kn].nombre = nuevo;
+    unirDuplicados(datos);
+  }
+
   // ─────────── Días sin atender ───────────
   // Un feriado parte cerrado; ella puede abrirlo. Cualquier otro día lo cierra ella.
   function motivoCierre(k) {
@@ -509,11 +564,11 @@
       .filter(f => f.dia === dia && k >= f.desde && (!f.hasta || k <= f.hasta))
       .filter(f => ["movida", "quitada"].indexOf(datos.excepciones[exKey(f, k)]) === -1)
       .map(f => ({ id: "f:" + f.id + ":" + k, tipo: "fijo", f, fecha: k, hora: f.hora, nombre: f.nombre,
-                   precio: f.precio, nota: f.nota, telefono: f.telefono,
+                   precio: f.precio, nota: f.nota, telefono: ficha(f.nombre).telefono, mama: ficha(f.nombre).mama,
                    estado: datos.excepciones[exKey(f, k)] || "agendada" }));
     const sueltas = datos.citas.filter(c => c.fecha === k)
       .map(c => ({ id: "s:" + c.id, tipo: "suelta", c, fecha: k, hora: c.hora, nombre: c.nombre,
-                   precio: c.precio, nota: c.nota, telefono: c.telefono, estado: c.estado,
+                   precio: c.precio, nota: c.nota, telefono: ficha(c.nombre).telefono, mama: ficha(c.nombre).mama, estado: c.estado,
                    movidaDe: c.movidaDe, ligada: !!c.fijo }));
     return deFijos.concat(sueltas)
       .map(s => { s.cerrado = !!cierre; s.pagado = !!datos.pagos[s.id]; return s; })
@@ -546,10 +601,9 @@
   // Lo último que se sabe de cada paciente (precio y teléfono), para autocompletar
   function pacientes() {
     const p = {};
-    anotados().forEach(c => {
-      const k = norm(c.nombre), ant = p[k] || {};
-      p[k] = { nombre: c.nombre, precio: c.precio, telefono: c.telefono || ant.telefono || "" };
-    });
+    Object.keys(datos.fichas).forEach(k => { p[k] = { nombre: datos.fichas[k].nombre }; });
+    anotados().forEach(c => { const k = norm(c.nombre); p[k] = Object.assign(p[k] || {}, { nombre: c.nombre, precio: c.precio }); });
+    Object.keys(p).forEach(k => { const f = datos.fichas[k] || {}; p[k].mama = f.mama || ""; p[k].telefono = f.telefono || ""; });
     return p;
   }
   function ultimoPrecio() {
@@ -633,7 +687,8 @@
     const n = numeroWsp(s.telefono);
     if (!n) return "";
     if (!conMensaje) return "https://wa.me/" + n;
-    const txt = CONSULTA.recordatorio.replace("{paciente}", s.nombre.split(" (")[0]).replace("{cuando}", cuandoTexto(s));
+    const txt = CONSULTA.recordatorio.replace("{mama}", s.mama ? " " + primerNombre(s.mama) : "")
+      .replace("{paciente}", primerNombre(s.nombre)).replace("{cuando}", cuandoTexto(s));
     return "https://wa.me/" + n + "?text=" + encodeURIComponent(txt);
   }
 
@@ -790,7 +845,8 @@
         acc += b("cancelar", "✕ Canceló");
         if (s.fecha <= clave(hoy())) acc += b("falto", "🚫 No llegó");
         acc += b("reagendar", "🔁 Reagendar") + b("editar", "✎ Editar");
-        if (s.telefono && !yaPaso(s)) acc += '<a class="acc wsp" href="' + esc(enlaceWsp(s, true)) + '" target="_blank" rel="noopener">💬 Recordarle</a>';
+        if (s.telefono && !yaPaso(s)) acc += '<a class="acc wsp" href="' + esc(enlaceWsp(s, true)) + '" target="_blank" rel="noopener">💬 Recordarle' +
+          (s.mama ? ' a ' + esc(primerNombre(s.mama)) : '') + '</a>';
       } else {
         acc += b("volver", s.estado === "falto" ? "↩︎ Sí vino" : "↩︎ Sí viene") + b("reagendar", "🔁 Reagendar");
       }
@@ -842,48 +898,99 @@
 
   function pintarPacientes() {
     const el = document.getElementById("pacientes");
-    const ini = primeraFecha();
-    if (!ini) { el.hidden = true; return; }
-    el.hidden = false;
     const kHoy = clave(hoy());
-    const hechas = sesionesEntre(ini, kHoy).filter(s => yaPaso(s));
+    const ini = primeraFecha();
+    const hechas = ini ? sesionesEntre(ini, kHoy).filter(s => yaPaso(s)) : [];
     const grupos = {};
+    const grupo = (k, nombre) => grupos[k] = grupos[k] || { k, nombre, fijos: [], sueltas: [] };
+    Object.keys(datos.fichas).forEach(k => grupo(k, datos.fichas[k].nombre));
     anotados().forEach(x => {
-      const k = norm(x.nombre);
-      const g = grupos[k] = grupos[k] || { k, nombre: x.nombre, telefono: "", fijos: [] };
+      const g = grupo(norm(x.nombre), x.nombre);
       g.nombre = x.nombre;
-      if (x.telefono) g.telefono = x.telefono;
-      if (x.dia != null) g.fijos.push(x);
+      if (x.dia != null) g.fijos.push(x); else g.sueltas.push(x);
     });
     const filas = Object.values(grupos).map(g => {
+      g.ficha = datos.fichas[g.k] || {};
       g.activo = g.fijos.filter(f => !f.hasta || f.hasta >= kHoy).sort((a, b) => a.desde.localeCompare(b.desde)).pop() || null;
+      g.proxSuelta = g.sueltas.filter(c => c.fecha >= kHoy && c.estado === "agendada").map(c => c.fecha).sort()[0];
       const suyas = hechas.filter(s => norm(s.nombre) === g.k && cuenta(s));
       g.n = suyas.length;
       g.pagado = suma(suyas.filter(s => s.pagado));
       g.debe = suma(suyas.filter(s => !s.pagado));
       g.desde = g.fijos.map(f => f.desde).sort()[0];
+      // Ya no viene: tuvo sesiones, pero no tiene horario fijo ni nada agendado
+      g.ex = !g.activo && !g.proxSuelta && !!(g.fijos.length || g.sueltas.length);
       return g;
-    }).sort((a, b) => a.activo && b.activo ? (a.activo.dia - b.activo.dia) || (a.activo.hora || "").localeCompare(b.activo.hora || "") : a.activo ? -1 : b.activo ? 1 : a.nombre.localeCompare(b.nombre));
+    }).sort((a, b) => a.activo && b.activo ? (a.activo.dia - b.activo.dia) || (a.activo.hora || "").localeCompare(b.activo.hora || "")
+                     : a.activo ? -1 : b.activo ? 1 : a.nombre.localeCompare(b.nombre));
 
     const fila = g => {
-      const f = g.activo;
+      const f = g.activo, fi = g.ficha;
       const sub = f ? diasPlural(f.dia) + (f.hora ? " " + f.hora : "") + " · " + clp(f.precio) + " · desde " + fechaCorta(g.desde)
-                    : g.fijos.length ? "Dejó de venir" : "Sin horario fijo";
-      const wsp = g.telefono ? '<a class="acc wsp" href="' + esc(enlaceWsp({ telefono: g.telefono }, false)) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' : "";
-      const acc = (f ? '<button class="acc" data-pacacc="editar">✎ Cambiar horario o valor</button>' : '') + wsp +
-                  (f ? '<button class="acc peligro" data-pacacc="dejar">Deja de venir</button>' : '');
+                    : g.proxSuelta ? "Agendado el " + fechaCorta(g.proxSuelta)
+                    : g.ex ? (g.fijos.length ? "Dejó de venir" : "Vino una vez") : "Sin horario todavía";
+      const mama = fi.mama || fi.telefono
+        ? '<span class="pac-mama">👩 ' + esc(fi.mama || "Mamá") + (fi.telefono ? " · " + esc(fi.telefono) : " · sin WhatsApp") + '</span>'
+        : '<span class="pac-mama falta">Falta el contacto de la mamá</span>';
+      const b = (acc, txt, cls) => '<button class="acc' + (cls ? " " + cls : "") + '" data-pacacc="' + acc + '">' + txt + '</button>';
+      const acc = b("ficha", "👩 Datos y mamá") +
+        (fi.telefono ? '<a class="acc wsp" href="' + esc(enlaceWsp({ telefono: fi.telefono }, false)) + '" target="_blank" rel="noopener">💬 WhatsApp' +
+          (fi.mama ? ' a ' + esc(primerNombre(fi.mama)) : '') + '</a>' : '') +
+        (f ? b("editar", "✎ Horario o valor") + b("dejar", "Deja de venir", "peligro") : b("agendar", "📅 Agendar"));
       return '<div class="pac' + (pacAbierto === g.k ? " abierta" : "") + '" data-pac="' + esc(g.k) + '">' +
-        '<button class="pac-fila"><span class="pac-txt"><b>' + esc(g.nombre) + '</b><span>' + esc(sub) + '</span></span>' +
+        '<button class="pac-fila"><span class="pac-txt"><b>' + esc(g.nombre) +
+            (fi.nota ? ' <span class="pac-nota">· ' + esc(fi.nota) + '</span>' : '') + '</b>' +
+            '<span>' + esc(sub) + '</span>' + mama + '</span>' +
           '<span class="pac-num"><b>' + plural(g.n, "sesión", "sesiones") + '</b>' +
             (g.debe ? '<span class="debe">debe ' + clp(g.debe) + '</span>' : g.pagado ? 'pagó ' + clp(g.pagado) : '') + '</span></button>' +
-        (acc ? '<div class="pac-acc">' + acc + '</div>' : '') +
+        '<div class="pac-acc">' + acc + '</div>' +
       '</div>';
     };
-    const activos = filas.filter(g => g.activo), otros = filas.filter(g => !g.activo);
+    const actuales = filas.filter(g => !g.ex), otros = filas.filter(g => g.ex);
     el.innerHTML = '<h2>Mis pacientes</h2>' +
-      (activos.length ? activos.map(fila).join("") : '<p>Ningún paciente fijo por ahora.</p>') +
-      (otros.length ? '<details class="ex"' + (otros.some(g => g.k === pacAbierto) ? " open" : "") + '><summary>Ya no vienen o vinieron una vez (' + otros.length + ')</summary>' +
+      '<button class="agregar nuevo-pac" data-nuevopac>+ Nuevo paciente</button>' +
+      (actuales.length ? actuales.map(fila).join("") : '<p>Todavía no tienes pacientes anotados.</p>') +
+      (otros.length ? '<details class="ex"' + (otros.some(g => g.k === pacAbierto) ? " open" : "") + '><summary>Ya no vienen (' + otros.length + ')</summary>' +
         otros.map(fila).join("") + '</details>' : '');
+  }
+
+  // Ficha del paciente: su nombre, el de su mamá y el WhatsApp de ella.
+  // k es la clave de un paciente que ya existe; sin k, es uno nuevo.
+  function abrirFicha(k) {
+    const actual = k ? Object.assign({ nombre: (pacientes()[k] || {}).nombre || "" }, datos.fichas[k] || {}) : {};
+    const velo = document.createElement("div");
+    velo.className = "velo";
+    velo.innerHTML =
+      '<form class="hoja" autocomplete="off">' +
+        '<h3>' + (k ? esc(actual.nombre) : "Nuevo paciente") + '</h3>' +
+        '<p class="hoja-sub">Los recordatorios le llegan a la mamá, a este WhatsApp.</p>' +
+        '<label class="campo"><span>Paciente</span><input name="nombre" required value="' + esc(actual.nombre || "") + '" placeholder="Nombre del niño o niña"></label>' +
+        '<label class="campo"><span>Nota (opcional)</span><input name="nota" value="' + esc(actual.nota || "") + '" placeholder="Ej. 6 años"></label>' +
+        '<div class="dos">' +
+          '<label class="campo"><span>Mamá</span><input name="mama" value="' + esc(actual.mama || "") + '" placeholder="Nombre"></label>' +
+          '<label class="campo"><span>Su WhatsApp</span><input name="telefono" type="tel" inputmode="tel" value="' + esc(actual.telefono || "") + '" placeholder="9 1234 5678"></label>' +
+        '</div>' +
+        '<div class="hoja-botones">' +
+          '<button type="button" class="btn btn-sec" data-cerrar>Cancelar</button>' +
+          '<button type="submit" class="btn btn-prim">Guardar</button>' +
+        '</div>' +
+      '</form>';
+    document.body.appendChild(velo);
+    const form = velo.querySelector("form");
+    const cerrar = () => velo.remove();
+    velo.addEventListener("click", e => { if (e.target === velo || e.target.hasAttribute("data-cerrar")) cerrar(); });
+    if (!k) setTimeout(() => form.nombre.focus(), 250);
+    form.addEventListener("submit", e => {
+      e.preventDefault();
+      const nombre = form.nombre.value.trim();
+      // Corregir el nombre lo corrige en todas sus sesiones
+      if (k && actual.nombre && actual.nombre !== nombre) renombrar(actual.nombre, nombre);
+      guardarFicha(nombre, { mama: form.mama.value.trim(), telefono: form.telefono.value.trim(), nota: form.nota.value.trim() });
+      guardar(); cerrar();
+      pacAbierto = norm(nombre);
+      pintar();
+      aviso(k ? "Guardado" : nombre + " quedó en tus pacientes");
+    });
   }
 
   // Los últimos seis meses, para comparar
@@ -914,7 +1021,7 @@
   function pintarRespaldo() {
     const n = document.getElementById("notaResp");
     const t = +localStorage.getItem(CLAVE_RESP) || 0;
-    if (!datos.citas.length && !datos.fijos.length) { n.textContent = ""; return; }
+    if (!datos.citas.length && !datos.fijos.length && !Object.keys(datos.fichas).length) { n.textContent = ""; return; }
     if (!t) { n.textContent = "Todavía no has hecho ningún respaldo."; n.classList.add("alerta"); return; }
     const dias = Math.floor((Date.now() - t) / 86400000);
     n.textContent = "Último respaldo: " + (dias === 0 ? "hoy" : dias === 1 ? "ayer" : "hace " + dias + " días") + ".";
@@ -940,8 +1047,13 @@
 
   // modo: "nueva" (en la fecha dada, o eligiéndola si no hay), "editar" o
   // "reagendar"; s es la sesión tocada
-  function abrirHoja(modo, s, fecha) {
+  // pre: datos con que se llena una sesión nueva (por ejemplo, el nombre al
+  // agendar desde Mis pacientes)
+  function abrirHoja(modo, s, fecha, pre) {
     const pac = pacientes();
+    const base = s || pre || null;
+    const fiBase = base ? ficha(base.nombre) : {};
+    const precioBase = s ? s.precio : pre && pac[norm(pre.nombre)] && pac[norm(pre.nombre)].precio || ultimoPrecio();
     const reag = modo === "reagendar";
     const fijo = s && s.tipo === "fijo";
     const libre = modo === "nueva" && !fecha;
@@ -966,15 +1078,18 @@
       '<form class="hoja" autocomplete="off">' +
         '<h3>' + esc(titulo) + '</h3><p class="hoja-sub">' + esc(sub) + '</p>' +
         (reag ? "" :
-          '<label class="campo"><span>Paciente</span><input name="nombre" list="lista-pac" required value="' + esc(s ? s.nombre : "") + '" placeholder="Nombre">' +
+          '<label class="campo"><span>Paciente</span><input name="nombre" list="lista-pac" required value="' + esc(base ? base.nombre : "") + '" placeholder="Nombre">' +
           '<datalist id="lista-pac">' + Object.values(pac).map(p => '<option value="' + esc(p.nombre) + '">').join("") + '</datalist></label>') +
         '<div class="dos">' + selDia +
           '<label class="campo"><span>Hora</span><input name="hora" type="time" value="' + esc(s ? s.hora || "" : "") + '"></label>' +
-          (reag ? "" : '<label class="campo"><span>Valor</span><input name="precio" inputmode="numeric" required value="' + clp(s ? s.precio : ultimoPrecio()) + '"></label>') +
+          (reag ? "" : '<label class="campo"><span>Valor</span><input name="precio" inputmode="numeric" required value="' + clp(precioBase) + '"></label>') +
         '</div>' +
         '<label class="campo" data-otra hidden><span>¿Qué día?</span><input name="fechaElegida" type="date"></label>' +
         (reag ? "" :
-          '<label class="campo"><span>WhatsApp (opcional)</span><input name="telefono" type="tel" inputmode="tel" value="' + esc(s ? s.telefono || "" : "") + '" placeholder="Para recordarle la sesión"></label>' +
+          '<div class="dos">' +
+            '<label class="campo"><span>Mamá</span><input name="mama" value="' + esc(fiBase.mama || "") + '" placeholder="Opcional"></label>' +
+            '<label class="campo"><span>Su WhatsApp</span><input name="telefono" type="tel" inputmode="tel" value="' + esc(fiBase.telefono || "") + '" placeholder="Para recordatorios"></label>' +
+          '</div>' +
           '<label class="campo"><span>Nota (opcional)</span><input name="nota" value="' + esc(s ? s.nota || "" : "") + '" placeholder="Ej. evaluación, a domicilio"></label>') +
         (modo === "nueva"
           ? '<label class="check"><input type="checkbox" name="semanal" checked><span><b>Viene todas las semanas</b>' +
@@ -1014,17 +1129,25 @@
       inNombre.addEventListener("input", () => {
         const p = pac[norm(inNombre.value)];
         if (!p) return;
-        if (!precioTocado) inPrecio.value = clp(p.precio);
+        if (!precioTocado && p.precio) inPrecio.value = clp(p.precio);
+        if (p.mama && !form.mama.value) form.mama.value = p.mama;
         if (p.telefono && !form.telefono.value) form.telefono.value = p.telefono;
       });
-      if (modo === "nueva" && !libre) setTimeout(() => inNombre.focus(), 250);
+      if (modo === "nueva" && !libre && !pre) setTimeout(() => inNombre.focus(), 250);
     }
 
     form.addEventListener("submit", e => {
       e.preventDefault();
       const hora = form.hora.value;
       const datosForm = () => ({ nombre: form.nombre.value.trim(), precio: soloNum(form.precio.value),
-                                 nota: form.nota.value.trim(), telefono: form.telefono.value.trim(), hora });
+                                 nota: form.nota.value.trim(), hora });
+      // La mamá y su WhatsApp van a la ficha del paciente, no a la sesión.
+      // Corregir el nombre de un fijo lo corrige en todas sus semanas.
+      if (!reag) {
+        const nombre = form.nombre.value.trim();
+        if (fijo && nombre !== s.nombre) renombrar(s.nombre, nombre);
+        guardarFicha(nombre, { mama: form.mama.value.trim(), telefono: form.telefono.value.trim() });
+      }
       const fechaSel = () => form.fecha.value === "otro" ? form.fechaElegida.value : form.fecha.value;
       let destino = fecha;
 
@@ -1061,7 +1184,7 @@
         destino = fechaSel();
         datos.excepciones[exKey(s.f, s.fecha)] = "movida";
         delete datos.pagos[s.id];
-        const c = { id: nuevoId(), fecha: destino, hora, nombre: s.nombre, precio: s.precio, nota: s.nota, telefono: s.telefono,
+        const c = { id: nuevoId(), fecha: destino, hora, nombre: s.nombre, precio: s.precio, nota: s.nota,
                     estado: "agendada", fijo: s.f.id, origen: s.fecha, horaAntes: s.hora, creada: Date.now() };
         if (destino !== s.fecha) c.movidaDe = s.fecha;
         datos.citas.push(c);
@@ -1094,6 +1217,10 @@
     if (e.target.closest(".velo")) return;
     if (e.target.id === "irHoy") { mes = inicioMes(hoy()); abierta = null; pintar(); return; }
 
+    const pe = e.target.closest("[data-vista]");
+    if (pe) { mostrarVista(pe.dataset.vista); return; }
+    if (e.target.closest("[data-nuevopac]")) { abrirFicha(null); return; }
+
     const ag = e.target.closest("[data-agregar]");
     if (ag) { abrirHoja("nueva", null, ag.dataset.agregar || null); return; }
 
@@ -1120,6 +1247,9 @@
     if (pac) {
       const pa = e.target.closest("[data-pacacc]");
       if (pa) {
+        const accP = pa.dataset.pacacc;
+        if (accP === "ficha") { abrirFicha(pac.dataset.pac); return; }
+        if (accP === "agendar") { abrirHoja("nueva", null, null, { nombre: pacientes()[pac.dataset.pac].nombre }); return; }
         const f = datos.fijos.filter(x => norm(x.nombre) === pac.dataset.pac && (!x.hasta || x.hasta >= clave(hoy())))
           .sort((a, b) => a.desde.localeCompare(b.desde)).pop();
         const s = f && proximaDe(f);
@@ -1184,6 +1314,13 @@
       aviso("Quitado del " + fechaCorta(k));
     }
     guardar(); abierta = null; pintar();
+  }
+
+  function mostrarVista(v) {
+    document.querySelectorAll("[data-vista]").forEach(b => b.classList.toggle("on", b.dataset.vista === v));
+    document.getElementById("vistaAgenda").hidden = v !== "agenda";
+    document.getElementById("vistaPacientes").hidden = v !== "pacientes";
+    window.scrollTo(0, 0);
   }
 
   document.getElementById("antes").onclick = () => { mes = new Date(mes.getFullYear(), mes.getMonth() - 1, 1); abierta = null; pintar(); };
