@@ -391,7 +391,8 @@
   //  fijos:       pacientes que vienen todas las semanas, el mismo día y a la
   //               misma hora, desde "desde" hasta "hasta" (si dejó de venir)
   //  excepciones: lo que pasó con un fijo en una fecha: "fijoId|2026-12-14" →
-  //               "cancelada", "falto" (no llegó) o "movida" (se reagendó)
+  //               "cancelada", "falto" (no llegó), "movida" (se reagendó) o
+  //               "quitada" (no correspondía ese día)
   //  citas:       sesiones de una sola vez, incluidas las reagendadas de un
   //               fijo (llevan "fijo" y "origen", la fecha que reemplazan)
   //  pagos:       id de sesión → true. Las de un fijo son "f:fijoId:fecha"
@@ -432,7 +433,38 @@
       });
       d = { fijos, excepciones, citas };
     }
-    return Object.assign(vacio(), d, { version: 3 });
+    d = Object.assign(vacio(), d, { version: 3 });
+    unirDuplicados(d);
+    return d;
+  }
+
+  // El mismo paciente anotado dos veces como fijo el mismo día y a la misma
+  // hora, con fechas que se pisan (pasaba al agregarlo primero en una semana
+  // y después en una anterior): queda uno solo, el que parte antes, y recibe
+  // lo que tenía el otro (cancelaciones, pagos, reagendadas).
+  function unirDuplicados(d) {
+    const fs = d.fijos.slice().sort((a, b) => a.desde.localeCompare(b.desde));
+    const sobra = new Set();
+    for (let i = 0; i < fs.length; i++) for (let j = i + 1; j < fs.length; j++) {
+      const A = fs[i], B = fs[j];
+      if (sobra.has(A) || sobra.has(B)) continue;
+      if (norm(A.nombre) !== norm(B.nombre) || A.dia !== B.dia || (A.hora || "") !== (B.hora || "")) continue;
+      if (A.hasta && A.hasta < B.desde) continue;          // uno termina antes de que empiece el otro
+      if (!B.hasta) delete A.hasta; else if (A.hasta && A.hasta < B.hasta) A.hasta = B.hasta;
+      Object.keys(d.excepciones).forEach(x => {
+        const [id, f] = x.split("|");
+        if (id !== B.id) return;
+        if (!((A.id + "|" + f) in d.excepciones)) d.excepciones[A.id + "|" + f] = d.excepciones[x];
+        delete d.excepciones[x];
+      });
+      Object.keys(d.pagos).forEach(x => {
+        const p = x.split(":");
+        if (p[0] === "f" && p[1] === B.id) { d.pagos["f:" + A.id + ":" + p[2]] = true; delete d.pagos[x]; }
+      });
+      d.citas.forEach(c => { if (c.fijo === B.id) c.fijo = A.id; });
+      sobra.add(B);
+    }
+    d.fijos = d.fijos.filter(f => !sobra.has(f));
   }
 
   function leer() {
@@ -475,7 +507,7 @@
     const cierre = motivoCierre(k);
     const deFijos = datos.fijos
       .filter(f => f.dia === dia && k >= f.desde && (!f.hasta || k <= f.hasta))
-      .filter(f => datos.excepciones[exKey(f, k)] !== "movida")
+      .filter(f => ["movida", "quitada"].indexOf(datos.excepciones[exKey(f, k)]) === -1)
       .map(f => ({ id: "f:" + f.id + ":" + k, tipo: "fijo", f, fecha: k, hora: f.hora, nombre: f.nombre,
                    precio: f.precio, nota: f.nota, telefono: f.telefono,
                    estado: datos.excepciones[exKey(f, k)] || "agendada" }));
@@ -763,9 +795,9 @@
         acc += b("volver", s.estado === "falto" ? "↩︎ Sí vino" : "↩︎ Sí viene") + b("reagendar", "🔁 Reagendar");
       }
     }
-    if (s.tipo === "fijo") acc += b("dejar", "Deja de venir", "peligro");
-    else if (s.ligada) acc += b("devolver", "↩︎ A su horario de siempre");
-    else acc += b("borrar", "Borrar", "peligro");
+    if (s.tipo === "fijo") acc += b("quitar", "🗑 Quitar de este día") + b("dejar", "Deja de venir", "peligro");
+    else if (s.ligada) acc += b("devolver", "↩︎ A su horario de siempre") + b("borrar", "🗑 Quitar de este día");
+    else acc += b("borrar", "🗑 Quitar de este día", "peligro");
 
     const clases = "cita" + (s.estado === "cancelada" ? " cancelada" : "") +
       (s.estado === "falto" ? " falto" + (A.cobraFalta ? "" : " sin-cobro") : "") +
@@ -1001,8 +1033,24 @@
         if (libre) destino = form.fechaOtra.value;
         const d = deClave(destino);
         if (form.semanal.checked) {
-          datos.fijos.push(Object.assign(v, { id: nuevoId(), dia: d.getDay(), desde: destino, creada: Date.now() }));
-          aviso(v.nombre + ": todos los " + diasPlural(d.getDay()).toLowerCase());
+          // ¿Ya viene ese día de la semana? Entonces no se duplica
+          const mismos = datos.fijos.filter(f => norm(f.nombre) === norm(v.nombre) && f.dia === d.getDay() && (!f.hasta || f.hasta >= destino));
+          const igual = mismos.find(f => (f.hora || "") === (v.hora || ""));
+          const losDias = "los " + diasPlural(d.getDay()).toLowerCase();
+          if (igual && igual.desde > destino) {
+            igual.desde = destino;                 // lo había anotado desde más adelante: ahora parte antes
+            aviso(v.nombre + ": ahora desde el " + fechaCorta(destino));
+          } else if (igual) {
+            aviso(v.nombre + " ya viene " + losDias + (v.hora ? " a las " + v.hora : ""));
+            cerrar();
+            return;
+          } else if (mismos.length && !confirm(v.nombre + " ya viene " + losDias + " a las " + (mismos[0].hora || "—") +
+                     ". ¿Agregarlo además a las " + (v.hora || "—") + "?")) {
+            return;
+          } else {
+            datos.fijos.push(Object.assign(v, { id: nuevoId(), dia: d.getDay(), desde: destino, creada: Date.now() }));
+            aviso(v.nombre + ": todos " + losDias);
+          }
         } else {
           datos.citas.push(Object.assign(v, { id: nuevoId(), fecha: destino, estado: "agendada", creada: Date.now() }));
           aviso("Agregado solo el " + fechaCorta(destino));
@@ -1124,11 +1172,16 @@
       datos.citas = datos.citas.filter(x => x !== s.c);
       semAbiertas.add(clave(lunesDe(deClave(s.c.origen))));
       aviso("De vuelta el " + fechaCorta(s.c.origen));
+    } else if (a === "quitar") {
+      if (!confirm("¿Quitar a " + s.nombre + " del " + fechaCorta(k) + "? Solo ese día: las demás semanas sigue igual.")) return;
+      datos.excepciones[exKey(s.f, k)] = "quitada";
+      delete datos.pagos[s.id];
+      aviso("Quitado del " + fechaCorta(k));
     } else if (a === "borrar") {
-      if (!confirm("¿Borrar a " + s.nombre + " del " + fechaCorta(k) + "? Esto no se puede deshacer.")) return;
+      if (!confirm("¿Quitar a " + s.nombre + " del " + fechaCorta(k) + "?")) return;
       datos.citas = datos.citas.filter(x => x !== s.c);
       delete datos.pagos[s.id];
-      aviso("Borrado");
+      aviso("Quitado del " + fechaCorta(k));
     }
     guardar(); abierta = null; pintar();
   }
