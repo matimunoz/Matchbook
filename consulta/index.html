@@ -210,6 +210,82 @@
     font-size: .86rem; font-weight: 600; transition: all .25s; white-space: nowrap;
   }
   .aviso.ver { opacity: 1; transform: translateX(-50%); }
+
+  /* ── Agregados: pagos, inasistencias, días sin atender ── */
+  .tag-falta { background: var(--rojo-suave); color: var(--rojo); }
+  .tag-pago { background: #E3F1E7; color: #2F7A4C; }
+  .tag-cerrado { background: #EEF0EE; color: var(--t2); }
+  .cita.falto .quien b { color: var(--t2); }
+  .cita.falto.sin-cobro .precio { text-decoration: line-through; color: var(--t3); }
+  .cita.en-cerrado .quien b, .cita.en-cerrado .precio { color: var(--t3); }
+  .cita.en-cerrado .hora { color: var(--t3); }
+  .acc.pago { background: #E3F1E7; border-color: #C5E2CF; color: #2F7A4C; }
+  .acc.wsp { background: #E9F7EE; border-color: #CDE9D6; color: #1F6B3D; }
+
+  .dia.cerrado .dia-cab { background: #F3F4F3; }
+  .dia.cerrado .dia-nombre { color: var(--t3); }
+  .dia-aviso { padding: 8px 18px; font-size: .8rem; color: var(--t2); background: #F3F4F3; border-top: 1px solid #E6E9E6; }
+  .dia-pie { display: flex; gap: 8px; align-items: center; margin: 4px 14px 14px; }
+  .dia-pie .agregar { margin: 0; flex: 1; width: auto; }
+  .cerrar-dia {
+    flex-shrink: 0; border: 1.5px solid var(--g4); background: none; border-radius: 14px;
+    padding: 11px 12px; color: var(--t2); font-size: .78rem; font-weight: 600; cursor: pointer;
+  }
+  .otro-dia { display: block; width: 100%; margin: 4px 0 18px; }
+
+  /* Resumen: líquido, meta y pagos */
+  .resumen-liq { font-size: .78rem; opacity: .85; margin-top: 4px; }
+  .meta { margin-top: 14px; text-align: left; }
+  .meta-txt { display: flex; justify-content: space-between; font-size: .72rem; opacity: .9; margin-bottom: 5px; }
+  .meta-barra { height: 7px; border-radius: 99px; background: rgba(255,255,255,.2); overflow: hidden; }
+  .meta-barra i { display: block; height: 100%; border-radius: 99px; background: #CFEBD9; transition: width .6s ease; }
+
+  /* Te deben */
+  .deben { border-color: #EBD3A8; background: #FFFCF5; }
+  .deben h2 { color: var(--ambar); }
+  .deuda { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 1px solid #F3E6CC; }
+  .deuda:first-of-type { border-top: 0; }
+  .deuda-txt { flex: 1; min-width: 0; }
+  .deuda-txt b { display: block; font-size: .92rem; color: var(--t1); }
+  .deuda-txt span { font-size: .74rem; color: var(--t3); }
+  .deuda-monto { font-weight: 700; color: var(--ambar); font-variant-numeric: tabular-nums; }
+
+  /* Mis pacientes */
+  .pac { border-top: 1px solid var(--g5); }
+  .pac:first-of-type { border-top: 0; }
+  .pac-fila { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 0; background: none; border: 0; text-align: left; cursor: pointer; }
+  .pac-txt { flex: 1; min-width: 0; }
+  .pac-txt b { display: block; font-size: .95rem; font-weight: 600; color: var(--t1); }
+  .pac-txt span { display: block; font-size: .74rem; color: var(--t3); margin-top: 1px; }
+  .pac-num { text-align: right; flex-shrink: 0; font-size: .74rem; color: var(--t3); }
+  .pac-num b { display: block; font-size: .9rem; color: var(--t2); font-variant-numeric: tabular-nums; }
+  .pac-num .debe { color: var(--ambar); font-weight: 700; }
+  .pac-acc { display: none; gap: 8px; flex-wrap: wrap; padding: 0 0 12px; }
+  .pac.abierta .pac-acc { display: flex; }
+  .ex { margin-top: 8px; }
+  .ex summary { font-size: .8rem; color: var(--t2); font-weight: 600; cursor: pointer; padding: 6px 0; }
+
+  /* Últimos meses */
+  .barras { display: flex; align-items: flex-end; gap: 8px; height: 130px; margin-top: 6px; }
+  .barra { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+  .barra i { display: block; width: 100%; max-width: 38px; border-radius: 8px 8px 3px 3px; background: var(--g4); min-height: 3px; }
+  .barra.actual i { background: var(--g2); }
+  .barra b { font-size: .64rem; color: var(--t2); margin-bottom: 4px; font-weight: 700; white-space: nowrap; }
+  .barra span { font-size: .68rem; color: var(--t3); margin-top: 5px; }
+
+  /* Ajustes */
+  .ajuste { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-top: 1px solid var(--g5); }
+  .ajuste:first-of-type { border-top: 0; }
+  .ajuste-txt { flex: 1; min-width: 0; font-size: .86rem; color: var(--t1); }
+  .ajuste-txt span { display: block; font-size: .74rem; color: var(--t3); margin-top: 1px; }
+  .ajuste input[type=checkbox] { width: 22px; height: 22px; accent-color: var(--g2); flex-shrink: 0; }
+  .ajuste input[inputmode] { width: 120px; border: 1.5px solid var(--g4); border-radius: 10px; padding: 8px 10px; text-align: right; font-size: .95rem; outline: none; }
+
+  .safari {
+    background: var(--ambar-suave); border: 1.5px solid #EBD3A8; color: #6B4A16;
+    border-radius: 14px; padding: 12px 14px; font-size: .8rem; line-height: 1.5; margin-bottom: 14px;
+  }
+  .safari b { display: block; font-size: .86rem; margin-bottom: 2px; }
 </style>
 </head>
 <body>
@@ -221,6 +297,11 @@
     <p>cuánto vas a hacer este mes, semana a semana</p>
   </header>
 
+  <div class="safari" id="avisoSafari" hidden>
+    <b>Ábrela siempre desde el ícono de tu pantalla de inicio</b>
+    Desde el navegador, el teléfono puede borrar lo que anotas si pasas unos días sin entrar. Desde el ícono no.
+  </div>
+
   <div class="nav-mes">
     <button class="flecha" id="antes" aria-label="Mes anterior">‹</button>
     <div class="nav-txt" id="mesTxt"></div>
@@ -228,6 +309,25 @@
   </div>
 
   <main id="app"></main>
+
+  <section class="caja" id="pacientes"></section>
+  <section class="caja" id="historia"></section>
+
+  <section class="caja" id="ajustes">
+    <h2>Ajustes</h2>
+    <label class="ajuste">
+      <span class="ajuste-txt">Meta mensual<span>Para ver cuánto te falta. Déjala en $0 si no quieres meta.</span></span>
+      <input id="ajMeta" inputmode="numeric">
+    </label>
+    <label class="ajuste">
+      <span class="ajuste-txt">Emito boleta de honorarios<span id="ajBoletaTxt"></span></span>
+      <input type="checkbox" id="ajBoleta">
+    </label>
+    <label class="ajuste">
+      <span class="ajuste-txt">Cobro cuando no llegan<span>Si no avisan o avisan tarde, la sesión igual suma.</span></span>
+      <input type="checkbox" id="ajFalta">
+    </label>
+  </section>
 
   <section class="caja">
     <h2>Tus datos</h2>
@@ -251,67 +351,20 @@
 (function () {
   "use strict";
 
-  // ─────────── Guardado (solo en este teléfono) ───────────
-  //  fijos:       pacientes que vienen todas las semanas, el mismo día y a la
-  //               misma hora, desde "desde" hasta "hasta" (si dejó de venir)
-  //  excepciones: lo que pasó con un fijo en una fecha: "fijoId|2026-12-14" →
-  //               "cancelada", o "movida" si esa vez se reagendó
-  //  citas:       sesiones de una sola vez, incluidas las reagendadas de un
-  //               fijo (llevan "fijo" y "origen", la fecha que reemplazan)
-  const CLAVE = "alyn_consulta";
-  const CLAVE_RESP = "alyn_consulta_respaldo";
-
-  function leer() {
-    try {
-      const d = migrar(JSON.parse(localStorage.getItem(CLAVE)));
-      if (d) return d;
-    } catch (e) {}
-    return { version: 2, fijos: [], excepciones: {}, citas: [] };
-  }
-
-  // La primera versión guardaba cada sesión por separado. Las de la misma
-  // persona, el mismo día de la semana y a la misma hora pasan a ser un fijo
-  // que parte en la primera; cancelaciones y reagendamientos se conservan.
-  function migrar(d) {
-    if (!d) return null;
-    if (d.version === 2 && Array.isArray(d.fijos)) {
-      d.excepciones = d.excepciones || {}; d.citas = d.citas || [];
-      return d;
-    }
-    if (!Array.isArray(d.citas)) return null;
-    const fijos = [], excepciones = {}, citas = [], grupo = {};
-    const origenDe = c => c.movidaDe ? { fecha: c.movidaDe, hora: c.horaAntes || "" } : { fecha: c.fecha, hora: c.hora || "" };
-    d.citas.slice().sort((a, b) => origenDe(a).fecha.localeCompare(origenDe(b).fecha)).forEach(c => {
-      const o = origenDe(c);
-      const k = norm(c.nombre) + "|" + deClave(o.fecha).getDay() + "|" + o.hora;
-      let f = grupo[k];
-      if (!f) {
-        f = grupo[k] = { id: nuevoId(), nombre: c.nombre, precio: c.precio, dia: deClave(o.fecha).getDay(),
-                         hora: o.hora, nota: c.nota || "", desde: o.fecha, creada: c.creada || Date.now() };
-        fijos.push(f);
-      }
-      f.precio = c.precio;
-      if (c.movidaDe) {
-        excepciones[f.id + "|" + o.fecha] = "movida";
-        citas.push(Object.assign({}, c, { fijo: f.id, origen: o.fecha }));
-      } else if (c.estado === "cancelada") {
-        excepciones[f.id + "|" + o.fecha] = "cancelada";
-      }
-    });
-    return { version: 2, fijos, excepciones, citas };
-  }
-
-  let datos;
-  function guardar() { localStorage.setItem(CLAVE, JSON.stringify(datos)); }
-
   // ─────────── Utilidades ───────────
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c =>
     ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   const norm = s => String(s || "").normalize("NFD").replace(/[̀-ͯ]/g, "")
     .toLowerCase().replace(/\s+/g, " ").trim();
   const clp = n => "$" + Math.round(n || 0).toLocaleString("es-CL");
+  const corto = n => n >= 1e6 ? "$" + (n / 1e6).toFixed(1).replace(".", ",").replace(",0", "") + " M"
+                   : n >= 1000 ? "$" + Math.round(n / 1000) + " mil" : clp(n);
   const soloNum = s => { const d = String(s || "").replace(/\D/g, ""); return d ? +d : 0; };
   const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
+  const mayus = t => t.charAt(0).toUpperCase() + t.slice(1);
+  // "los lunes", "los viernes", "los sábados"
+  const diasPlural = d => /s$/.test(DIA[d]) ? DIA[d] : DIA[d] + "s";
 
   const DIA = ["Domingo","Lunes","Martes","Miércoles","Jueves","Viernes","Sábado"];
   const DIA_C = ["dom","lun","mar","mié","jue","vie","sáb"];
@@ -324,49 +377,159 @@
   const sumarDias = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
   const lunesDe = d => sumarDias(d, -((d.getDay() + 6) % 7));
   const hoy = () => { const d = new Date(); return new Date(d.getFullYear(), d.getMonth(), d.getDate()); };
+  const horaAhora = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
   const fechaCorta = k => { const d = deClave(k); return DIA_C[d.getDay()] + " " + d.getDate() + " " + MES_C[d.getMonth()]; };
   const diaAntes = k => clave(sumarDias(deClave(k), -1));
+  const inicioMes = d => new Date(d.getFullYear(), d.getMonth(), 1);
 
   // Días de atención en el orden de la semana (lunes primero)
   const DIAS = CONSULTA.dias.slice().sort((a, b) => ((a + 6) % 7) - ((b + 6) % 7));
   const fechaDeDia = (lunes, dia) => sumarDias(lunes, (dia + 6) % 7);
 
-  datos = leer();
+  function aviso(txt) {
+    const a = document.getElementById("aviso");
+    a.textContent = txt; a.classList.add("ver");
+    clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), 2200);
+  }
+
+  // ─────────── Guardado (solo en este teléfono) ───────────
+  //  fijos:       pacientes que vienen todas las semanas, el mismo día y a la
+  //               misma hora, desde "desde" hasta "hasta" (si dejó de venir)
+  //  excepciones: lo que pasó con un fijo en una fecha: "fijoId|2026-12-14" →
+  //               "cancelada", "falto" (no llegó) o "movida" (se reagendó)
+  //  citas:       sesiones de una sola vez, incluidas las reagendadas de un
+  //               fijo (llevan "fijo" y "origen", la fecha que reemplazan)
+  //  pagos:       id de sesión → true. Las de un fijo son "f:fijoId:fecha"
+  //               y las sueltas "s:citaId"
+  //  dias:        fecha → "abierto" (atiende aunque sea feriado) o el motivo
+  //               por el que no atiende
+  //  ajustes:     meta, boleta, cobraFalta
+  const CLAVE = "alyn_consulta";
+  const CLAVE_RESP = "alyn_consulta_respaldo";
+
+  function vacio() { return { version: 3, fijos: [], excepciones: {}, citas: [], pagos: {}, dias: {}, ajustes: {} }; }
+
+  // La primera versión guardaba cada sesión por separado. Las de la misma
+  // persona, el mismo día de la semana y a la misma hora pasan a ser un fijo
+  // que parte en la primera; cancelaciones y reagendamientos se conservan.
+  function migrar(d) {
+    if (!d) return null;
+    if (!Array.isArray(d.fijos)) {
+      if (!Array.isArray(d.citas)) return null;
+      const fijos = [], excepciones = {}, citas = [], grupo = {};
+      const origenDe = c => c.movidaDe ? { fecha: c.movidaDe, hora: c.horaAntes || "" } : { fecha: c.fecha, hora: c.hora || "" };
+      d.citas.slice().sort((a, b) => origenDe(a).fecha.localeCompare(origenDe(b).fecha)).forEach(c => {
+        const o = origenDe(c);
+        const k = norm(c.nombre) + "|" + deClave(o.fecha).getDay() + "|" + o.hora;
+        let f = grupo[k];
+        if (!f) {
+          f = grupo[k] = { id: nuevoId(), nombre: c.nombre, precio: c.precio, dia: deClave(o.fecha).getDay(),
+                           hora: o.hora, nota: c.nota || "", desde: o.fecha, creada: c.creada || Date.now() };
+          fijos.push(f);
+        }
+        f.precio = c.precio;
+        if (c.movidaDe) {
+          excepciones[f.id + "|" + o.fecha] = "movida";
+          citas.push(Object.assign({}, c, { fijo: f.id, origen: o.fecha }));
+        } else if (c.estado === "cancelada") {
+          excepciones[f.id + "|" + o.fecha] = "cancelada";
+        }
+      });
+      d = { fijos, excepciones, citas };
+    }
+    return Object.assign(vacio(), d, { version: 3 });
+  }
+
+  function leer() {
+    try { const d = migrar(JSON.parse(localStorage.getItem(CLAVE))); if (d) return d; } catch (e) {}
+    return vacio();
+  }
+  let datos = leer();
+  function guardar() { localStorage.setItem(CLAVE, JSON.stringify(datos)); }
   guardar();
+  // Pide que el navegador no borre los datos por falta de espacio o de uso
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
+
+  const aj = () => ({
+    meta: datos.ajustes.meta != null ? datos.ajustes.meta : CONSULTA.metaMensual,
+    boleta: datos.ajustes.boleta != null ? datos.ajustes.boleta : CONSULTA.emiteBoleta,
+    cobraFalta: datos.ajustes.cobraFalta != null ? datos.ajustes.cobraFalta : CONSULTA.cobraInasistencias,
+  });
+  const retencionDe = anio => {
+    const r = CONSULTA.retencion, anios = Object.keys(r).map(Number).sort();
+    const a = anios.filter(x => x <= anio).pop() || anios[0];
+    return r[a];
+  };
+  const pct = r => (r * 100).toFixed(2).replace(/\.?0+$/, "").replace(".", ",") + "\u00a0%";
+
+  // ─────────── Días sin atender ───────────
+  // Un feriado parte cerrado; ella puede abrirlo. Cualquier otro día lo cierra ella.
+  function motivoCierre(k) {
+    const v = datos.dias[k];
+    if (v === "abierto") return null;
+    return v || CONSULTA.feriados[k] || null;
+  }
+  function alternarDia(k) {
+    if (motivoCierre(k)) {
+      if (CONSULTA.feriados[k]) datos.dias[k] = "abierto"; else delete datos.dias[k];
+    } else {
+      if (datos.dias[k] === "abierto") delete datos.dias[k]; else datos.dias[k] = "No atiendes";
+    }
+  }
 
   // ─────────── Sesiones de un día ───────────
   // Cada sesión que se muestra es un objeto con: id, tipo ("fijo" o "suelta"),
-  // fecha, hora, nombre, precio, nota, estado y la referencia a lo guardado.
+  // fecha, hora, nombre, precio, nota, telefono, estado y la referencia a lo guardado.
   const exKey = (f, k) => f.id + "|" + k;
 
   function sesionesDe(k) {
     const dia = deClave(k).getDay();
+    const cierre = motivoCierre(k);
     const deFijos = datos.fijos
       .filter(f => f.dia === dia && k >= f.desde && (!f.hasta || k <= f.hasta))
       .filter(f => datos.excepciones[exKey(f, k)] !== "movida")
       .map(f => ({ id: "f:" + f.id + ":" + k, tipo: "fijo", f, fecha: k, hora: f.hora, nombre: f.nombre,
-                   precio: f.precio, nota: f.nota,
-                   estado: datos.excepciones[exKey(f, k)] === "cancelada" ? "cancelada" : "agendada" }));
+                   precio: f.precio, nota: f.nota, telefono: f.telefono,
+                   estado: datos.excepciones[exKey(f, k)] || "agendada" }));
     const sueltas = datos.citas.filter(c => c.fecha === k)
       .map(c => ({ id: "s:" + c.id, tipo: "suelta", c, fecha: k, hora: c.hora, nombre: c.nombre,
-                   precio: c.precio, nota: c.nota, estado: c.estado, movidaDe: c.movidaDe, ligada: !!c.fijo }));
-    return deFijos.concat(sueltas).sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99"));
-  }
-  const cuenta = s => s.estado !== "cancelada";
-
-  function aviso(txt) {
-    const a = document.getElementById("aviso");
-    a.textContent = txt; a.classList.add("ver");
-    clearTimeout(aviso.t); aviso.t = setTimeout(() => a.classList.remove("ver"), 2000);
+                   precio: c.precio, nota: c.nota, telefono: c.telefono, estado: c.estado,
+                   movidaDe: c.movidaDe, ligada: !!c.fijo }));
+    return deFijos.concat(sueltas)
+      .map(s => { s.cerrado = !!cierre; s.pagado = !!datos.pagos[s.id]; return s; })
+      .sort((a, b) => (a.hora || "99").localeCompare(b.hora || "99"));
   }
 
-  // Pacientes que ya anotó, con el último precio que les cobró
+  // Si la sesión suma a lo que debería hacer
+  const cuenta = s => !s.cerrado && (s.estado === "agendada" || (s.estado === "falto" && aj().cobraFalta));
+  const yaPaso = s => s.fecha < clave(hoy()) || (s.fecha === clave(hoy()) && (!s.hora || s.hora <= horaAhora()));
+  const porCobrar = s => cuenta(s) && yaPaso(s) && !s.pagado;
+  const suma = l => l.reduce((a, c) => a + c.precio, 0);
+
+  // Todas las sesiones entre dos fechas (incluidas)
+  function sesionesEntre(k1, k2) {
+    const out = [];
+    for (let d = deClave(k1); clave(d) <= k2; d = sumarDias(d, 1)) out.push.apply(out, sesionesDe(clave(d)));
+    return out;
+  }
+  function primeraFecha() {
+    const ks = datos.fijos.map(f => f.desde).concat(datos.citas.map(c => c.fecha)).sort();
+    return ks[0] || null;
+  }
+  const finMes = m => new Date(m.getFullYear(), m.getMonth() + 1, 0);
+  const sesionesDelMes = m => sesionesEntre(clave(m), clave(finMes(m)));
+
+  // ─────────── Pacientes ───────────
   function anotados() {
     return datos.fijos.concat(datos.citas).slice().sort((a, b) => (a.creada || 0) - (b.creada || 0));
   }
+  // Lo último que se sabe de cada paciente (precio y teléfono), para autocompletar
   function pacientes() {
     const p = {};
-    anotados().forEach(c => { p[norm(c.nombre)] = { nombre: c.nombre, precio: c.precio }; });
+    anotados().forEach(c => {
+      const k = norm(c.nombre), ant = p[k] || {};
+      p[k] = { nombre: c.nombre, precio: c.precio, telefono: c.telefono || ant.telefono || "" };
+    });
     return p;
   }
   function ultimoPrecio() {
@@ -374,9 +537,37 @@
     return l.length ? l[l.length - 1].precio : CONSULTA.precioInicial;
   }
 
+  // La próxima sesión de un fijo desde hoy, para editarlo o darlo de alta
+  function proximaDe(f) {
+    let d = deClave(f.desde > clave(hoy()) ? f.desde : clave(hoy()));
+    for (let i = 0; i < 120; i++, d = sumarDias(d, 1)) {
+      const k = clave(d);
+      if (f.hasta && k > f.hasta) return null;
+      if (d.getDay() !== f.dia) continue;
+      const s = sesionesDe(k).find(x => x.tipo === "fijo" && x.f === f);
+      if (s) return s;
+    }
+    return null;
+  }
+
   // ─────────── Cambios a un fijo ───────────
   // Cambiar a un paciente desde una fecha: lo anterior queda como estaba
   // (así no cambian los meses que ya pasaron) y desde esa fecha rige lo nuevo.
+  function moverClaves(f, k, nuevoId_, mismoDia) {
+    Object.keys(datos.excepciones).forEach(x => {
+      const [id, fecha] = x.split("|");
+      if (id !== f.id || fecha < k) return;
+      if (mismoDia && nuevoId_) datos.excepciones[nuevoId_ + "|" + fecha] = datos.excepciones[x];
+      delete datos.excepciones[x];
+    });
+    Object.keys(datos.pagos).forEach(x => {
+      const p = x.split(":");
+      if (p[0] !== "f" || p[1] !== f.id || p[2] < k) return;
+      if (mismoDia && nuevoId_) datos.pagos["f:" + nuevoId_ + ":" + p[2]] = true;
+      delete datos.pagos[x];
+    });
+  }
+
   function cambiarFijo(f, k, v) {
     const mismoDia = v.dia === f.dia;
     const desdeNuevo = mismoDia ? k : (() => {
@@ -384,10 +575,7 @@
       return d < k ? clave(sumarDias(deClave(d), 7)) : d;
     })();
     if (k <= f.desde) {
-      if (!mismoDia) {
-        Object.keys(datos.excepciones).forEach(x => { if (x.indexOf(f.id + "|") === 0) delete datos.excepciones[x]; });
-        f.desde = desdeNuevo;
-      }
+      if (!mismoDia) { moverClaves(f, "0000", null, false); f.desde = desdeNuevo; }
       Object.assign(f, v);
       return;
     }
@@ -395,121 +583,157 @@
     if (!f.hasta) delete nuevo.hasta;
     f.hasta = diaAntes(k);
     datos.fijos.push(nuevo);
-    Object.keys(datos.excepciones).forEach(x => {
-      const [id, fecha] = x.split("|");
-      if (id !== f.id || fecha < k) return;
-      if (mismoDia) datos.excepciones[nuevo.id + "|" + fecha] = datos.excepciones[x];
-      delete datos.excepciones[x];
-    });
+    moverClaves(f, k, nuevo.id, mismoDia);
     datos.citas.forEach(c => { if (c.fijo === f.id && c.origen >= k) c.fijo = nuevo.id; });
   }
 
   // Deja de venir desde la fecha k (incluida). Si era su primera sesión,
   // se quita entero: es como si nunca se hubiera anotado.
   function terminarFijo(f, k) {
-    Object.keys(datos.excepciones).forEach(x => {
-      const [id, fecha] = x.split("|");
-      if (id === f.id && fecha >= k) delete datos.excepciones[x];
-    });
+    moverClaves(f, k, null, false);
     if (k <= f.desde) datos.fijos = datos.fijos.filter(x => x !== f);
     else f.hasta = diaAntes(k);
   }
 
-  // ─────────── Estado ───────────
-  const inicioMes = d => new Date(d.getFullYear(), d.getMonth(), 1);
+  // ─────────── WhatsApp ───────────
+  function numeroWsp(tel) {
+    let d = String(tel || "").replace(/\D/g, "");
+    if (!d) return "";
+    if (d.length === 9 && d[0] === "9") d = "56" + d;
+    else if (d.length === 8) d = "569" + d;
+    return d;
+  }
+  function cuandoTexto(s) {
+    const d = deClave(s.fecha), kHoy = clave(hoy());
+    const dia = s.fecha === kHoy ? "hoy" : s.fecha === clave(sumarDias(hoy(), 1)) ? "mañana"
+      : "el " + DIA[d.getDay()].toLowerCase() + " " + d.getDate();
+    return dia + (s.hora ? " a las " + s.hora : "");
+  }
+  function enlaceWsp(s, conMensaje) {
+    const n = numeroWsp(s.telefono);
+    if (!n) return "";
+    if (!conMensaje) return "https://wa.me/" + n;
+    const txt = CONSULTA.recordatorio.replace("{paciente}", s.nombre.split(" (")[0]).replace("{cuando}", cuandoTexto(s));
+    return "https://wa.me/" + n + "?text=" + encodeURIComponent(txt);
+  }
+
+  // ─────────── Estado de la pantalla ───────────
   let mes = inicioMes(hoy());
   let abierta = null;            // id de la sesión con las acciones a la vista
+  let pacAbierto = null;         // paciente con las acciones a la vista
   let enPantalla = {};           // id → sesión, de lo último que se pintó
   const semAbiertas = new Set([clave(lunesDe(hoy()))]);   // parte con la semana actual abierta
 
-  // Semanas del mes, cada una con sus días de atención que caen en ese mes.
-  // Una semana a caballo entre dos meses se reparte: cada mes cuenta lo suyo.
+  // Semanas del mes con sus días: los de atención y cualquier otro que tenga
+  // algo anotado. Una semana a caballo entre dos meses se reparte.
   function semanasDe(m) {
     const sems = [];
     for (let l = lunesDe(m); l.getMonth() === m.getMonth() || l < m; l = sumarDias(l, 7)) {
-      const dias = DIAS.map(d => fechaDeDia(l, d)).filter(f => f.getMonth() === m.getMonth());
-      if (dias.length) sems.push({ lunes: l, dias });
+      const dias = [];
+      for (let i = 0; i < 7; i++) {
+        const f = sumarDias(l, i);
+        if (f.getMonth() !== m.getMonth()) continue;
+        const k = clave(f), ses = sesionesDe(k);
+        const idas = datos.citas.filter(c => c.movidaDe === k && c.fecha !== k);
+        if (DIAS.indexOf(f.getDay()) !== -1 || ses.length || idas.length) dias.push({ f, k, ses, idas });
+      }
+      if (dias.length) sems.push({ lunes: l, dias, todas: dias.reduce((a, d) => a.concat(d.ses), []) });
     }
     return sems;
   }
 
-  const suma = l => l.reduce((a, c) => a + c.precio, 0);
-  const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
-  const horaAhora = () => { const d = new Date(); return String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); };
-
   // ─────────── Pintar ───────────
   function pintar() {
     const kHoy = clave(hoy());
-    const kMes = clave(mes).slice(0, 8);          // "2026-12-"
-    const esEste = kMes === kHoy.slice(0, 8);
-    const pasado = kMes < kHoy.slice(0, 8);
+    const kMes = clave(mes).slice(0, 7);
+    const esEste = kMes === kHoy.slice(0, 7);
+    const pasado = kMes < kHoy.slice(0, 7);
+    const A = aj();
     document.getElementById("mesTxt").innerHTML =
-      '<b>' + MES[mes.getMonth()].charAt(0).toUpperCase() + MES[mes.getMonth()].slice(1) +
-        (mes.getFullYear() !== hoy().getFullYear() ? " " + mes.getFullYear() : "") + '</b>' +
+      '<b>' + mayus(MES[mes.getMonth()]) + (mes.getFullYear() !== hoy().getFullYear() ? " " + mes.getFullYear() : "") + '</b>' +
       (esEste ? '<span>este mes</span>' : '<span><button class="ir-hoy" id="irHoy">volver a este mes</button></span>');
 
     enPantalla = {};
-    const semanas = semanasDe(mes).map(s => {
-      s.porDia = s.dias.map(f => ({ f, k: clave(f), ses: sesionesDe(clave(f)) }));
-      s.todas = s.porDia.reduce((a, d) => a.concat(d.ses), []);
-      return s;
-    });
-
-    // El mes completo
+    const semanas = semanasDe(mes);
     const delMes = semanas.reduce((a, s) => a.concat(s.todas), []);
     const valen = delMes.filter(cuenta);
-    const cancel = delMes.length - valen.length;
-    const hecho = valen.filter(c => c.fecha < kHoy || (c.fecha === kHoy && (!c.hora || c.hora <= horaAhora())));
-    const falta = valen.filter(c => hecho.indexOf(c) === -1);
+    const abiertas = delMes.filter(s => !s.cerrado);
+    const cancel = abiertas.filter(s => s.estado === "cancelada").length;
+    const faltas = abiertas.filter(s => s.estado === "falto").length;
+    const diasCerrados = semanas.reduce((a, s) => a + s.dias.filter(d => motivoCierre(d.k) && d.ses.length).length, 0);
+    const pagado = valen.filter(s => s.pagado), debe = valen.filter(porCobrar);
+    const futuras = valen.filter(s => !yaPaso(s));
+    const total = suma(valen);
+    const ret = retencionDe(mes.getFullYear());
+
+    const det = [
+      valen.length ? plural(valen.length, "sesión", "sesiones") : "Sin pacientes anotados todavía",
+      cancel ? plural(cancel, "cancelación", "cancelaciones") : "",
+      faltas ? plural(faltas, "no llegó", "no llegaron") : "",
+      diasCerrados ? plural(diasCerrados, "día sin atender", "días sin atender") : ""
+    ].filter(Boolean).join(" · ");
+
+    const partes = [];
+    if (pagado.length || debe.length || esEste) partes.push('<div><b>' + clp(suma(pagado)) + '</b><span>te pagaron</span></div>');
+    if (debe.length || esEste) partes.push('<div><b>' + clp(suma(debe)) + '</b><span>por cobrar</span></div>');
+    if (!pasado && futuras.length) partes.push('<div><b>' + clp(suma(futuras)) + '</b><span>por atender</span></div>');
 
     let html =
       '<div class="resumen">' +
         '<div class="resumen-lbl">' + (pasado ? "Hiciste en " : "Deberías hacer en ") + MES[mes.getMonth()] + '</div>' +
-        '<div class="resumen-monto">' + clp(suma(valen)) + '</div>' +
-        '<div class="resumen-det">' + (valen.length ? plural(valen.length, "sesión", "sesiones") : "Sin pacientes anotados todavía") +
-          (cancel ? " · " + plural(cancel, "cancelación", "cancelaciones") : "") + '</div>' +
-        (esEste && valen.length
-          ? '<div class="resumen-partes">' +
-              '<div><b>' + clp(suma(hecho)) + '</b><span>ya atendido · ' + hecho.length + '</span></div>' +
-              '<div><b>' + clp(suma(falta)) + '</b><span>por atender · ' + falta.length + '</span></div>' +
-            '</div>'
-          : '') +
-      '</div>' +
-      '<div class="rotulo">Semana a semana</div>';
+        '<div class="resumen-monto">' + clp(total) + '</div>' +
+        '<div class="resumen-det">' + det + '</div>' +
+        (A.boleta && total ? '<div class="resumen-liq">≈ ' + clp(total * (1 - ret)) + ' líquido, después de la retención de ' + pct(ret) + '</div>' : '') +
+        (A.meta ? '<div class="meta"><div class="meta-txt"><span>Meta ' + clp(A.meta) + '</span><span>' +
+            (total >= A.meta ? "¡Lograda! 🎉" : Math.round(total / A.meta * 100) + " % · faltan " + clp(A.meta - total)) + '</span></div>' +
+            '<div class="meta-barra"><i style="width:' + Math.min(100, Math.round(total / A.meta * 100)) + '%"></i></div></div>' : '') +
+        (valen.length && partes.length ? '<div class="resumen-partes">' + partes.join("") + '</div>' : '') +
+      '</div>';
+
+    html += cajaDeben();
+    html += '<div class="rotulo">Semana a semana</div>';
 
     semanas.forEach(s => {
       const kl = clave(s.lunes);
-      const ks = s.porDia.map(d => d.k);
       const valenSem = s.todas.filter(cuenta);
-      const cancSem = s.todas.length - valenSem.length;
+      const cancSem = s.todas.filter(x => !x.cerrado && x.estado !== "agendada").length;
+      const cerradosSem = s.dias.filter(d => motivoCierre(d.k) && d.ses.length).length;
       const actual = kl === clave(lunesDe(hoy()));
-      const ini = s.dias[0], fin = s.dias[s.dias.length - 1];
+      const ini = s.dias[0].f, fin = s.dias[s.dias.length - 1].f;
       const rango = ini === fin ? DIA[ini.getDay()].toLowerCase() + " " + ini.getDate()
         : DIA_C[ini.getDay()] + " " + ini.getDate() + " al " + DIA_C[fin.getDay()] + " " + fin.getDate();
-      const terminada = ks[ks.length - 1] < kHoy;
+      const terminada = s.dias[s.dias.length - 1].k < kHoy;
 
       const cab = '<div class="sem-cab">' +
-          '<div class="sem-txt"><b>' + rango.charAt(0).toUpperCase() + rango.slice(1) + '</b>' +
+          '<div class="sem-txt"><b>' + mayus(rango) + '</b>' +
             (actual ? '<span class="chip-hoy">Esta semana</span>' : '') +
-            '<span class="sem-det">' + (valenSem.length ? plural(valenSem.length, "paciente", "pacientes") : "sin pacientes") +
-              (cancSem ? " · " + plural(cancSem, "canceló", "cancelaron") : "") + '</span></div>' +
+            '<span class="sem-det">' + [
+              valenSem.length ? plural(valenSem.length, "paciente", "pacientes") : "sin pacientes",
+              cancSem ? plural(cancSem, "no vino", "no vinieron") : "",
+              cerradosSem ? (cerradosSem === 1 ? "1 día sin atender" : cerradosSem + " días sin atender") : ""
+            ].filter(Boolean).join(" · ") + '</span></div>' +
           '<div class="sem-monto"><b>' + clp(suma(valenSem)) + '</b><span>' + (terminada ? "hecho" : "por hacer") + '</span></div>' +
           '<span class="sem-flecha">▸</span>' +
         '</div>';
 
-      const dias = s.porDia.map(({ f, k, ses }) => {
+      const dias = s.dias.map(({ f, k, ses, idas }) => {
         ses.forEach(x => { enPantalla[x.id] = x; });
+        const cierre = motivoCierre(k);
         const activas = ses.filter(cuenta);
-        const canceladas = ses.filter(x => !cuenta(x));
-        // Reagendadas desde este día a otro: se ven tachadas para no perderles la pista
-        const idas = datos.citas.filter(c => c.movidaDe === k && c.fecha !== k);
-        const filas = activas.map(filaSesion).join("") + idas.map(filaIda).join("") + canceladas.map(filaSesion).join("");
-        return '<div class="dia">' +
+        const resto = ses.filter(x => !cuenta(x));
+        const filas = activas.map(filaSesion).join("") + idas.map(filaIda).join("") + resto.map(filaSesion).join("");
+        const deAtencion = DIAS.indexOf(f.getDay()) !== -1;
+        return '<div class="dia' + (cierre ? " cerrado" : "") + '">' +
           '<div class="dia-cab"><span class="dia-nombre">' + DIA[f.getDay()] + ' ' + f.getDate() +
             (k === kHoy ? '<span class="chip-hoy">Hoy</span>' : '') + '</span>' +
             '<span class="dia-monto">' + (activas.length ? plural(activas.length, "paciente", "pacientes") + " · " + clp(suma(activas)) : "") + '</span></div>' +
-          (filas || '<p class="vacio">Nadie agendado todavía.</p>') +
-          '<button class="agregar" data-agregar="' + k + '">+ Agregar paciente</button>' +
+          (cierre ? '<div class="dia-aviso">🌴 ' + esc(cierre === "No atiendes" ? "No atiendes este día" : cierre + ": no atiendes") +
+              (ses.length ? ". No suma; si quieres, reagenda a quienes tenías." : ".") + '</div>' : '') +
+          (filas || (cierre ? '' : '<p class="vacio">Nadie agendado todavía.</p>')) +
+          '<div class="dia-pie">' +
+            (cierre ? '' : '<button class="agregar" data-agregar="' + k + '">+ Agregar paciente</button>') +
+            (deAtencion || cierre ? '<button class="cerrar-dia" data-dia="' + k + '">' + (cierre ? "Sí atiendo" : "No atiendo") + '</button>' : '') +
+          '</div>' +
         '</div>';
       }).join("");
 
@@ -517,34 +741,56 @@
         (semAbiertas.has(kl) ? " open" : "") + '><summary>' + cab + '</summary>' + dias + '</details>';
     });
 
+    html += '<button class="agregar otro-dia" data-agregar="">+ Sesión en otro día</button>';
+
     document.getElementById("app").innerHTML = html;
+    pintarPacientes();
+    pintarHistoria();
+    pintarAjustes();
     pintarRespaldo();
   }
 
   function filaSesion(s) {
-    const cancelada = !cuenta(s);
+    const A = aj();
+    const tag = (cls, txt) => '<span class="tag ' + cls + '">' + txt + '</span>';
     const det = [
-      s.movidaDe && !cancelada ? '<span class="tag tag-movida">reagendada · era ' + esc(fechaCorta(s.movidaDe)) + '</span>' : "",
-      s.tipo === "suelta" && !s.ligada && !cancelada ? '<span class="tag tag-suelta">solo esta vez</span>' : "",
-      cancelada ? '<span class="tag tag-cancela">canceló</span>' : ""
+      s.movidaDe && s.estado === "agendada" ? tag("tag-movida", "reagendada · era " + esc(fechaCorta(s.movidaDe))) : "",
+      s.tipo === "suelta" && !s.ligada && s.estado === "agendada" ? tag("tag-suelta", "solo esta vez") : "",
+      s.estado === "cancelada" ? tag("tag-cancela", "canceló") : "",
+      s.estado === "falto" ? tag("tag-falta", A.cobraFalta ? "no llegó · se cobra" : "no llegó") : "",
+      s.cerrado ? tag("tag-cerrado", "no atiendes") : "",
+      s.pagado && cuenta(s) ? tag("tag-pago", "pagó ✓") : ""
     ].join("");
+
     const b = (acc, txt, cls) => '<button class="acc' + (cls ? " " + cls : "") + '" data-acc="' + acc + '">' + txt + '</button>';
-    let acciones;
-    if (cancelada) {
-      acciones = b("volver", "↩︎ Sí viene") + b("reagendar", "🔁 Reagendar");
+    let acc = "";
+    if (s.cerrado) {
+      acc = b("reagendar", "🔁 Reagendar");
     } else {
-      acciones = b("cancelar", "✕ Canceló") + b("reagendar", "🔁 Reagendar") + b("editar", "✎ Editar");
+      if (cuenta(s)) acc += s.pagado ? b("nopago", "↩︎ No ha pagado") : b("pago", "💵 Pagó", "pago");
+      if (s.estado === "agendada") {
+        acc += b("cancelar", "✕ Canceló");
+        if (s.fecha <= clave(hoy())) acc += b("falto", "🚫 No llegó");
+        acc += b("reagendar", "🔁 Reagendar") + b("editar", "✎ Editar");
+        if (s.telefono && !yaPaso(s)) acc += '<a class="acc wsp" href="' + esc(enlaceWsp(s, true)) + '" target="_blank" rel="noopener">💬 Recordarle</a>';
+      } else {
+        acc += b("volver", s.estado === "falto" ? "↩︎ Sí vino" : "↩︎ Sí viene") + b("reagendar", "🔁 Reagendar");
+      }
     }
-    if (s.tipo === "fijo") acciones += b("dejar", "Deja de venir", "peligro");
-    else if (s.ligada) acciones += b("devolver", "↩︎ A su horario de siempre");
-    else acciones += b("borrar", "Borrar", "peligro");
-    return '<div class="cita' + (cancelada ? " cancelada" : "") + (abierta === s.id ? " abierta" : "") + '" data-id="' + esc(s.id) + '">' +
+    if (s.tipo === "fijo") acc += b("dejar", "Deja de venir", "peligro");
+    else if (s.ligada) acc += b("devolver", "↩︎ A su horario de siempre");
+    else acc += b("borrar", "Borrar", "peligro");
+
+    const clases = "cita" + (s.estado === "cancelada" ? " cancelada" : "") +
+      (s.estado === "falto" ? " falto" + (A.cobraFalta ? "" : " sin-cobro") : "") +
+      (s.cerrado ? " en-cerrado" : "") + (abierta === s.id ? " abierta" : "");
+    return '<div class="' + clases + '" data-id="' + esc(s.id) + '">' +
       '<button class="cita-fila">' +
         '<span class="hora">' + esc(s.hora || "—") + '</span>' +
         '<span class="quien"><b>' + esc(s.nombre) + det + '</b>' + (s.nota ? '<span class="det">' + esc(s.nota) + '</span>' : '') + '</span>' +
         '<span class="precio">' + clp(s.precio) + '</span>' +
       '</button>' +
-      '<div class="acciones">' + acciones + '</div>' +
+      '<div class="acciones">' + acc + '</div>' +
     '</div>';
   }
 
@@ -554,6 +800,99 @@
       '<span class="quien"><b>' + esc(c.nombre) + '</b><span class="det">Reagendó al ' + esc(fechaCorta(c.fecha)) + (c.hora ? ', ' + esc(c.hora) : '') + '</span></span>' +
       '<span class="precio"></span>' +
     '</div></div>';
+  }
+
+  // Sesiones ya hechas que no se han pagado, de cualquier mes, por paciente
+  function cajaDeben() {
+    const ini = primeraFecha();
+    if (!ini) return "";
+    const deudas = {};
+    sesionesEntre(ini, clave(hoy())).filter(porCobrar).forEach(s => {
+      const k = norm(s.nombre);
+      (deudas[k] = deudas[k] || { nombre: s.nombre, ses: [] }).ses.push(s);
+    });
+    const lista = Object.entries(deudas).sort((a, b) => suma(b[1].ses) - suma(a[1].ses));
+    if (!lista.length) return "";
+    const total = lista.reduce((a, [, d]) => a + suma(d.ses), 0);
+    return '<section class="caja deben"><h2>Te deben ' + clp(total) + '</h2>' +
+      lista.map(([k, d]) => '<div class="deuda"><div class="deuda-txt"><b>' + esc(d.nombre) + '</b><span>' +
+          d.ses.map(s => fechaCorta(s.fecha)).join(", ") + '</span></div>' +
+        '<span class="deuda-monto">' + clp(suma(d.ses)) + '</span>' +
+        '<button class="acc pago" data-pagatodo="' + esc(k) + '">Pagó</button></div>').join("") +
+      '</section>';
+  }
+
+  function pintarPacientes() {
+    const el = document.getElementById("pacientes");
+    const ini = primeraFecha();
+    if (!ini) { el.hidden = true; return; }
+    el.hidden = false;
+    const kHoy = clave(hoy());
+    const hechas = sesionesEntre(ini, kHoy).filter(s => yaPaso(s));
+    const grupos = {};
+    anotados().forEach(x => {
+      const k = norm(x.nombre);
+      const g = grupos[k] = grupos[k] || { k, nombre: x.nombre, telefono: "", fijos: [] };
+      g.nombre = x.nombre;
+      if (x.telefono) g.telefono = x.telefono;
+      if (x.dia != null) g.fijos.push(x);
+    });
+    const filas = Object.values(grupos).map(g => {
+      g.activo = g.fijos.filter(f => !f.hasta || f.hasta >= kHoy).sort((a, b) => a.desde.localeCompare(b.desde)).pop() || null;
+      const suyas = hechas.filter(s => norm(s.nombre) === g.k && cuenta(s));
+      g.n = suyas.length;
+      g.pagado = suma(suyas.filter(s => s.pagado));
+      g.debe = suma(suyas.filter(s => !s.pagado));
+      g.desde = g.fijos.map(f => f.desde).sort()[0];
+      return g;
+    }).sort((a, b) => a.activo && b.activo ? (a.activo.dia - b.activo.dia) || (a.activo.hora || "").localeCompare(b.activo.hora || "") : a.activo ? -1 : b.activo ? 1 : a.nombre.localeCompare(b.nombre));
+
+    const fila = g => {
+      const f = g.activo;
+      const sub = f ? diasPlural(f.dia) + (f.hora ? " " + f.hora : "") + " · " + clp(f.precio) + " · desde " + fechaCorta(g.desde)
+                    : g.fijos.length ? "Dejó de venir" : "Sin horario fijo";
+      const wsp = g.telefono ? '<a class="acc wsp" href="' + esc(enlaceWsp({ telefono: g.telefono }, false)) + '" target="_blank" rel="noopener">💬 WhatsApp</a>' : "";
+      const acc = (f ? '<button class="acc" data-pacacc="editar">✎ Cambiar horario o valor</button>' : '') + wsp +
+                  (f ? '<button class="acc peligro" data-pacacc="dejar">Deja de venir</button>' : '');
+      return '<div class="pac' + (pacAbierto === g.k ? " abierta" : "") + '" data-pac="' + esc(g.k) + '">' +
+        '<button class="pac-fila"><span class="pac-txt"><b>' + esc(g.nombre) + '</b><span>' + esc(sub) + '</span></span>' +
+          '<span class="pac-num"><b>' + plural(g.n, "sesión", "sesiones") + '</b>' +
+            (g.debe ? '<span class="debe">debe ' + clp(g.debe) + '</span>' : g.pagado ? 'pagó ' + clp(g.pagado) : '') + '</span></button>' +
+        (acc ? '<div class="pac-acc">' + acc + '</div>' : '') +
+      '</div>';
+    };
+    const activos = filas.filter(g => g.activo), otros = filas.filter(g => !g.activo);
+    el.innerHTML = '<h2>Mis pacientes</h2>' +
+      (activos.length ? activos.map(fila).join("") : '<p>Ningún paciente fijo por ahora.</p>') +
+      (otros.length ? '<details class="ex"' + (otros.some(g => g.k === pacAbierto) ? " open" : "") + '><summary>Ya no vienen o vinieron una vez (' + otros.length + ')</summary>' +
+        otros.map(fila).join("") + '</details>' : '');
+  }
+
+  // Los últimos seis meses, para comparar
+  function pintarHistoria() {
+    const el = document.getElementById("historia");
+    const meses = [];
+    for (let i = 5; i >= 0; i--) {
+      const m = new Date(mes.getFullYear(), mes.getMonth() - i, 1);
+      meses.push({ m, total: suma(sesionesDelMes(m).filter(cuenta)) });
+    }
+    const max = Math.max.apply(null, meses.map(x => x.total));
+    if (!max) { el.hidden = true; return; }
+    el.hidden = false;
+    el.innerHTML = '<h2>Últimos meses</h2><div class="barras">' + meses.map(x =>
+      '<div class="barra' + (x.m.getTime() === mes.getTime() ? " actual" : "") + '">' +
+        '<b>' + (x.total ? corto(x.total) : "") + '</b>' +
+        '<i style="height:' + Math.round(x.total / max * 80) + '%"></i>' +
+        '<span>' + MES_C[x.m.getMonth()] + '</span></div>').join("") + '</div>';
+  }
+
+  function pintarAjustes() {
+    const A = aj();
+    const m = document.getElementById("ajMeta");
+    if (document.activeElement !== m) m.value = clp(A.meta);
+    document.getElementById("ajBoleta").checked = A.boleta;
+    document.getElementById("ajFalta").checked = A.cobraFalta;
+    document.getElementById("ajBoletaTxt").textContent = "Muestra cuánto te queda líquido después de la retención (" + pct(retencionDe(mes.getFullYear())) + " en " + mes.getFullYear() + ").";
   }
 
   function pintarRespaldo() {
@@ -567,7 +906,8 @@
   }
 
   // ─────────── Hoja para agregar / editar / reagendar ───────────
-  // Fechas de atención desde dos semanas atrás hasta las que diga ajustes.js
+  // Fechas de atención desde dos semanas atrás hasta las que diga ajustes.js,
+  // más "Otro día…" para elegir cualquier fecha
   function opcionesFecha(actual) {
     const ks = [];
     const ini = sumarDias(lunesDe(hoy()), -14);
@@ -578,24 +918,32 @@
     ks.sort();
     const kHoy = clave(hoy());
     return ks.map(k => '<option value="' + k + '"' + (k === actual ? " selected" : "") + '>' +
-      fechaCorta(k) + (k === kHoy ? " (hoy)" : "") + '</option>').join("");
+      fechaCorta(k) + (k === kHoy ? " (hoy)" : "") + (motivoCierre(k) ? " · no atiendes" : "") + '</option>').join("") +
+      '<option value="otro">Otro día…</option>';
   }
 
-  // modo: "nueva" (en la fecha dada), "editar" o "reagendar"; s es la sesión tocada
+  // modo: "nueva" (en la fecha dada, o eligiéndola si no hay), "editar" o
+  // "reagendar"; s es la sesión tocada
   function abrirHoja(modo, s, fecha) {
     const pac = pacientes();
     const reag = modo === "reagendar";
     const fijo = s && s.tipo === "fijo";
-    const titulo = modo === "nueva" ? "Agregar paciente" : reag ? "Reagendar a " + s.nombre : "Editar a " + s.nombre;
+    const libre = modo === "nueva" && !fecha;
+    const titulo = modo === "nueva" ? (libre ? "Sesión en otro día" : "Agregar paciente") : reag ? "Reagendar a " + s.nombre : "Editar a " + s.nombre;
     const fd = fecha && deClave(fecha);
-    const sub = modo === "nueva" ? DIA[fd.getDay()] + " " + fd.getDate() + " de " + MES[fd.getMonth()]
+    const sub = modo === "nueva" ? (libre ? "Cualquier día, aunque no sea lunes ni viernes." : DIA[fd.getDay()] + " " + fd.getDate() + " de " + MES[fd.getMonth()])
               : reag ? "Solo esta vez. Tenía el " + fechaCorta(s.fecha) + (s.hora ? " a las " + s.hora : "") + "."
               : fijo ? "Desde el " + fechaCorta(s.fecha) + " en adelante. Lo anterior queda como estaba."
               : "Solo esta sesión.";
-    const selDia = fijo && !reag
-      ? '<label class="campo"><span>Día</span><select name="dia">' + DIAS.map(d =>
-          '<option value="' + d + '"' + (d === s.f.dia ? " selected" : "") + '>' + DIA[d] + 's</option>').join("") + '</select></label>'
-      : modo === "nueva" ? "" : '<label class="campo"><span>Día</span><select name="fecha">' + opcionesFecha(s.fecha) + '</select></label>';
+    let selDia = "";
+    if (fijo && !reag) {
+      selDia = '<label class="campo"><span>Día</span><select name="dia">' + [1,2,3,4,5,6].map(d =>
+        '<option value="' + d + '"' + (d === s.f.dia ? " selected" : "") + '>' + diasPlural(d) + '</option>').join("") + '</select></label>';
+    } else if (libre) {
+      selDia = '<label class="campo"><span>Fecha</span><input name="fechaOtra" type="date" required value="' + clave(hoy()) + '"></label>';
+    } else if (modo !== "nueva") {
+      selDia = '<label class="campo"><span>Día</span><select name="fecha">' + opcionesFecha(s.fecha) + '</select></label>';
+    }
     const velo = document.createElement("div");
     velo.className = "velo";
     velo.innerHTML =
@@ -608,10 +956,14 @@
           '<label class="campo"><span>Hora</span><input name="hora" type="time" value="' + esc(s ? s.hora || "" : "") + '"></label>' +
           (reag ? "" : '<label class="campo"><span>Valor</span><input name="precio" inputmode="numeric" required value="' + clp(s ? s.precio : ultimoPrecio()) + '"></label>') +
         '</div>' +
-        (reag ? "" : '<label class="campo"><span>Nota (opcional)</span><input name="nota" value="' + esc(s ? s.nota || "" : "") + '" placeholder="Ej. evaluación, a domicilio"></label>') +
+        '<label class="campo" data-otra hidden><span>¿Qué día?</span><input name="fechaElegida" type="date"></label>' +
+        (reag ? "" :
+          '<label class="campo"><span>WhatsApp (opcional)</span><input name="telefono" type="tel" inputmode="tel" value="' + esc(s ? s.telefono || "" : "") + '" placeholder="Para recordarle la sesión"></label>' +
+          '<label class="campo"><span>Nota (opcional)</span><input name="nota" value="' + esc(s ? s.nota || "" : "") + '" placeholder="Ej. evaluación, a domicilio"></label>') +
         (modo === "nueva"
           ? '<label class="check"><input type="checkbox" name="semanal" checked><span><b>Viene todas las semanas</b>' +
-              'Cada ' + DIA[fd.getDay()].toLowerCase() + ' a esta hora, hasta que marques que deja de venir.</span></label>'
+              '<span data-semtxt>' + (fd ? 'Cada ' + DIA[fd.getDay()].toLowerCase() + ' a esta hora' : 'El mismo día de la semana, a esta hora') +
+              ', hasta que marques que deja de venir.</span></span></label>'
           : '') +
         '<div class="hoja-botones">' +
           '<button type="button" class="btn btn-sec" data-cerrar>Cancelar</button>' +
@@ -623,7 +975,18 @@
     const cerrar = () => velo.remove();
     velo.addEventListener("click", e => { if (e.target === velo || e.target.hasAttribute("data-cerrar")) cerrar(); });
 
-    // Al elegir un paciente conocido se pone su precio, si no se tocó a mano
+    // "Otro día…" en la lista de fechas muestra el calendario
+    const otra = form.querySelector("[data-otra]");
+    if (form.fecha) form.fecha.addEventListener("change", () => {
+      otra.hidden = form.fecha.value !== "otro";
+      form.fechaElegida.required = !otra.hidden;
+    });
+    if (libre) form.fechaOtra.addEventListener("change", () => {
+      const v = form.fechaOtra.value;
+      if (v) form.querySelector("[data-semtxt]").textContent = "Cada " + DIA[deClave(v).getDay()].toLowerCase() + " a esta hora, hasta que marques que deja de venir.";
+    });
+
+    // Al elegir un paciente conocido se ponen su precio y su teléfono
     const inPrecio = form.precio, inNombre = form.nombre;
     let precioTocado = modo !== "nueva";
     if (inPrecio) {
@@ -634,31 +997,39 @@
     if (inNombre) {
       inNombre.addEventListener("input", () => {
         const p = pac[norm(inNombre.value)];
-        if (p && !precioTocado) inPrecio.value = clp(p.precio);
+        if (!p) return;
+        if (!precioTocado) inPrecio.value = clp(p.precio);
+        if (p.telefono && !form.telefono.value) form.telefono.value = p.telefono;
       });
-      if (modo === "nueva") setTimeout(() => inNombre.focus(), 250);
+      if (modo === "nueva" && !libre) setTimeout(() => inNombre.focus(), 250);
     }
 
     form.addEventListener("submit", e => {
       e.preventDefault();
       const hora = form.hora.value;
-      const datosForm = () => ({ nombre: form.nombre.value.trim(), precio: soloNum(form.precio.value), nota: form.nota.value.trim(), hora });
+      const datosForm = () => ({ nombre: form.nombre.value.trim(), precio: soloNum(form.precio.value),
+                                 nota: form.nota.value.trim(), telefono: form.telefono.value.trim(), hora });
+      const fechaSel = () => form.fecha.value === "otro" ? form.fechaElegida.value : form.fecha.value;
       let destino = fecha;
 
       if (modo === "nueva") {
         const v = datosForm();
+        if (libre) destino = form.fechaOtra.value;
+        const d = deClave(destino);
         if (form.semanal.checked) {
-          datos.fijos.push(Object.assign(v, { id: nuevoId(), dia: fd.getDay(), desde: fecha, creada: Date.now() }));
-          aviso(v.nombre + ": todos los " + DIA[fd.getDay()].toLowerCase() + "s");
+          datos.fijos.push(Object.assign(v, { id: nuevoId(), dia: d.getDay(), desde: destino, creada: Date.now() }));
+          aviso(v.nombre + ": todos los " + diasPlural(d.getDay()).toLowerCase());
         } else {
-          datos.citas.push(Object.assign(v, { id: nuevoId(), fecha, estado: "agendada", creada: Date.now() }));
-          aviso("Agregado solo esta vez");
+          datos.citas.push(Object.assign(v, { id: nuevoId(), fecha: destino, estado: "agendada", creada: Date.now() }));
+          aviso("Agregado solo el " + fechaCorta(destino));
         }
+        if (libre) mes = inicioMes(d);   // para que se vea dónde quedó
       } else if (fijo && reag) {
         // Esa fecha del fijo se reemplaza por una sesión suelta en otro momento
-        destino = form.fecha.value;
+        destino = fechaSel();
         datos.excepciones[exKey(s.f, s.fecha)] = "movida";
-        const c = { id: nuevoId(), fecha: destino, hora, nombre: s.nombre, precio: s.precio, nota: s.nota,
+        delete datos.pagos[s.id];
+        const c = { id: nuevoId(), fecha: destino, hora, nombre: s.nombre, precio: s.precio, nota: s.nota, telefono: s.telefono,
                     estado: "agendada", fijo: s.f.id, origen: s.fecha, horaAntes: s.hora, creada: Date.now() };
         if (destino !== s.fecha) c.movidaDe = s.fecha;
         datos.citas.push(c);
@@ -670,7 +1041,7 @@
       } else {
         // Sesión suelta (o una reagendada de un fijo)
         const c = s.c;
-        destino = form.fecha.value;
+        destino = fechaSel();
         const base = c.origen || c.fecha;
         if (destino !== c.fecha && !c.origen) { c.movidaDe = c.fecha; c.horaAntes = c.hora; }
         if (c.origen) { if (destino !== base) c.movidaDe = base; else delete c.movidaDe; }
@@ -692,49 +1063,91 @@
     if (e.target.id === "irHoy") { mes = inicioMes(hoy()); abierta = null; pintar(); return; }
 
     const ag = e.target.closest("[data-agregar]");
-    if (ag) { abrirHoja("nueva", null, ag.dataset.agregar); return; }
+    if (ag) { abrirHoja("nueva", null, ag.dataset.agregar || null); return; }
+
+    const cd = e.target.closest("[data-dia]");
+    if (cd) {
+      const k = cd.dataset.dia;
+      alternarDia(k);
+      guardar(); pintar();
+      aviso(motivoCierre(k) ? "El " + fechaCorta(k) + " no atiendes" : "El " + fechaCorta(k) + " sí atiendes");
+      return;
+    }
+
+    const pt = e.target.closest("[data-pagatodo]");
+    if (pt) {
+      const k = pt.dataset.pagatodo;
+      sesionesEntre(primeraFecha(), clave(hoy())).filter(s => porCobrar(s) && norm(s.nombre) === k)
+        .forEach(s => { datos.pagos[s.id] = true; });
+      guardar(); pintar(); aviso("Anotado como pagado");
+      return;
+    }
+
+    // Mis pacientes
+    const pac = e.target.closest(".pac[data-pac]");
+    if (pac) {
+      const pa = e.target.closest("[data-pacacc]");
+      if (pa) {
+        const f = datos.fijos.filter(x => norm(x.nombre) === pac.dataset.pac && (!x.hasta || x.hasta >= clave(hoy())))
+          .sort((a, b) => a.desde.localeCompare(b.desde)).pop();
+        const s = f && proximaDe(f);
+        if (!s) { aviso("No encontré su próxima sesión"); return; }
+        if (pa.dataset.pacacc === "editar") abrirHoja("editar", s);
+        else accion("dejar", s);
+        return;
+      }
+      if (e.target.closest(".pac-fila")) { pacAbierto = pacAbierto === pac.dataset.pac ? null : pac.dataset.pac; pintarPacientes(); }
+      return;
+    }
 
     const acc = e.target.closest("[data-acc]");
     const fila = e.target.closest(".cita[data-id]");
     const s = fila && enPantalla[fila.dataset.id];
-    if (acc && s) {
-      const a = acc.dataset.acc;
-      const k = s.fecha;
-      if (a === "reagendar") { abrirHoja("reagendar", s); return; }
-      if (a === "editar") { abrirHoja("editar", s); return; }
-      if (a === "cancelar" || a === "volver") {
-        const cancela = a === "cancelar";
-        if (s.tipo === "fijo") {
-          if (cancela) datos.excepciones[exKey(s.f, k)] = "cancelada";
-          else delete datos.excepciones[exKey(s.f, k)];
-        } else s.c.estado = cancela ? "cancelada" : "agendada";
-        aviso(s.nombre + (cancela ? " canceló el " + fechaCorta(k) : " sí viene"));
-      } else if (a === "dejar") {
-        const primera = k <= s.f.desde;
-        if (!confirm(primera
-          ? "¿Quitar a " + s.nombre + "? Era su primera sesión, así que se borra entero."
-          : "¿" + s.nombre + " deja de venir desde el " + fechaCorta(k) + "? Las sesiones anteriores quedan como estaban.")) return;
-        terminarFijo(s.f, k);
-        aviso(primera ? "Quitado" : s.nombre + " ya no aparece desde el " + fechaCorta(k));
-      } else if (a === "devolver") {
-        // Se deshace el reagendamiento: vuelve a su día y hora de siempre
-        delete datos.excepciones[s.c.fijo + "|" + s.c.origen];
-        datos.citas = datos.citas.filter(x => x !== s.c);
-        semAbiertas.add(clave(lunesDe(deClave(s.c.origen))));
-        aviso("De vuelta el " + fechaCorta(s.c.origen));
-      } else if (a === "borrar") {
-        if (!confirm("¿Borrar a " + s.nombre + " del " + fechaCorta(k) + "? Esto no se puede deshacer.")) return;
-        datos.citas = datos.citas.filter(x => x !== s.c);
-        aviso("Borrado");
-      }
-      guardar(); abierta = null; pintar();
-      return;
-    }
+    if (acc && s) { accion(acc.dataset.acc, s); return; }
     if (fila && s && e.target.closest(".cita-fila")) {
       abierta = abierta === s.id ? null : s.id;
       pintar();
     }
   });
+
+  function accion(a, s) {
+    const k = s.fecha;
+    const marcar = estado => {
+      if (s.tipo === "fijo") {
+        if (estado === "agendada") delete datos.excepciones[exKey(s.f, k)];
+        else datos.excepciones[exKey(s.f, k)] = estado;
+      } else s.c.estado = estado;
+    };
+    if (a === "reagendar") { abrirHoja("reagendar", s); return; }
+    if (a === "editar") { abrirHoja("editar", s); return; }
+    if (a === "pago") { datos.pagos[s.id] = true; aviso(s.nombre + " pagó " + clp(s.precio)); }
+    else if (a === "nopago") { delete datos.pagos[s.id]; aviso("Quedó por cobrar"); }
+    else if (a === "cancelar") { marcar("cancelada"); delete datos.pagos[s.id]; aviso(s.nombre + " canceló el " + fechaCorta(k)); }
+    else if (a === "falto") { marcar("falto"); if (!aj().cobraFalta) delete datos.pagos[s.id]; aviso(s.nombre + " no llegó"); }
+    else if (a === "volver") { marcar("agendada"); aviso(s.estado === "falto" ? s.nombre + " sí vino" : s.nombre + " sí viene"); }
+    else if (a === "dejar") {
+      const primera = k <= s.f.desde;
+      if (!confirm(primera
+        ? "¿Quitar a " + s.nombre + "? Era su primera sesión, así que se borra entero."
+        : "¿" + s.nombre + " deja de venir desde el " + fechaCorta(k) + "? Las sesiones anteriores quedan como estaban.")) return;
+      terminarFijo(s.f, k);
+      pacAbierto = null;
+      aviso(primera ? "Quitado" : s.nombre + " ya no aparece desde el " + fechaCorta(k));
+    } else if (a === "devolver") {
+      // Se deshace el reagendamiento: vuelve a su día y hora de siempre
+      delete datos.excepciones[s.c.fijo + "|" + s.c.origen];
+      delete datos.pagos[s.id];
+      datos.citas = datos.citas.filter(x => x !== s.c);
+      semAbiertas.add(clave(lunesDe(deClave(s.c.origen))));
+      aviso("De vuelta el " + fechaCorta(s.c.origen));
+    } else if (a === "borrar") {
+      if (!confirm("¿Borrar a " + s.nombre + " del " + fechaCorta(k) + "? Esto no se puede deshacer.")) return;
+      datos.citas = datos.citas.filter(x => x !== s.c);
+      delete datos.pagos[s.id];
+      aviso("Borrado");
+    }
+    guardar(); abierta = null; pintar();
+  }
 
   document.getElementById("antes").onclick = () => { mes = new Date(mes.getFullYear(), mes.getMonth() - 1, 1); abierta = null; pintar(); };
   document.getElementById("despues").onclick = () => { mes = new Date(mes.getFullYear(), mes.getMonth() + 1, 1); abierta = null; pintar(); };
@@ -745,6 +1158,13 @@
     if (!d.matches || !d.matches("details.sem")) return;
     if (d.open) semAbiertas.add(d.dataset.sem); else semAbiertas.delete(d.dataset.sem);
   }, true);
+
+  // ─────────── Ajustes ───────────
+  const inMeta = document.getElementById("ajMeta");
+  inMeta.addEventListener("focus", () => inMeta.select());
+  inMeta.addEventListener("change", () => { datos.ajustes.meta = soloNum(inMeta.value); guardar(); pintar(); });
+  document.getElementById("ajBoleta").onchange = e => { datos.ajustes.boleta = e.target.checked; guardar(); pintar(); };
+  document.getElementById("ajFalta").onchange = e => { datos.ajustes.cobraFalta = e.target.checked; guardar(); pintar(); };
 
   // ─────────── Respaldo ───────────
   document.getElementById("respaldar").onclick = async () => {
@@ -779,6 +1199,12 @@
       aviso("Respaldo restaurado");
     } catch (e) { alert("Ese archivo no es un respaldo de Mi consulta."); }
   };
+
+  // Fuera de la app guardada en la pantalla de inicio, el teléfono puede
+  // borrar los datos tras unos días sin uso: se avisa
+  const comoApp = navigator.standalone || (window.matchMedia && matchMedia("(display-mode: standalone)").matches);
+  const esTelefono = window.matchMedia && matchMedia("(pointer: coarse)").matches;
+  document.getElementById("avisoSafari").hidden = comoApp || !esTelefono;
 
   pintar();
 })();
