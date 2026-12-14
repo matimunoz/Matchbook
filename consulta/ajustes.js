@@ -27,7 +27,7 @@ const CONSULTA = {
   // Recordatorio por WhatsApp, que le llega a la mamá. {mama} es su nombre
   // (con un espacio delante, o nada si no está anotado), {paciente} el del
   // niño y {cuando} queda como "mañana a las 15:00" o "el viernes 18 a las 16:30".
-  recordatorio: "¡Hola{mama}! Te recuerdo la sesión de fonoaudiología de {paciente} {cuando}. ¡Nos vemos! 😊",
+  recordatorio: "Hola{mama} espero que estén bien!! Asisten {cuando}?",
 
   // Feriados de Chile: esos días parten como "no atiendo". Si igual atiende,
   // lo cambia desde el día. Hay que sumar los de 2028 cuando se acerque.
