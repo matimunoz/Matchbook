@@ -535,9 +535,9 @@
       '<td>' + (i + 1) + '</td>' +
       '<td><span class="p-nombre">' + esc(nombreBonito(p.nombre) || "Sin nombre") + '</span>' +
         (nuevo ? '<span class="nuevo">NUEVO</span>' : '') +
-        (p.primeraVez ? (HAY_HISTORICO
-          ? '<span class="primera" title="Es su primera sesión en Matchbook: dale la bienvenida">✨ 1ª vez</span>'
-          : '<span class="primera" title="Su primera reserva por la web. Puede que haya venido antes de que existiera la web">✨ 1ª reserva web</span>') : '') +
+        // Solo si el script mandó el histórico: sin él no se sabe si es nueva de verdad
+        (p.primeraVez && HAY_HISTORICO
+          ? '<span class="primera" title="Es su primera sesión en Matchbook: dale la bienvenida">✨ 1ª vez</span>' : '') +
         (p.repetido ? '<span class="repetido" title="Este correo reservó más de una vez en esta sesión">repetido</span>' : '') +
         '<span class="p-cuando">Reservó ' + esc(haceCuanto(p.marca)) + (g.fiesta && p.libro ? ' · ' + esc(p.libro) : '') +
           (p.compra ? ' · ' + esc(p.compra) : '') + '</span>' +
