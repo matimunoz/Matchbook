@@ -138,6 +138,14 @@
   .conf.err{color:var(--rojo);font-weight:700}
   .sin-dato{font-size:.85rem;color:var(--tinta-suave)}
   .mail-ico{display:none}
+  /* Asistencia: un círculo por persona, desde el día de la sesión */
+  .asis{width:30px;height:30px;border-radius:50%;border:2px solid #cfc6b2;background:var(--papel);color:transparent;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;padding:0;font-size:.95rem;font-weight:800;line-height:1;transition:all .15s;-webkit-tap-highlight-color:transparent}
+  .asis:hover{border-color:var(--hoja-clara)}
+  .asis.on{background:var(--hoja);border-color:var(--hoja);color:#fff}
+  .asis.guardando{opacity:.55;cursor:default}
+  .gente tr.vino td{background:#f3f8ef}
+  .gente.con-asis th:first-child,.gente.con-asis td:first-child{width:58px}
+  .vinieron{color:var(--hoja);font-weight:800}
   .mas{text-align:center;margin-top:20px}
   .vacio-ses{padding:22px 28px 26px;color:var(--tinta-suave);border-top:1px solid var(--linea);font-style:italic}
 
@@ -198,6 +206,10 @@
     .gente tr{display:grid;grid-template-columns:22px 1fr auto;align-items:center;gap:8px 10px;padding:12px 16px 12px 20px;border-top:1px solid var(--linea)}
     .gente td{border:0;padding:0 !important;width:auto !important;font-size:.9rem}
     .gente td:nth-child(1){grid-row:1;align-self:start;padding-top:1px !important}
+    .gente.con-asis tr{grid-template-columns:32px 1fr auto}
+    .gente.con-asis td:nth-child(1){grid-row:1 / 3;align-self:center;padding-top:0 !important}
+    .gente tr.vino{background:#f3f8ef}
+    .gente tr.vino td{background:none}
     .gente td:nth-child(2){grid-column:2;grid-row:1}
     .gente td:nth-child(5){grid-column:3;grid-row:1;align-self:start;text-align:right}
     .gente td:nth-child(3){grid-column:2;grid-row:2}
@@ -289,6 +301,9 @@
 
   // Solo para mostrar: meses en minúscula ("7 de noviembre")
   const fechaVisible = t => String(t || "").replace(/\b(Enero|Febrero|Marzo|Abril|Mayo|Junio|Julio|Agosto|Septiembre|Setiembre|Octubre|Noviembre|Diciembre)\b/g, m => m.toLowerCase());
+
+  // La asistencia se marca desde el día de la sesión en adelante
+  const marcaAsistencia = g => g.pasada || cuantoFalta(g.cuando) === "Hoy";
 
   const esInvitacion = p => String(p || "").toUpperCase().indexOf("INVITACI") === 0;
 
@@ -507,8 +522,14 @@
     // En sesiones próximas, WhatsApp se abre con el recordatorio ya escrito
     const enlaceWsp = wsp ? "https://wa.me/" + wsp + (g.pasada ? "" : "?text=" + encodeURIComponent(recordatorio(p, g))) : "";
 
-    return '<tr>' +
-      '<td>' + (i + 1) + '</td>' +
+    const asis = marcaAsistencia(g)
+      ? '<button class="asis' + (p.asistio ? ' on' : '') + (p.guardando ? ' guardando' : '') + '" data-asis="' + i +
+          '" data-i="' + SESIONES.indexOf(g) + '" aria-pressed="' + !!p.asistio + '" title="' +
+          (p.asistio ? 'Vino · toca para desmarcar' : 'Marcar que vino') + '">✓</button>'
+      : (i + 1);
+
+    return '<tr' + (p.asistio && marcaAsistencia(g) ? ' class="vino"' : '') + '>' +
+      '<td>' + asis + '</td>' +
       '<td><span class="p-nombre">' + esc(nombreBonito(p.nombre) || "Sin nombre") + '</span>' +
         (nuevo ? '<span class="nuevo">NUEVO</span>' : '') +
         (p.primeraVez ? (HAY_HISTORICO
@@ -552,12 +573,14 @@
     const nuevos = HAY_HISTORICO ? g.gente.filter(p => p.primeraVez).length : 0;
     const titulo = tituloSesion(g);
     const plata = recaudado(g.gente);
+    const vinieron = marcaAsistencia(g) ? g.gente.filter(p => p.asistio).length : 0;
     const meta = [
       titulo && !comun ? '<span>' + (g.fiesta ? '📍 ' : '📖 ') + esc(titulo) + '</span>' : '',
       g.lugar && !g.fiesta ? '<span>📍 ' + esc(g.lugar) + '</span>' : '',
       g.moderador ? '<span>🎙️ ' + esc(g.moderador) + '</span>' : '',
       plata ? '<span class="plata" title="Recaudado en esta sesión, según la planilla">💵 ' + clp(plata) + '</span>' : '',
-      nuevos ? '<span class="nuevos-ses">✨ ' + nuevos + ' primera vez</span>' : ''
+      nuevos ? '<span class="nuevos-ses">✨ ' + nuevos + ' primera vez</span>' : '',
+      vinieron ? '<span class="vinieron">✅ ' + vinieron + ' de ' + n + (vinieron === 1 ? ' vino' : ' vinieron') + '</span>' : ''
     ].join("");
 
     const cupo = '<div class="ses-cupo' + (lleno ? ' lleno' : '') + '"><b>' + n + (g.cupos ? '<small> / ' + g.cupos + '</small>' : '') + '</b>' +
@@ -581,7 +604,7 @@
           '<button class="acc" data-acc="csv" data-i="' + idx + '">⬇️ Descargar CSV</button>' +
         '</div>' +
         (gente.length
-          ? '<table class="gente"><thead><tr><th>#</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Valor</th></tr></thead><tbody>' +
+          ? '<table class="gente' + (marcaAsistencia(g) ? ' con-asis' : '') + '"><thead><tr><th>' + (marcaAsistencia(g) ? 'Vino' : '#') + '</th><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Valor</th></tr></thead><tbody>' +
               gente.map(p => filaPersona(p, g.gente.indexOf(p), g)).join("") + '</tbody></table>'
           : '<div class="vacio-ses">Nadie en esta sesión coincide con la búsqueda.</div>')
       : (btnGrupo ? '<div class="ses-acciones">' + btnGrupo + '</div>' : '') +
@@ -694,15 +717,38 @@
   // ─────────── Acciones ───────────
   function csv(g){
     const celda = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-    const cab = ["Nombre","Correo","Teléfono","Club","Libro","Fecha sesión","Lugar","Valor","Reservó"];
+    const cab = ["Nombre","Correo","Teléfono","Club","Libro","Fecha sesión","Lugar","Valor","Reservó","Asistió"];
     const filas = g.gente.map(p => [p.nombre, p.email, p.telefono, p.club, p.libro, p.fecha, p.lugar, p.precio,
-      p.marca ? new Date(p.marca).toLocaleString("es-CL") : ""].map(celda).join(";"));
+      p.marca ? new Date(p.marca).toLocaleString("es-CL") : "", p.asistio ? "Sí" : ""].map(celda).join(";"));
     const blob = new Blob(["﻿" + [cab.map(celda).join(";")].concat(filas).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
     a.href = URL.createObjectURL(blob);
     a.download = ("inscritos " + g.club + " " + g.fecha.split(",")[0]).replace(/[\\/:*?"<>|]+/g, "").trim() + ".csv";
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  }
+
+  // Marca o desmarca al tiro y guarda en la planilla; si falla, vuelve atrás
+  async function alternarAsistencia(g, p){
+    if (p.guardando) return;
+    const antes = !!p.asistio;
+    p.asistio = !antes; p.guardando = true; pintar();
+    try {
+      const token = await netlifyIdentity.currentUser().jwt();
+      const r = await fetch("/.netlify/functions/inscritos", {
+        method: "POST",
+        headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+        body: JSON.stringify({ fila: p.fila, asistio: p.asistio, club: p.club, nombre: p.nombre, email: p.email })
+      });
+      let data = {};
+      try { data = await r.json(); } catch (e) {}
+      if (!r.ok) throw new Error(data.error || "Error " + r.status);
+    } catch (e) {
+      p.asistio = antes;
+      aviso(e.message || "No se guardó la asistencia");
+    } finally {
+      p.guardando = false; pintar();
+    }
   }
 
   app.addEventListener("input", e => {
@@ -719,6 +765,7 @@
     if (!b) return;
     if (b.dataset.vista) { filtro.vista = b.dataset.vista; filtro.todas = false; pintar(); return; }
     if (b.dataset.todas) { filtro.todas = true; pintar(); return; }
+    if (b.dataset.asis) { const g = SESIONES[+b.dataset.i]; alternarAsistencia(g, g.gente[+b.dataset.asis]); return; }
     if (b.dataset.acc) {
       const g = SESIONES[+b.dataset.i];
       if (b.dataset.acc === "correos") {

@@ -11,6 +11,10 @@
 // El Apps Script tiene que conocer la acción "inscritos" (ver listaInscritos
 // en el script). Si responde sin la lista, es porque todavía no se publicó
 // la versión nueva.
+//
+// Con POST marca la asistencia de una reserva:
+//   { fila, asistio: true|false, club, nombre, email }
+// y se lo pasa al script como la acción "asistencia".
 
 exports.handler = async (event, context) => {
   const json = (statusCode, body) => ({
@@ -32,6 +36,8 @@ exports.handler = async (event, context) => {
     console.error("Faltan APPS_SCRIPT_URL o APPS_SCRIPT_SECRET");
     return json(500, { error: "La lista de inscritos no está configurada todavía." });
   }
+
+  if (event.httpMethod === "POST") return marcar(event, json, APPS_SCRIPT_URL, APPS_SCRIPT_SECRET);
 
   const url = APPS_SCRIPT_URL
     + "?action=inscritos"
@@ -57,3 +63,34 @@ exports.handler = async (event, context) => {
     return json(502, { error: "No pudimos leer la planilla: " + err.message });
   }
 };
+
+async function marcar(event, json, base, secreto) {
+  let b;
+  try { b = JSON.parse(event.body || "{}"); } catch (e) { return json(400, { error: "Datos inválidos." }); }
+  const fila = parseInt(b.fila, 10);
+  if (!(fila >= 2)) return json(400, { error: "Falta la fila de la reserva." });
+
+  const params = new URLSearchParams({
+    action: "asistencia",
+    secret: secreto,
+    fila: String(fila),
+    asistio: b.asistio ? "1" : "0",
+    club: String(b.club || ""),
+    nombre: String(b.nombre || ""),
+    email: String(b.email || "")
+  });
+
+  try {
+    const r = await fetch(base + "?" + params.toString(), { redirect: "follow" });
+    if (!r.ok) throw new Error("Apps Script respondió " + r.status);
+    let data;
+    try { data = JSON.parse(await r.text()); }
+    catch (e) { throw new Error("el Apps Script no conoce la acción asistencia (¿falta publicar la versión nueva?)"); }
+    if (data.error) throw new Error(data.error);
+    if (!data.ok) throw new Error("el Apps Script no conoce la acción asistencia (¿falta publicar la versión nueva?)");
+    return json(200, { ok: true });
+  } catch (err) {
+    console.error("asistencia:", err.message);
+    return json(502, { error: "No se guardó: " + err.message });
+  }
+}
