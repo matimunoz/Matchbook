@@ -160,8 +160,8 @@ window.FIESTA = {
   },
 
   // Foto para la ficha de evento de Google. Las fotos que se ven en la página
-  // (hero, relato, tarjetas y cierre) se cambian en index.html; las de
-  // fiesta/fotos/ son recortes de esta misma.
+  // (hero, relato, galería y cierre) se cambian en index.html y viven en
+  // fiesta/fotos/ (cada una en .jpg y .webp).
   foto: "/registros/fiesta-estrella-negra.jpg",
   fotoPie: "Una de nuestras Fiestas de Lectura, en el Club de Jazz Estrella Negra.",
 

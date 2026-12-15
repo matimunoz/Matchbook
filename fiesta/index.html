@@ -154,6 +154,21 @@
   .exp.sorteo{background:var(--ambar-suave);border-color:var(--ambar)}
   .exp.sorteo p{color:var(--tinta)}
 
+  /* 4b. Galería de fiestas anteriores */
+  #galeria .sec-head p{color:rgba(251,242,226,.75)}
+  .galeria{display:grid;gap:12px;grid-template-columns:1fr 1fr;grid-auto-rows:170px}
+  .galeria figure{margin:0;border-radius:18px;overflow:hidden;background:#0E2133}
+  .galeria img{width:100%;height:100%;object-fit:cover}
+  .galeria .g-grande,.galeria .g-ancha,.galeria .g-movil-ancha{grid-column:span 2}
+  .galeria .g-grande{grid-row:span 2}
+  @media(min-width:760px){
+    .galeria{grid-template-columns:repeat(3,1fr);grid-template-rows:210px 210px 300px;grid-auto-rows:auto;gap:14px}
+    .galeria .g-grande{grid-column:1 / span 2;grid-row:1 / span 2}
+    .galeria .g-ancha{grid-column:2 / span 2}
+    .galeria .g-movil-ancha{grid-column:auto}
+    .galeria figure{border-radius:22px}
+  }
+
   /* 5. ¿Y si no conozco a nadie? */
   #nadie{background:linear-gradient(160deg,var(--ambar-suave),#F8BE62)}
   #nadie .caja-nadie{max-width:40rem;margin:0 auto}
@@ -438,8 +453,8 @@
     </div>
     <figure class="foto-relato" data-anima>
       <picture>
-        <source type="image/webp" srcset="/fiesta/fotos/lectores.webp">
-        <img src="/fiesta/fotos/lectores.jpg" alt="Asistentes a una Fiesta de Lectura levantan sus libros y sonríen" width="760" height="500" loading="lazy" decoding="async">
+        <source type="image/webp" srcset="/fiesta/fotos/pianista.webp">
+        <img src="/fiesta/fotos/pianista.jpg" alt="Un pianista toca en vivo mientras los asistentes leen en silencio" width="1200" height="800" loading="lazy" decoding="async">
       </picture>
     </figure>
     <div class="texto">
@@ -508,6 +523,20 @@
           <p>Porque no hay mejor manera de celebrar la lectura que regalando libros. Uno será cortesía de Matchbook y otro de nuestra librería invitada. Quizás vuelvas a casa con una historia que nunca imaginaste leer.</p>
         </div>
       </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 4b. GALERÍA ============ -->
+<section id="galeria" class="oscuro" aria-label="Fotos de Fiestas de Lectura anteriores">
+  <div class="wrap">
+    <div class="sec-head"><h2>Así se vive una Fiesta de Lectura.</h2><p>Fotos de nuestras fiestas anteriores.</p></div>
+    <div class="galeria">
+      <figure class="g-grande"><picture><source type="image/webp" srcset="/fiesta/fotos/mesa.webp"><img src="/fiesta/fotos/mesa.jpg" alt="Una mesa de asistentes sonríe y muestra los libros que trajeron" width="1200" height="800" loading="lazy" decoding="async"></picture></figure>
+      <figure><picture><source type="image/webp" srcset="/fiesta/fotos/cartel.webp"><img src="/fiesta/fotos/cartel.jpg" alt="Cartel de la Fiesta de Lectura de Matchbook a la entrada del local" width="900" height="600" loading="lazy" decoding="async" style="object-position:50% 40%"></picture></figure>
+      <figure><picture><source type="image/webp" srcset="/fiesta/fotos/libreria.webp"><img src="/fiesta/fotos/libreria.jpg" alt="Mesa de la librería invitada con libros a la venta" width="900" height="600" loading="lazy" decoding="async" style="object-position:40% 55%"></picture></figure>
+      <figure class="g-movil-ancha"><picture><source type="image/webp" srcset="/fiesta/fotos/silencio.webp"><img src="/fiesta/fotos/silencio.jpg" alt="Asistentes leen en silencio junto a la mesa de libros" width="900" height="600" loading="lazy" decoding="async" style="object-position:20% 50%"></picture></figure>
+      <figure class="g-ancha"><picture><source type="image/webp" srcset="/fiesta/fotos/terraza-noche.webp"><img src="/fiesta/fotos/terraza-noche.jpg" alt="Asistentes conversan al atardecer en una terraza con vista a los cerros" width="1200" height="800" loading="lazy" decoding="async" style="object-position:50% 60%"></picture></figure>
     </div>
   </div>
 </section>
@@ -695,8 +724,8 @@
 <section id="cierre" class="oscuro">
   <figure class="cierre-foto" data-anima>
     <picture>
-      <source type="image/webp" srcset="/fiesta/fotos/cierre.webp">
-      <img src="/fiesta/fotos/cierre.jpg" alt="Grupo de asistentes con sus libros en una Fiesta de Lectura anterior" width="1200" height="560" loading="lazy" decoding="async">
+      <source type="image/webp" srcset="/fiesta/fotos/nomade.webp">
+      <img src="/fiesta/fotos/nomade.jpg" alt="Asistentes levantan sus libros en una terraza durante una Fiesta de Lectura anterior" width="1200" height="560" loading="lazy" decoding="async">
     </picture>
   </figure>
   <div class="wrap">
