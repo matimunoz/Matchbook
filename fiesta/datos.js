@@ -1,13 +1,20 @@
-// Contenido de la página de la Fiesta de Cierre de Año.
-// Todo lo que se ve en /fiesta/ sale de aquí: para cambiar un precio, un texto
-// o el link de pago no hace falta tocar index.html.
+// Datos de la página de la Fiesta de Lectura (/fiesta/).
+// Precios, fechas, lugares, artistas, links de pago, fotos y preguntas salen de
+// aquí: para cambiar uno no hace falta tocar index.html. Los textos de la carta
+// de venta (hero, "Imagina la experiencia", "¿Y si no conozco a nadie?", etc.)
+// están escritos directamente en index.html.
 
 window.FIESTA = {
+  // OJO: "nombre" es la clave con que se anotan las entradas en el Sheet de
+  // reservas (columna "club") y con la que se cuentan los cupos. Cambiarlo
+  // deja el contador en cero. Para el nombre que se ve, usar "titulo".
   nombre: "Fiesta de Cierre de Año",
+  titulo: "Fiesta de Lectura Matchbook",
   // Cuántas entradas se pueden comprar de una vez
   maxPorCompra: 4,
 
-  bajada: "Despedimos el año como mejor sabemos: entre libros, música y la silla de al lado ocupada. Dos fiestas, dos ciudades.",
+  // Descripción para la ficha de evento de Google
+  bajada: "Una fiesta en la que nadie habla durante 40 minutos. Trae tu libro, disfruta de música en vivo y conoce personas tan curiosas como tú. 19 de diciembre en Viña y 20 en Santiago.",
 
   // Una entrada por cada fiesta. Cada una tiene su propio cupo y su propio
   // conteo: la Preventa 1 de Viña no le quita cupos a la de Santiago.
@@ -18,6 +25,10 @@ window.FIESTA = {
   //   fechaTexto + horaTexto: así se anota en el Sheet de reservas
   //             ("Sábado 19 de diciembre, 17:00 hrs"). No cambiarlos después
   //             de empezar a vender, o el contador vuelve a cero.
+  //   lugar:    así se anota en el Sheet (no se muestra en la página).
+  //   lugarTexto + referencia: así se muestra el lugar en la tarjeta.
+  //   ciudadBoton: la ciudad en el botón "Comprar mi entrada para …".
+  //   artista:  la línea de la tarjeta: "Nos acompañará <nombre>, <rol>, <frase>"
   fechas: [
     {
       id: "vina",
@@ -28,6 +39,11 @@ window.FIESTA = {
       horaTexto: "17:00 hrs",
       inicio: "2026-12-19T17:00:00-03:00",
       lugar: "Terraza Madrid",
+      lugarTexto: "Café Terraza Madrid",
+      referencia: "Traslaviña, Viña del Mar",
+      ciudadBoton: "Viña",
+      duracion: "2 horas y media",
+      artista: { nombre: "Camila Leal", rol: "compositora y violoncelista", frase: "quien creará una atmósfera sonora para acompañar nuestra lectura." },
       mapa: "https://www.google.com/maps/search/?api=1&query=Terraza+Madrid+Vi%C3%B1a+del+Mar",
       cupoTotal: 35,
       // Músico invitado. Mientras "nombre" esté vacío, la tarjeta dice
@@ -59,6 +75,11 @@ window.FIESTA = {
       horaTexto: "17:00 hrs",
       inicio: "2026-12-20T17:00:00-03:00",
       lugar: "Velvet Bar, Providencia",
+      lugarTexto: "Bar Velvet",
+      referencia: "Cercano a Metro Manuel Montt, Providencia",
+      ciudadBoton: "Santiago",
+      duracion: "2 horas y media",
+      artista: { nombre: "Joaquín Fuentes", rol: "compositor y pianista", frase: "quien nos invitará a sumergirnos en nuestros libros a través de su música." },
       mapa: "https://www.google.com/maps/search/?api=1&query=Velvet+Bar+Providencia+Santiago",
       cupoTotal: 35,
       musico: {
@@ -84,9 +105,15 @@ window.FIESTA = {
   // mpLink: link de pago de Mercado Pago con el monto de ese tramo (sirve el
   // mismo para ambas ciudades). Mientras esté vacío, la persona igual aparta
   // su entrada y se le avisa que le escribiremos con los datos de pago.
+  // finTexto: cómo se dice en la página hasta cuándo dura ese tramo.
+  //
+  // Toda la página (hero, tarjetas de ciudad, oferta y barra inferior) toma
+  // de aquí el precio vigente: mientras haya una preventa sin vencer muestra
+  // "Preventa $X · Precio general $Y"; cuando vence (hastaFecha), muestra solo
+  // el precio general y desaparece todo lo que habla de la preventa.
   tramos: [
     { nombre: "Preventa 1", precio: 6000,  hasta: 5,  hastaFecha: "2026-12-14T00:00:00-03:00", nota: "Solo las primeras 5",          mpLink: "https://mpago.la/2nn7FnL" },
-    { nombre: "Preventa 2", precio: 8000,  hasta: 35, hastaFecha: "2026-12-16T00:00:00-03:00", nota: "Hasta el 15 de diciembre",        mpLink: "https://mpago.la/2KQ1shs" },
+    { nombre: "Preventa 2", precio: 8000,  hasta: 35, hastaFecha: "2026-12-16T00:00:00-03:00", nota: "Hasta el 15 de diciembre",        finTexto: "martes 15 de diciembre", mpLink: "https://mpago.la/2KQ1shs" },
     { nombre: "General",    precio: 12000, hasta: 35,                                          nota: "Desde el 16 de diciembre",        mpLink: "https://mpago.la/2912ary" }
   ],
 
@@ -117,14 +144,6 @@ window.FIESTA = {
     "48000": "https://mpago.la/1cbRyvA"
   },
 
-  // Qué habrá. Cada línea es una tarjeta.
-  programa: [
-    { icono: "📖", titulo: "Lectura silenciosa", texto: "Un rato para leer juntos, cada uno con su libro, en el mismo lugar." },
-    { icono: "🎶", titulo: "Música en vivo", texto: "Para acompañar la tarde y lo que venga después de la última página." },
-    { icono: "🎁", titulo: "Sorteo de libros", texto: "Cada entrada participa. Puede que te vayas con tu próxima lectura." },
-    { icono: "✨", titulo: "Y más sorpresas", texto: "Te contaremos el detalle completo en los próximos días." }
-  ],
-
   // Organización que colabora. Va en una franja propia, antes del pie de
   // página. Para quitarla, borra este bloque.
   //   logo:   subir a fiesta/colabora/ (PNG o WebP con fondo transparente)
@@ -140,12 +159,19 @@ window.FIESTA = {
     paises: ["chile", "argentina", "uruguay"]
   },
 
+  // Foto para la ficha de evento de Google. Las fotos que se ven en la página
+  // (hero, relato, tarjetas y cierre) se cambian en index.html; las de
+  // fiesta/fotos/ son recortes de esta misma.
   foto: "/registros/fiesta-estrella-negra.jpg",
   fotoPie: "Una de nuestras Fiestas de Lectura, en el Club de Jazz Estrella Negra.",
 
   preguntas: [
-    { p: "¿Tengo que llevar un libro?", r: "Sí, la idea es que traigas el que estés leyendo para la lectura silenciosa. Si no tienes o prefieres no traerlo, nosotros llevaremos libros para prestarte." },
-    { p: "¿Puedo comprar entradas para otra persona?", r: "Sí. Puedes comprar varias entradas en una sola compra (hasta 4) para venir con amigos, pareja o familia. Cada entrada participa en el sorteo." },
-    { p: "¿Las dos fiestas son iguales?", r: "Sí, misma propuesta y mismos precios: una el sábado en Viña del Mar y otra el domingo en Santiago. Elige la que te quede más cerca." }
+    { p: "¿Tengo que leer un libro específico?", r: "No. Trae el libro que tú quieras. Cada participante tiene su propia lectura." },
+    { p: "¿Puedo asistir si no tengo el hábito de leer?", r: "¡Por supuesto! Esta puede ser una excelente oportunidad para comenzar a desarrollarlo." },
+    { p: "¿Puedo ir solo?", r: "Absolutamente. Las actividades están diseñadas para que puedas conocer a otras personas desde el primer momento." },
+    { p: "¿Necesito ser miembro de Matchbook?", r: "No. La Fiesta de Lectura está abierta a todas las personas que quieran participar." },
+    { p: "¿Pueden asistir niños?", r: "Sí, siempre que puedan respetar la atmósfera de silencio y concentración durante la lectura." },
+    { p: "¿La entrada incluye comida o bebidas?", r: "No. Puedes pedir lo que quieras directamente en el local y pagar tu consumo por separado." },
+    { p: "¿Puedo comprar entradas para otra persona?", r: "Sí. Puedes comprar varias entradas en una sola compra (hasta 4) para venir con amigos, pareja o familia. Cada entrada participa en el sorteo." }
   ]
 };

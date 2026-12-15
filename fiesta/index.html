@@ -11,8 +11,8 @@
   gtag('config', 'G-L6STBWJFWJ');
 </script>
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Fiesta de Cierre de Año · Matchbook</title>
-<meta name="description" content="Fiesta de Cierre de Año de Matchbook: sábado 19 de diciembre en Viña del Mar y domingo 20 de diciembre en Santiago. Lectura silenciosa, música en vivo y sorteo de libros. Compra tu entrada.">
+<title>Fiesta de Lectura Matchbook | Música en vivo, libros y comunidad</title>
+<meta name="description" content="Una fiesta en la que nadie habla durante 40 minutos. Trae tu libro, disfruta de música en vivo y conoce personas tan curiosas como tú. 19 de diciembre en Viña y 20 en Santiago.">
 <link rel="canonical" href="https://matchbook.cl/fiesta/">
 <meta name="theme-color" content="#F5A93B">
 <link rel="icon" type="image/svg+xml" href="/favicon.svg">
@@ -20,13 +20,15 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Matchbook">
 <meta property="og:locale" content="es_CL">
-<meta property="og:title" content="Fiesta de Cierre de Año · Matchbook">
-<meta property="og:description" content="Sábado 19 de diciembre en Viña del Mar · Domingo 20 de diciembre en Santiago. Lectura silenciosa, música en vivo y sorteo de libros.">
+<meta property="og:title" content="Fiesta de Lectura Matchbook | Música en vivo, libros y comunidad">
+<meta property="og:description" content="Una fiesta en la que nadie habla durante 40 minutos. Trae tu libro, disfruta de música en vivo y conoce personas tan curiosas como tú. 19 de diciembre en Viña y 20 en Santiago.">
 <meta property="og:url" content="https://matchbook.cl/fiesta/">
 <meta property="og:image" content="https://matchbook.cl/registros/fiesta-estrella-negra.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="800">
+<meta property="og:image:alt" content="Personas mostrando sus libros en una Fiesta de Lectura de Matchbook">
 <meta name="twitter:card" content="summary_large_image">
+<link rel="preload" as="image" href="/registros/fiesta-estrella-negra.webp" type="image/webp">
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -66,43 +68,153 @@
   .btn-sol:hover{background:var(--ambar);color:var(--noche);box-shadow:0 0 28px rgba(245,169,59,.55)}
   .btn:disabled{opacity:.5;cursor:not-allowed;box-shadow:none}
 
+  /* ---------- botones de la carta de venta ---------- */
+  .btn-cta{background:var(--ambar);color:var(--noche);text-transform:uppercase;letter-spacing:.05em;font-weight:900;
+           font-size:.98rem;padding:17px 30px;box-shadow:0 10px 26px rgba(245,169,59,.38)}
+  .btn-cta:hover{background:var(--noche);color:var(--crema);box-shadow:0 10px 26px rgba(19,41,63,.3)}
+  .btn-cta:focus-visible,.btn:focus-visible{outline:3px solid var(--noche);outline-offset:3px}
+  .oscuro .btn-cta:hover{background:var(--crema);color:var(--noche)}
+  .oscuro .btn-cta:focus-visible{outline-color:var(--ambar)}
+  .btn-cta.sol{background:var(--noche);color:var(--crema);box-shadow:0 10px 26px rgba(19,41,63,.28)}
+  .btn-cta.sol:hover{background:#FFFDF7;color:var(--noche)}
+  .cta-fila{margin-top:34px}
+  .cta-centro{text-align:center}
+  @media(max-width:560px){ .btn-cta{display:block;width:100%;padding:17px 18px} }
+
   /* ---------- hero ---------- */
-  .hero{padding:56px 0 70px}
-  .hero-inner{display:grid;gap:40px;align-items:center}
-  @media(min-width:880px){.hero-inner{grid-template-columns:1.05fr .95fr}}
-  .sello{display:inline-block;font-weight:800;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;
-         color:var(--noche);background:var(--ambar);padding:6px 16px;border-radius:999px;margin-bottom:18px}
-  h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.3rem,5.4vw,3.6rem);line-height:1.08;
+  .hero{padding:40px 0 64px}
+  .hero-inner{display:grid;gap:34px;align-items:center}
+  @media(min-width:880px){.hero-inner{grid-template-columns:1.05fr .95fr;gap:48px}.hero{padding:64px 0 80px}}
+  .sello{display:inline-block;font-weight:800;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;
+         color:var(--noche);background:var(--ambar);padding:6px 14px;border-radius:999px;margin-bottom:18px}
+  h1{font-family:var(--serif);font-weight:700;font-size:clamp(2.15rem,6.4vw,3.5rem);line-height:1.08;
      letter-spacing:-.015em;color:var(--noche);margin-bottom:18px;text-wrap:balance}
-  .bajada{font-family:var(--serif);font-size:1.12rem;color:#2E4257;max-width:44ch;margin-bottom:26px}
-  .sedes{display:grid;gap:12px;margin-bottom:30px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-  .sede{background:#FFFDF7;border:1px solid rgba(94,122,82,.28);border-radius:18px;padding:16px 18px;cursor:pointer;transition:border-color .2s,box-shadow .2s}
-  .sede:hover{border-color:var(--ambar);box-shadow:0 8px 22px rgba(245,169,59,.22)}
-  .sede .s-ir{display:inline-block;margin-top:8px;font-weight:800;font-size:.84rem;color:var(--noche);border-bottom:1.5px solid var(--ambar)}
-  /* Que la barra fija de arriba no tape lo que queda al saltar */
-  #cajaForm,#cajaCerrada,#cajaOk,#entradas{scroll-margin-top:84px}
-  .sede .s-ciudad{font-weight:800;font-size:.76rem;letter-spacing:.14em;text-transform:uppercase;color:var(--hoja);margin-bottom:4px}
-  .sede .s-fecha{font-family:var(--serif);font-weight:700;font-size:1.12rem;color:var(--noche);line-height:1.3}
-  .sede .s-lugar{font-size:.92rem;color:var(--tinta-suave);margin-top:4px}
-  .sede .s-lugar a{color:var(--hoja);font-weight:700}
+  .hero-sub{font-family:var(--serif);font-style:italic;font-size:clamp(1.15rem,2.6vw,1.35rem);line-height:1.45;color:var(--noche-2);margin-bottom:14px;max-width:34ch}
+  .hero-txt{font-size:1.05rem;color:var(--tinta);max-width:42ch;margin-bottom:22px}
+  .precio-box{background:#FFFDF7;border:2px solid var(--ambar);border-radius:18px;padding:14px 18px;margin-bottom:24px;max-width:460px}
+  .precio-box p{font-weight:700;color:var(--noche);line-height:1.45}
+  .precio-box .pb-main b{font-family:var(--serif);font-size:1.25rem}
+  .precio-box .pb-fin{font-weight:600;font-size:.92rem;color:var(--tinta-suave);margin-top:4px}
   .hero-foto{border-radius:26px;overflow:hidden;box-shadow:0 18px 40px rgba(19,41,63,.22);transform:rotate(1.2deg)}
   .hero-foto img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover}
   .pie{font-family:var(--serif);font-style:italic;font-size:.88rem;color:var(--tinta-suave);margin-top:14px;text-align:center}
+  @media(max-width:560px){
+    .hero-foto{transform:none;border-radius:20px}
+    .sello{font-size:.64rem;letter-spacing:.07em;padding:6px 12px;border-radius:12px}
+  }
 
   /* ---------- secciones ---------- */
-  section{padding:70px 0}
-  h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.75rem,4vw,2.3rem);line-height:1.12;margin-bottom:10px;letter-spacing:-.01em;color:var(--noche)}
+  section{padding:72px 0}
+  @media(max-width:560px){ section{padding:58px 0} }
+  h2{font-family:var(--serif);font-weight:700;font-size:clamp(1.8rem,4.6vw,2.5rem);line-height:1.12;margin-bottom:14px;letter-spacing:-.01em;color:var(--noche);text-wrap:balance}
   .sec-head{margin-bottom:36px;max-width:60ch}
   .sec-head p{font-family:var(--serif);color:var(--tinta-suave);font-size:1.05rem}
+  .oscuro{background:var(--noche);color:var(--crema)}
+  .oscuro h2{color:var(--crema)}
+  .texto{max-width:36rem}
+  .texto p{font-family:var(--serif);font-size:1.1rem;line-height:1.7;margin-bottom:1.05em}
+  .texto p:last-child{margin-bottom:0}
+  /* Frases cortas que marcan el ritmo de la narración */
+  .golpe{font-family:var(--serif);font-style:italic;font-weight:500;font-size:clamp(1.45rem,4.4vw,1.85rem)!important;line-height:1.3!important;
+         color:var(--ambar);margin:1.4em 0!important}
+  .remate{font-family:var(--serif);font-weight:700!important;font-size:clamp(1.3rem,3.8vw,1.6rem)!important;line-height:1.3!important;color:var(--noche)}
+  .resalta{background:linear-gradient(transparent 62%,rgba(245,169,59,.5) 62%);padding:0 .1em}
+  [data-anima]{opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+  [data-anima].visto{opacity:1;transform:none}
+  @media(prefers-reduced-motion:reduce){ [data-anima]{opacity:1;transform:none;transition:none} html{scroll-behavior:auto} }
 
-  #programa{background:var(--crema-2)}
-  .prog-grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
-  .prog{background:#FFFDF7;border:1px solid rgba(94,122,82,.22);border-radius:20px;padding:24px 22px}
-  .prog .ic{font-size:1.8rem;margin-bottom:10px}
-  .prog h3{font-family:var(--serif);font-weight:700;font-size:1.15rem;color:var(--noche);margin-bottom:6px}
-  .prog p{font-family:var(--serif);color:var(--tinta-suave);font-size:.96rem}
+  /* 2. Imagina la experiencia */
+  #imagina .texto{margin:0 auto}
+  #imagina .texto p{color:rgba(251,242,226,.88)}
+  #imagina .golpe{text-align:center}
+  #imagina .silencio{list-style:none;margin:0 0 1.05em;padding:0;font-family:var(--serif);font-size:1.1rem;line-height:1.7;color:rgba(251,242,226,.88)}
+  #imagina .silencio li{padding-left:1.5em;position:relative}
+  #imagina .silencio li::before{content:"·";position:absolute;left:.45em;color:var(--ambar);font-weight:700}
+  #imagina .preguntas-al-aire{font-style:italic;color:var(--ambar-suave)!important}
+  #imagina .bienvenida{font-weight:700;font-size:clamp(1.4rem,4.2vw,1.8rem)!important;line-height:1.3!important;color:var(--crema)!important;text-align:center;margin-top:1.4em}
+  .foto-relato{margin:34px auto;max-width:820px}
+  .foto-relato img{width:100%;height:auto;border-radius:22px;aspect-ratio:76/50;object-fit:cover;box-shadow:0 18px 44px rgba(0,0,0,.35)}
+
+  /* 3. Pertenencia */
+  #pertenencia{background:var(--crema-2)}
+  .pert{display:grid;gap:10px}
+  @media(min-width:880px){ .pert{grid-template-columns:.9fr 1.1fr;gap:56px;align-items:start} .pert h2{position:sticky;top:110px} }
+  .pert .lead{font-style:italic;font-size:1.3rem!important;color:var(--hoja)}
+
+  /* 4. Qué incluye */
+  .exp-grid{display:grid;gap:20px}
+  @media(min-width:700px){ .exp-grid{grid-template-columns:repeat(2,1fr)} }
+  @media(min-width:1000px){ .exp-grid{grid-template-columns:repeat(6,1fr)} .exp{grid-column:span 2} .exp:nth-child(4),.exp:nth-child(5){grid-column:span 3} }
+  .exp{background:#FFFDF7;border:1px solid rgba(94,122,82,.22);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
+  .exp-foto{aspect-ratio:4/3;background:var(--crema-2);display:flex;overflow:hidden}
+  .exp-foto img{width:100%;height:100%;object-fit:cover;min-width:0;flex:1}
+  .exp-foto img+img{border-left:3px solid #FFFDF7}
+  .exp-cuerpo{padding:22px 22px 24px}
+  .exp .num{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:.76rem;letter-spacing:.14em;color:var(--hoja);margin-bottom:8px}
+  .exp .num span{font-size:1.4rem;letter-spacing:0}
+  .exp h3{font-family:var(--serif);font-weight:700;font-size:1.22rem;line-height:1.25;color:var(--noche);margin-bottom:8px}
+  .exp p{font-family:var(--serif);color:var(--tinta-suave);font-size:1rem}
+  .exp.sorteo{background:var(--ambar-suave);border-color:var(--ambar)}
+  .exp.sorteo p{color:var(--tinta)}
+
+  /* 5. ¿Y si no conozco a nadie? */
+  #nadie{background:linear-gradient(160deg,var(--ambar-suave),#F8BE62)}
+  #nadie .caja-nadie{max-width:40rem;margin:0 auto}
+  #nadie h2{font-size:clamp(2.1rem,6.4vw,3.1rem)}
+  #nadie .golpe{color:var(--noche);margin:.2em 0 1em!important;font-size:clamp(1.6rem,5vw,2.1rem)!important}
+  #nadie .texto p{color:var(--tinta)}
+  #nadie .remate{font-size:clamp(1.35rem,4vw,1.7rem)!important}
+
+  /* 6. Ciudades */
+  #ciudades,#entradas{scroll-margin-top:70px}
+  .ciudades{display:grid;gap:24px}
+  @media(min-width:820px){ .ciudades{grid-template-columns:1fr 1fr} }
+  .ciudad{background:var(--noche-2);border:1px solid rgba(251,242,226,.14);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
+  .ciudad .c-foto{aspect-ratio:3/2;background:#0E2133;overflow:hidden}
+  .ciudad .c-foto img{width:100%;height:100%;object-fit:cover}
+  .ciudad .c-cuerpo{padding:22px 22px 24px;display:flex;flex-direction:column;flex:1}
+  .ciudad .c-ciudad{font-weight:900;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;color:var(--ambar);margin-bottom:6px}
+  .ciudad h3{font-family:var(--serif);font-weight:700;font-size:1.4rem;line-height:1.25;margin-bottom:10px}
+  .ciudad .c-lugar{font-family:var(--serif);color:rgba(251,242,226,.9);margin-bottom:2px}
+  .ciudad .c-ref{font-size:.92rem;color:rgba(251,242,226,.7);margin-bottom:14px}
+  .ciudad .c-ref a{color:var(--ambar-suave);font-weight:700}
+  .ciudad .c-artista{font-family:var(--serif);color:rgba(251,242,226,.88);margin-bottom:12px}
+  .ciudad .c-artista b{color:var(--crema)}
+  .ciudad .c-dur{font-size:.92rem;color:rgba(251,242,226,.7);margin-bottom:16px}
+  .ciudad .c-precios{border-top:1px dashed rgba(251,242,226,.22);padding-top:14px;margin:auto 0 18px}
+  .ciudad .c-precios p{font-weight:700;line-height:1.5}
+  .ciudad .c-precios .cp-pre b{font-family:var(--serif);font-size:1.3rem;color:var(--ambar)}
+  .ciudad .c-precios .cp-gen{color:rgba(251,242,226,.75);font-weight:600}
+  .ciudad .btn-cta{width:100%;padding:16px 12px;letter-spacing:.02em;font-size:.92rem}
+  .ciudad .btn-cta[aria-disabled="true"]{opacity:.55;pointer-events:none;box-shadow:none}
+  .escuchar{margin-top:16px;border-top:1px solid rgba(251,242,226,.12);padding-top:12px}
+  .escuchar summary{cursor:pointer;font-weight:800;font-size:.92rem;color:var(--ambar-suave);list-style:none;padding:6px 0}
+  .escuchar summary::-webkit-details-marker{display:none}
+  .escuchar summary::before{content:"▶ "}
+  .escuchar[open] summary::before{content:"▼ "}
+  .escuchar .m-texto{font-family:var(--serif);font-size:.95rem;color:rgba(251,242,226,.8);margin:8px 0 12px}
+  .escuchar .m-player{border-radius:12px;overflow:hidden;background:#0E2133;min-height:152px}
+  .escuchar .m-player iframe{display:block;width:100%;height:152px;border:0}
+  .escuchar .m-ig{display:inline-block;margin-top:12px;font-weight:800;font-size:.86rem;text-decoration:none;color:var(--crema);
+                  border:1.5px solid rgba(251,242,226,.35);padding:7px 14px;border-radius:999px}
+
+  /* 7. Oferta */
+  #oferta{background:var(--crema-2);padding-bottom:30px}
+  #oferta .caja-oferta{max-width:40rem;margin:0 auto}
+  #oferta .ritmo{font-family:var(--serif);font-style:italic;font-size:1.25rem!important;color:var(--hoja)}
+  .oferta-precio{background:#FFFDF7;border:2px solid var(--ambar);border-radius:24px;padding:26px 22px;margin:28px 0;text-align:center;box-shadow:0 14px 34px rgba(245,169,59,.25)}
+  .oferta-precio .op-et{font-weight:900;font-size:.8rem;letter-spacing:.14em;text-transform:uppercase;color:var(--hoja)}
+  .oferta-precio .op-monto{font-family:var(--serif);font-weight:700;font-size:clamp(2.6rem,9vw,3.4rem);line-height:1.1;color:var(--noche);margin:6px 0}
+  .oferta-precio .op-ahorro{display:inline-block;background:var(--hoja);color:#fff;font-weight:800;font-size:.86rem;padding:5px 14px;border-radius:999px;margin-bottom:12px}
+  .oferta-precio .op-gen{font-weight:600;color:var(--tinta-suave)}
+  .oferta-precio .op-gen s{text-decoration-thickness:2px}
+  .oferta-precio .op-fin{font-weight:800;color:var(--noche);margin-top:8px}
+  #oferta .nota-consumo{font-size:.95rem!important;color:var(--tinta-suave)}
+  #entradas{background:var(--crema-2);padding-top:40px}
 
   /* ---------- entradas ---------- */
+  /* Que la barra fija de arriba no tape lo que queda al saltar */
+  #cajaForm,#cajaCerrada,#cajaOk{scroll-margin-top:84px}
   /* Botones de ciudad: siempre en una fila, cada uno con la misma parte del ancho */
   .selector{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px;margin-bottom:22px;max-width:520px}
   .selector button{font-family:var(--sans);font-weight:800;font-size:.95rem;cursor:pointer;min-width:0;
@@ -125,9 +237,10 @@
   .tramo.agotado{opacity:.55}
   .t-estado .corto{display:none}
   .tramo.agotado .t-precio{text-decoration:line-through;text-decoration-thickness:2px}
-  /* En celular los tres precios van en una fila, más chicos */
+  /* En celular los precios van en una fila, más chicos (--n = cuántos se muestran) */
+  .tramos{max-width:720px}
   @media(max-width:620px){
-    .tramos{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:20px}
+    .tramos{grid-template-columns:repeat(var(--n,3),minmax(0,1fr));gap:8px;margin-bottom:20px}
     .tramo{padding:14px 10px;border-radius:16px;text-align:center}
     .tramo.activo{transform:none}
     .tramo .t-nombre{font-size:.64rem;letter-spacing:.06em;white-space:nowrap}
@@ -210,34 +323,53 @@
 
   .trampa{position:absolute!important;left:-9999px!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none}
 
-  /* ---------- preguntas ---------- */
-  /* ---------- música en vivo ---------- */
-  #musica{background:var(--noche);color:var(--crema)}
-  #musica h2{color:var(--crema)}
-  #musica .sec-head p{color:rgba(251,242,226,.72)}
-  .musicos{display:grid;gap:22px;grid-template-columns:repeat(auto-fit,minmax(280px,1fr))}
-  .musico{background:var(--noche-2);border:1px solid rgba(251,242,226,.12);border-radius:24px;overflow:hidden;display:flex;flex-direction:column}
-  .musico .m-foto{aspect-ratio:4/3;background:#0E2133;position:relative;overflow:hidden}
-  .musico .m-foto img{width:100%;height:100%;object-fit:cover}
-  .musico .m-foto .m-vacia{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:4rem;opacity:.35}
-  .musico .m-cuerpo{padding:22px 22px 24px;flex:1;display:flex;flex-direction:column}
-  .musico .m-donde{font-weight:800;font-size:.74rem;letter-spacing:.14em;text-transform:uppercase;color:var(--ambar);margin-bottom:6px}
-  .musico h3{font-family:var(--serif);font-weight:700;font-size:1.45rem;line-height:1.2;margin-bottom:4px}
-  .musico .m-estilo{font-family:var(--serif);font-style:italic;color:rgba(251,242,226,.7);margin-bottom:12px}
-  .musico .m-texto{font-family:var(--serif);color:rgba(251,242,226,.85);font-size:.98rem}
-  .musico .m-player{margin-top:16px;border-radius:12px;overflow:hidden;background:#0E2133}
-  .musico .m-player iframe{display:block;width:100%;height:152px;border:0}
-  .musico .m-links{display:flex;gap:10px;flex-wrap:wrap;margin-top:auto;padding-top:18px}
-  .musico .m-links a{font-weight:800;font-size:.86rem;text-decoration:none;color:var(--noche);background:var(--ambar);
-                     padding:8px 16px;border-radius:999px;transition:box-shadow .2s}
-  .musico .m-links a.sec{background:transparent;color:var(--crema);border:1.5px solid rgba(251,242,226,.35)}
-  .musico .m-links a:hover{box-shadow:0 0 20px rgba(245,169,59,.45)}
-  .musico.pronto h3{opacity:.75}
+  /* ---------- preguntas (acordeones) ---------- */
+  #preguntas{background:var(--crema)}
+  .faq{max-width:760px}
+  .faq details{background:#FFFDF7;border:1px solid rgba(94,122,82,.24);border-radius:16px;margin-bottom:12px;transition:border-color .2s}
+  .faq details[open]{border-color:var(--ambar)}
+  .faq summary{cursor:pointer;font-weight:800;font-size:1.02rem;color:var(--noche);list-style:none;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:18px 20px;min-height:56px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";flex:0 0 auto;width:30px;height:30px;border-radius:50%;background:var(--crema-2);color:var(--noche);
+                      display:flex;align-items:center;justify-content:center;font-size:1.3rem;font-weight:700;line-height:1;transition:transform .2s,background .2s}
+  .faq details[open] summary::after{content:"−";background:var(--ambar)}
+  .faq summary:focus-visible{outline:3px solid var(--noche);outline-offset:2px;border-radius:16px}
+  .faq details p{font-family:var(--serif);color:var(--tinta-suave);padding:0 20px 18px;margin-top:-4px}
 
-  #preguntas{background:var(--crema-2)}
-  details{background:#FFFDF7;border:1px solid rgba(94,122,82,.22);border-radius:16px;padding:16px 20px;margin-bottom:12px;max-width:720px}
-  summary{cursor:pointer;font-weight:800;color:var(--noche)}
-  details p{font-family:var(--serif);color:var(--tinta-suave);margin-top:10px}
+  /* ---------- 9. cierre ---------- */
+  #cierre{padding-top:0}
+  .cierre-foto{max-width:var(--maxw);margin:0 auto}
+  .cierre-foto img{width:100%;height:auto;aspect-ratio:1200/560;object-fit:cover;display:block}
+  @media(min-width:1061px){ #cierre{padding-top:56px} .cierre-foto img{border-radius:26px} }
+  .cierre{max-width:38rem;margin:44px auto 0;text-align:center}
+  .cierre .texto{margin:0 auto}
+  .cierre .texto p{color:rgba(251,242,226,.88)}
+  .cierre .firma{font-family:var(--serif);margin-top:26px;color:rgba(251,242,226,.85)}
+  .cierre .firma b{display:block;font-size:1.25rem;color:var(--crema);margin-top:4px}
+  .cierre .firma span{font-size:.92rem;font-style:italic;color:rgba(251,242,226,.65)}
+
+  /* ---------- botón de la barra de arriba (solo escritorio) ---------- */
+  .nav-der{display:flex;align-items:center;gap:18px}
+  .nav-cta{display:none;font-weight:900;font-size:.82rem;letter-spacing:.05em;text-transform:uppercase;text-decoration:none;
+           background:var(--noche);color:var(--crema);padding:10px 18px;border-radius:999px}
+  .nav-cta:hover{background:var(--ambar);color:var(--noche)}
+  @media(min-width:720px){ .nav-cta{display:inline-block} }
+
+  /* ---------- barra inferior fija (solo celular) ---------- */
+  .barra-movil{display:none}
+  @media(max-width:719px){
+    body{padding-bottom:calc(76px + env(safe-area-inset-bottom))}
+    .barra-movil{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:60;align-items:center;justify-content:space-between;gap:12px;
+                 background:rgba(19,41,63,.97);color:var(--crema);padding:10px 14px calc(10px + env(safe-area-inset-bottom));
+                 box-shadow:0 -8px 24px rgba(19,41,63,.22);transform:translateY(110%);transition:transform .3s ease}
+    .barra-movil.visible{transform:none}
+    .barra-movil .bm-precio{line-height:1.2;min-width:0}
+    .barra-movil .bm-precio small{display:block;font-weight:700;font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--ambar-suave)}
+    .barra-movil .bm-precio b{font-family:var(--serif);font-size:1.3rem}
+    .barra-movil .bm-precio s{font-size:.82rem;opacity:.65;margin-left:6px}
+    .barra-movil .btn{flex:0 0 auto;padding:13px 18px;font-size:.88rem;background:var(--ambar);color:var(--noche);font-weight:900}
+  }
+  @media(prefers-reduced-motion:reduce){ .barra-movil{transition:none} }
 
   /* Colabora */
   #colabora{padding:56px 0}
@@ -257,51 +389,202 @@
 <nav>
   <div class="nav-inner">
     <a class="logo" href="/"><img src="/logo-horizontal.png" alt="Matchbook"></a>
-    <a class="volver" href="/">← Volver</a>
+    <div class="nav-der">
+      <a class="volver" href="/">← Volver</a>
+      <a class="nav-cta" href="#ciudades" data-cta="nav">Comprar mi entrada</a>
+    </div>
   </div>
 </nav>
 
-<header class="hero">
+<main>
+<!-- ============ 1. HERO ============ -->
+<header class="hero" id="inicio">
   <div class="wrap hero-inner">
     <div>
-      <span class="sello">Evento especial</span>
-      <h1 id="fNombre"></h1>
-      <p class="bajada" id="fBajada"></p>
-      <div class="sedes" id="fSedes"></div>
-      <a class="btn btn-sol" href="#cajaForm" id="fCta">Comprar mi entrada</a>
+      <span class="sello">Matchbook presenta · 19 y 20 de diciembre</span>
+      <h1>Una fiesta en la que nadie habla durante 40&nbsp;minutos.</h1>
+      <p class="hero-sub">Suena extraño. Lo sabemos. Y quizás por eso te va a encantar.</p>
+      <p class="hero-txt">Trae un libro. Escucha música en vivo. Conoce personas tan curiosas como tú.</p>
+      <!-- Precios: los pone el JS desde datos.js (tramos). Lo escrito aquí es
+           solo lo que se ve mientras carga. -->
+      <div class="precio-box">
+        <p class="pb-main" data-si="preventa"><b>Preventa <span data-precio="preventa">$8.000</span></b> · Precio general <span data-precio="general">$12.000</span>.</p>
+        <p class="pb-fin" data-si="preventa">⏳ Preventa disponible hasta el <span data-fin-preventa>martes 15 de diciembre</span>.</p>
+        <p class="pb-main" data-si="general" hidden><b>Entrada <span data-precio="general">$12.000</span></b></p>
+      </div>
+      <a class="btn btn-cta" href="#ciudades" data-cta="hero">Quiero vivir esta experiencia</a>
     </div>
     <div>
-      <div class="hero-foto"><img id="fFoto" alt="" width="1200" height="800"></div>
-      <p class="pie" id="fPie"></p>
+      <div class="hero-foto">
+        <picture>
+          <source type="image/webp" srcset="/registros/fiesta-estrella-negra.webp">
+          <img src="/registros/fiesta-estrella-negra.jpg" alt="Personas sonriendo y mostrando sus libros en una Fiesta de Lectura de Matchbook" width="1200" height="800" fetchpriority="high">
+        </picture>
+      </div>
+      <p class="pie">Una de nuestras Fiestas de Lectura, en el Club de Jazz Estrella Negra.</p>
     </div>
   </div>
 </header>
 
-<section id="programa">
+<!-- ============ 2. IMAGINA LA EXPERIENCIA ============ -->
+<section id="imagina" class="oscuro" aria-label="Imagina la experiencia">
   <div class="wrap">
-    <div class="sec-head">
-      <h2>Qué habrá</h2>
-      <p>Una tarde para celebrar todo lo que leímos este año, y lo que viene.</p>
+    <div class="texto">
+      <p data-anima>Imagina un lugar lleno de desconocidos. Cada uno lleva un libro distinto. Hay un músico preparando su instrumento, una librería invitada, algo rico para beber y un montón de personas que, al igual que tú, sienten curiosidad por el mundo.</p>
+      <p class="golpe" data-anima>Suena una campana.</p>
+      <p data-anima>Durante los próximos 40 minutos, todos guardan silencio. El músico comienza a tocar y tú te sumerges en las páginas de tu libro.</p>
+      <ul class="silencio" data-anima>
+        <li>No hay notificaciones.</li>
+        <li>No hay conversaciones que interrumpan tu concentración.</li>
+        <li>No hay nada más importante que lo que estás leyendo.</li>
+      </ul>
     </div>
-    <div class="prog-grid" id="fPrograma"></div>
+    <figure class="foto-relato" data-anima>
+      <picture>
+        <source type="image/webp" srcset="/fiesta/fotos/lectores.webp">
+        <img src="/fiesta/fotos/lectores.jpg" alt="Asistentes a una Fiesta de Lectura levantan sus libros y sonríen" width="760" height="500" loading="lazy" decoding="async">
+      </picture>
+    </figure>
+    <div class="texto">
+      <p class="golpe" data-anima>Hasta que vuelve a sonar la campana.</p>
+      <p data-anima>Entonces levantas la mirada y descubres que estás rodeado de personas con las que tienes mucho de qué conversar.</p>
+      <p class="preguntas-al-aire" data-anima>¿Qué estaban leyendo? ¿Por qué eligieron ese libro? ¿Qué historias tienen para contar?</p>
+      <p class="bienvenida" data-anima>Bienvenido a la Fiesta de Lectura de Matchbook.</p>
+      <div class="cta-fila cta-centro"><a class="btn btn-cta" href="#ciudades" data-cta="imagina">Quiero vivir esta experiencia</a></div>
+    </div>
   </div>
 </section>
 
-<section id="musica">
-  <div class="wrap">
-    <div class="sec-head">
-      <h2>Música en vivo</h2>
-      <p>Cada fiesta tiene su propio músico invitado.</p>
+<!-- ============ 3. PERTENENCIA ============ -->
+<section id="pertenencia">
+  <div class="wrap pert">
+    <h2>Qué bonito es encontrar gente con la que puedes ser ñoño.</h2>
+    <div class="texto">
+      <p class="lead">Seamos sinceros.</p>
+      <p>No todos los días encuentras a alguien dispuesto a escuchar por qué te obsesionaste con un libro, qué descubriste leyendo sobre un tema rarísimo o por qué subrayaste un párrafo entero.</p>
+      <p>Y tampoco abundan los espacios donde puedes conocer personas nuevas, conversar con calma y dejar que la curiosidad haga lo suyo.</p>
+      <p>Por eso creamos las Fiestas de Lectura.</p>
+      <p>Para reunir a personas que disfrutan aprendiendo, descubriendo historias, escuchando buena música y teniendo conversaciones que no podrían ocurrir en cualquier otro lugar.</p>
+      <p>Aquí no importa cuántos libros hayas leído este año. Tampoco importa si lees filosofía, novelas románticas, historia, ciencia ficción o libros de cocina.</p>
+      <p class="remate"><span class="resalta">La curiosidad es nuestro único requisito.</span></p>
     </div>
-    <div class="musicos" id="fMusicos"></div>
+  </div>
+</section>
+
+<!-- ============ 4. QUÉ INCLUYE ============ -->
+<section id="programa">
+  <div class="wrap">
+    <div class="sec-head"><h2>¿Qué haremos durante la fiesta?</h2></div>
+    <div class="exp-grid">
+      <article class="exp" data-anima>
+        <div class="exp-foto"><picture><source type="image/webp" srcset="/fiesta/fotos/lectura.webp"><img src="/fiesta/fotos/lectura.jpg" alt="Asistentes con sus libros en una Fiesta de Lectura" width="600" height="450" loading="lazy" decoding="async"></picture></div>
+        <div class="exp-cuerpo">
+          <div class="num"><span aria-hidden="true">📖</span>01</div>
+          <h3>40 minutos de lectura profunda.</h3>
+          <p>Trae el libro que quieras. Ese que estás leyendo, ese que compraste hace meses y todavía no abres, o ese que llevas semanas intentando terminar. Regalémonos un momento de concentración en compañía.</p>
+        </div>
+      </article>
+      <article class="exp" data-anima>
+        <div class="exp-foto">
+          <img src="/fiesta/musicos/camila-leal-gomez.jpg" alt="Camila Leal con su violoncello" width="1200" height="800" loading="lazy" decoding="async" style="object-position:45% 30%">
+          <img src="/fiesta/musicos/joaquin-fuentes.jpg" alt="Joaquín Fuentes junto a un piano de cola" width="1200" height="675" loading="lazy" decoding="async" style="object-position:58% 40%">
+        </div>
+        <div class="exp-cuerpo">
+          <div class="num"><span aria-hidden="true">🎶</span>02</div>
+          <h3>Una experiencia musical en vivo.</h3>
+          <p>Un compositor nos acompañará con una ambientación sonora especialmente pensada para sumergirnos en la lectura. No es música de fondo puesta al azar: es una experiencia musical diseñada para este encuentro.</p>
+        </div>
+      </article>
+      <article class="exp" data-anima>
+        <div class="exp-foto"><picture><source type="image/webp" srcset="/fiesta/fotos/mesas.webp"><img src="/fiesta/fotos/mesas.jpg" alt="Mesas con personas conversando y mostrando sus libros" width="640" height="480" loading="lazy" decoding="async"></picture></div>
+        <div class="exp-cuerpo">
+          <div class="num"><span aria-hidden="true">💬</span>03</div>
+          <h3>Conversaciones y nuevos amigos.</h3>
+          <p>Después de leer, llega el momento de conocer a quienes comparten tu mesa. Descubrirás libros que jamás habías escuchado mencionar y personas con las que quizás nunca habrías conversado en otro contexto.</p>
+        </div>
+      </article>
+      <article class="exp" data-anima>
+        <div class="exp-cuerpo">
+          <div class="num"><span aria-hidden="true">📚</span>04</div>
+          <h3>Una librería por descubrir.</h3>
+          <p>Conoce una librería local, conversa con quienes están detrás de ella y explora sus recomendaciones. Quizás encuentres tu próxima lectura favorita.</p>
+        </div>
+      </article>
+      <article class="exp sorteo" data-anima>
+        <div class="exp-cuerpo">
+          <div class="num"><span aria-hidden="true">🎁</span>05</div>
+          <h3>¡Sortearemos dos libros!</h3>
+          <p>Porque no hay mejor manera de celebrar la lectura que regalando libros. Uno será cortesía de Matchbook y otro de nuestra librería invitada. Quizás vuelvas a casa con una historia que nunca imaginaste leer.</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 5. ¿Y SI NO CONOZCO A NADIE? ============ -->
+<section id="nadie">
+  <div class="wrap">
+    <div class="caja-nadie">
+      <h2>¿Y si no conozco a nadie?</h2>
+      <p class="golpe">Mejor todavía.</p>
+      <div class="texto">
+        <p>No necesitas venir acompañado, haber participado en nuestros clubes de lectura ni conocer a alguien del equipo.</p>
+        <p>Te recibiremos personalmente, te acomodaremos en una mesa y facilitaremos las conversaciones para que puedas conocer a otras personas.</p>
+        <p>No tendrás que inventar una excusa para romper el hielo. Tendrás un libro entre las manos y una mesa llena de curiosos.</p>
+        <p>De hecho, si nunca has participado en Matchbook, esta es una excelente oportunidad para conocernos.</p>
+        <p class="remate">Ven solo. Ven acompañado. Ven aunque te dé un poquito de vergüenza.</p>
+        <p>Lo único importante es que vengas con ganas de disfrutar.</p>
+      </div>
+      <div class="cta-fila"><a class="btn btn-cta sol" href="#ciudades" data-cta="nadie">Quiero participar</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 6. FECHAS, CIUDADES Y ARTISTAS ============ -->
+<!-- Las tarjetas se arman desde datos.js (fechas) -->
+<section id="ciudades" class="oscuro">
+  <div class="wrap">
+    <div class="sec-head"><h2>Dos ciudades. Dos artistas. Un mismo amor por la lectura.</h2></div>
+    <div class="ciudades" id="fCiudades"></div>
+  </div>
+</section>
+
+<!-- ============ 7. OFERTA ============ -->
+<section id="oferta">
+  <div class="wrap">
+    <div class="caja-oferta">
+      <h2>Regálate una tarde diferente antes de terminar el año.</h2>
+      <div class="texto">
+        <p>Antes de las compras navideñas, las cenas familiares y las interminables listas de pendientes, regálate unas horas para hacer algo que disfrutas.</p>
+        <p class="ritmo">Leer. Escuchar música. Conocer gente. Descubrir historias.</p>
+      </div>
+      <div class="oferta-precio">
+        <div data-si="preventa">
+          <div class="op-et">Entrada en preventa</div>
+          <div class="op-monto" data-precio="preventa">$8.000</div>
+          <div class="op-ahorro">Ahorras <span data-precio="ahorro">$4.000</span> comprando ahora</div>
+          <p class="op-gen">Precio general: <s data-precio="general">$12.000</s>.</p>
+          <p class="op-fin">Preventa disponible hasta el <span data-fin-preventa>martes 15 de diciembre</span>.</p>
+        </div>
+        <div data-si="general" hidden>
+          <div class="op-et">Entrada</div>
+          <div class="op-monto" data-precio="general">$12.000</div>
+        </div>
+      </div>
+      <div class="texto">
+        <p>Tu entrada incluye acceso a toda la experiencia, música en vivo, actividades de lectura, dinámicas de conversación y participación en los sorteos.</p>
+        <p class="nota-consumo">El consumo de alimentos y bebidas se paga por separado.</p>
+      </div>
+      <div class="cta-fila"><a class="btn btn-cta" href="#entradas" data-cta="oferta">Reservar mi cupo</a></div>
+    </div>
   </div>
 </section>
 
 <section id="entradas">
   <div class="wrap">
     <div class="sec-head">
-      <h2>Entradas</h2>
-      <p>El precio sube a medida que se venden. Mientras antes la compres, menos pagas.</p>
+      <h2>Elige tu ciudad y asegura tu entrada</h2>
+      <p>Completa tus datos y paga de forma segura con Mercado Pago. Puedes comprar hasta 4 entradas en una misma compra.</p>
     </div>
 
     <div class="selector" id="fSelector" role="group" aria-label="Elige la ciudad"></div>
@@ -409,10 +692,32 @@
   </div>
 </section>
 
+<!-- ============ 8. PREGUNTAS FRECUENTES (desde datos.js) ============ -->
 <section id="preguntas">
   <div class="wrap">
-    <div class="sec-head"><h2>Preguntas</h2></div>
-    <div id="fPreguntas"></div>
+    <div class="sec-head"><h2>Preguntas frecuentes</h2></div>
+    <div class="faq" id="fPreguntas"></div>
+  </div>
+</section>
+
+<!-- ============ 9. CIERRE ============ -->
+<section id="cierre" class="oscuro">
+  <figure class="cierre-foto" data-anima>
+    <picture>
+      <source type="image/webp" srcset="/fiesta/fotos/cierre.webp">
+      <img src="/fiesta/fotos/cierre.jpg" alt="Grupo de asistentes con sus libros en una Fiesta de Lectura anterior" width="1200" height="560" loading="lazy" decoding="async">
+    </picture>
+  </figure>
+  <div class="wrap">
+    <div class="cierre">
+      <h2>Hay libros que te cambian la vida. También hay personas que lo hacen.</h2>
+      <div class="texto">
+        <p>Y quién sabe, quizás este fin de semana encuentres ambos.</p>
+        <p>Nos vemos entre libros.</p>
+      </div>
+      <p class="firma">Un abrazo,<b>Gonzalo, Matías y Paulette.</b><span>Cofundadores de Matchbook.</span></p>
+      <div class="cta-fila"><a class="btn btn-cta" href="#ciudades" data-cta="cierre">Quiero ir a la Fiesta de Lectura</a></div>
+    </div>
   </div>
 </section>
 
@@ -425,9 +730,21 @@
   </div>
 </section>
 
+</main>
+
 <footer>
   <a href="https://www.instagram.com/matchbook.cl/" target="_blank" rel="noopener">@matchbook.cl</a> · contacto@matchbook.cl · pagos con Mercado Pago
 </footer>
+
+<!-- Barra inferior fija, solo en celular. Aparece al bajar del hero y se
+     esconde mientras se ven las ciudades o el formulario de compra. -->
+<div class="barra-movil" id="barraMovil" aria-hidden="true">
+  <div class="bm-precio">
+    <small data-si="preventa">Preventa</small><small data-si="general" hidden>Entrada</small>
+    <b data-precio="vigente">$8.000</b><s data-si="preventa" data-precio="general">$12.000</s>
+  </div>
+  <a class="btn" href="#ciudades" data-cta="barra-movil" tabindex="-1">Comprar mi entrada</a>
+</div>
 
 <!-- Sesión de Matchbook (la misma cuenta de la home: se comparte en matchbook.cl) -->
 <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
@@ -452,57 +769,52 @@
   const $ = id => document.getElementById(id);
   const esc = s => String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
   const clp = n => "$" + Number(n).toLocaleString("es-CL");
-  const lugarHTML = f => esc(f.lugar) + (f.mapa ? ` · <a href="${esc(f.mapa)}" target="_blank" rel="noopener">ver mapa</a>` : "");
+  // Lugar como se muestra (lugarTexto); f.lugar es como se anota en el Sheet
+  const lugarHTML = f => esc(f.lugarTexto || f.lugar) + (f.mapa ? ` · <a href="${esc(f.mapa)}" target="_blank" rel="noopener">ver mapa</a>` : "");
 
   // ---------- contenido fijo ----------
-  $("fNombre").textContent = F.nombre;
-  $("fBajada").textContent = F.bajada;
-  $("fSedes").innerHTML = F.fechas.map(f => `
-    <div class="sede" data-id="${esc(f.id)}" role="button" tabindex="0" aria-label="Comprar entrada para ${esc(f.ciudad)}">
-      <div class="s-ciudad">📍 ${esc(f.ciudad)}</div>
-      <div class="s-fecha">${esc(f.fechaTexto)} · ${esc(f.horaTexto)}</div>
-      <div class="s-lugar">${lugarHTML(f)}</div>
-      <span class="s-ir">Comprar entrada →</span>
-    </div>`).join("");
-  $("fFoto").src = F.foto;
-  $("fFoto").alt = F.fotoPie;
-  $("fPie").textContent = F.fotoPie;
-  // Un músico por fiesta. Si todavía no tiene nombre, la tarjeta queda en "pronto".
-  $("fMusicos").innerHTML = F.fechas.map(f => {
-    const m = f.musico || {};
-    const donde = `${esc(f.ciudad)} · ${esc(f.fechaCorta || f.fechaTexto)}`;
-    if(!m.nombre) return `
-      <div class="musico pronto">
-        <div class="m-foto"><div class="m-vacia">🎶</div></div>
-        <div class="m-cuerpo">
-          <div class="m-donde">${donde}</div>
-          <h3>Pronto anunciaremos quién toca</h3>
-          <p class="m-texto">Síguenos en <a href="https://www.instagram.com/matchbook.cl/" target="_blank" rel="noopener" style="color:var(--ambar)">@matchbook.cl</a> para enterarte primero.</p>
-        </div>
-      </div>`;
-    // Un link de open.spotify.com se convierte en el reproductor embebido.
-    // Con un link acortado (Linktree, spotify.link) no se puede: queda el botón.
+  // Tarjetas de cada fiesta (sección "Dos ciudades. Dos artistas."). El botón
+  // elige la ciudad y baja al formulario de compra.
+  $("fCiudades").innerHTML = F.fechas.map(f => {
+    const m = f.musico || {}, a = f.artista || {};
+    const foto = m.foto ? `<div class="c-foto"><img src="${esc(m.foto)}" alt="${esc(a.nombre || m.nombre || "")}" loading="lazy" decoding="async"></div>` : "";
+    const ig = m.instagram ? m.instagram.replace(/^@/,"") : "";
     const sp = String(m.spotify || m.escuchar || "").match(/open\.spotify\.com\/(?:intl-[a-z]+\/)?(artist|track|album|playlist)\/([A-Za-z0-9]+)/);
-    const player = sp ? `<div class="m-player"><iframe src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}?utm_source=generator&theme=0" title="Escuchar a ${esc(m.nombre)} en Spotify" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe></div>` : "";
-    const links = [];
-    if(m.escuchar) links.push(`<a href="${esc(m.escuchar)}" target="_blank" rel="noopener">▶ Escuchar</a>`);
-    if(m.instagram) links.push(`<a class="sec" href="https://www.instagram.com/${esc(m.instagram.replace(/^@/,""))}/" target="_blank" rel="noopener">@${esc(m.instagram.replace(/^@/,""))}</a>`);
+    // Spotify y bio: plegados, y el reproductor se carga recién al abrir
+    const escuchar = (m.texto || sp || ig) ? `
+      <details class="escuchar">
+        <summary>Escucha a ${esc((a.nombre || m.nombre || "").split(" ")[0])}</summary>
+        ${m.texto ? `<p class="m-texto">${esc(m.texto)}</p>` : ""}
+        ${sp ? `<div class="m-player" data-src="https://open.spotify.com/embed/${sp[1]}/${sp[2]}?utm_source=generator&theme=0" data-titulo="Escuchar a ${esc(m.nombre)} en Spotify"></div>` : ""}
+        ${ig ? `<a class="m-ig" href="https://www.instagram.com/${esc(ig)}/" target="_blank" rel="noopener">@${esc(ig)} en Instagram</a>` : ""}
+      </details>` : "";
     return `
-      <div class="musico">
-        <div class="m-foto">${m.foto ? `<img src="${esc(m.foto)}" alt="${esc(m.nombre)}" loading="lazy">` : `<div class="m-vacia">🎶</div>`}</div>
-        <div class="m-cuerpo">
-          <div class="m-donde">${donde}</div>
-          <h3>${esc(m.nombre)}</h3>
-          ${m.estilo ? `<div class="m-estilo">${esc(m.estilo)}</div>` : ""}
-          ${m.texto ? `<p class="m-texto">${esc(m.texto)}</p>` : ""}
-          ${player}
-          ${links.length ? `<div class="m-links">${links.join("")}</div>` : ""}
+      <article class="ciudad" data-anima>
+        ${foto}
+        <div class="c-cuerpo">
+          <div class="c-ciudad">📍 ${esc(f.ciudad)}</div>
+          <h3>${esc(f.fechaTexto)} · ${esc(f.horaTexto)}.</h3>
+          <p class="c-lugar">${esc(f.lugarTexto || f.lugar)}${f.referencia ? ` — ${esc(f.referencia)}` : ""}.</p>
+          <p class="c-ref">${f.mapa ? `<a href="${esc(f.mapa)}" target="_blank" rel="noopener">Ver en el mapa</a>` : ""}</p>
+          ${a.nombre ? `<p class="c-artista">Nos acompañará <b>${esc(a.nombre)}, ${esc(a.rol)}</b>, ${esc(a.frase)}</p>` : ""}
+          ${f.duracion ? `<p class="c-dur">Duración aproximada: ${esc(f.duracion)}.</p>` : ""}
+          <div class="c-precios">
+            <p class="cp-pre" data-si="preventa">Preventa: <b data-precio="preventa">$8.000</b>.</p>
+            <p class="cp-gen" data-si="preventa">Precio general: <span data-precio="general">$12.000</span>.</p>
+            <p class="cp-pre" data-si="general" hidden>Entrada: <b data-precio="general">$12.000</b>.</p>
+          </div>
+          <a class="btn btn-cta c-btn" href="?ciudad=${esc(f.id)}#entradas" data-ciudad="${esc(f.id)}" data-cta="ciudad-${esc(f.id)}">Comprar mi entrada para ${esc(f.ciudadBoton || f.ciudad)}</a>
+          ${escuchar}
         </div>
-      </div>`;
+      </article>`;
   }).join("");
+  $("fCiudades").querySelectorAll(".escuchar").forEach(d => d.addEventListener("toggle", () => {
+    const p = d.querySelector(".m-player[data-src]");
+    if(!d.open || !p) return;
+    p.innerHTML = `<iframe src="${p.dataset.src}" title="${p.dataset.titulo}" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>`;
+    p.removeAttribute("data-src");
+  }));
 
-  $("fPrograma").innerHTML = F.programa.map(x =>
-    `<div class="prog"><div class="ic">${esc(x.icono)}</div><h3>${esc(x.titulo)}</h3><p>${esc(x.texto)}</p></div>`).join("");
   $("fPreguntas").innerHTML = F.preguntas.map(x =>
     `<details><summary>${esc(x.p)}</summary><p>${esc(x.r)}</p></details>`).join("");
 
@@ -531,21 +843,24 @@
   // Las fiestas con hora o lugar "por confirmar" se omiten: Google pide ambos.
   (function fichaGoogle(){
     const abs = u => new URL(u, "https://matchbook.cl").href;
-    const precios = F.tramos.map(t => t.precio);
+    // Solo los precios que todavía se pueden pagar (sin las preventas vencidas)
+    const ahora = Date.now();
+    const vigentes = F.tramos.filter(t => !t.hastaFecha || ahora < new Date(t.hastaFecha).getTime());
+    const precios = (vigentes.length ? vigentes : F.tramos).map(t => t.precio);
     const eventos = F.fechas
       .filter(f => !/por confirmar/i.test(f.lugar + " " + f.horaTexto))
       .map(f => {
         const ev = {
           "@context": "https://schema.org",
           "@type": "Event",
-          "name": `${F.nombre} · ${f.ciudad}`,
+          "name": `${F.titulo || F.nombre} · ${f.ciudad}`,
           "description": F.bajada,
           "startDate": f.inicio,
           "eventStatus": "https://schema.org/EventScheduled",
           "eventAttendanceMode": "https://schema.org/OfflineEventAttendanceMode",
           "location": {
             "@type": "Place",
-            "name": f.lugar,
+            "name": f.lugarTexto || f.lugar,
             "address": { "@type": "PostalAddress", "addressLocality": f.ciudad, "addressRegion": f.region || "", "addressCountry": "CL" }
           },
           "image": [abs(F.foto)],
@@ -638,17 +953,34 @@
     $("fSelDetalle").innerHTML = `<b>${esc(sel.ciudad)}</b> · ${esc(sel.fechaTexto)}, ${esc(sel.horaTexto)} · ${lugarHTML(sel)}`;
   }
 
+  function pintarBotonesCiudad(){
+    document.querySelectorAll(".c-btn").forEach(b => {
+      const f = F.fechas.find(x => x.id === b.dataset.ciudad);
+      if(!f) return;
+      const v = vendidas[f.id];
+      let txt = `Comprar mi entrada para ${f.ciudadBoton || f.ciudad}`, off = false;
+      if(terminada(f)){ txt = `Venta terminada en ${f.ciudadBoton || f.ciudad}`; off = true; }
+      else if(v !== null && v >= f.cupoTotal){ txt = `Entradas agotadas en ${f.ciudadBoton || f.ciudad}`; off = true; }
+      b.textContent = txt;
+      if(off) b.setAttribute("aria-disabled", "true"); else b.removeAttribute("aria-disabled");
+    });
+  }
+
   function pintar(){
     pintarSelector();
+    pintarBotonesCiudad();
     const v = vendidas[sel.id];
     const actual = tramoDe(sel);
     const conocido = v !== null;
 
-    $("fTramos").innerHTML = F.tramos.map(t => {
+    // Las preventas que ya vencieron por fecha no se muestran: después del
+    // 15 de diciembre queda solo el precio general.
+    const tramosVisibles = F.tramos.filter(t => !vencido(t));
+    $("fTramos").style.setProperty("--n", tramosVisibles.length || 1);
+    $("fTramos").innerHTML = tramosVisibles.map(t => {
       let clase = "", estado = "";
       if(!conocido){ estado = "…"; }
       else if(v >= t.hasta || v >= sel.cupoTotal){ clase = "agotado"; estado = "Agotada"; }
-      else if(vencido(t)){ clase = "agotado"; estado = "Terminó"; }
       else if(t === actual){ clase = "activo"; estado = "A la venta"; }
       else { estado = '<span class="largo">Próximamente</span><span class="corto">Pronto</span>'; }
       return `<div class="tramo ${clase}">
@@ -868,7 +1200,7 @@
     $("okTitulo").textContent = invitado ? "¡Nos vemos en la fiesta!"
       : n > 1 ? "¡Tus entradas están apartadas!" : "¡Tu entrada está apartada!";
     $("okCodigo").textContent = codigo;
-    const donde = f.lugar.includes("por confirmar") ? f.ciudad : `${f.lugar}, ${f.ciudad}`;
+    const donde = f.lugar.includes("por confirmar") ? f.ciudad : `${f.lugarTexto || f.lugar}, ${f.ciudad}`;
     const hora = f.horaTexto.includes("por confirmar") ? "" : ` a las ${f.horaTexto}`;
     const que = agrupar(lista).map(g => `${g.n} ${g.n > 1 ? "entradas" : "entrada"} ${g.t.nombre}`).join(" y ");
     const cuanto = n > 1 ? `${que} (${clp(total)} en total)` : `tu entrada ${lista[0].nombre} (${clp(total)})`;
@@ -1039,14 +1371,80 @@
   $("cMenos").onclick = () => { cantidad--; pintar(); };
   $("cMas").onclick = () => { cantidad++; pintar(); };
 
-  // Tarjetas de cada fiesta (arriba): eligen la ciudad y bajan a comprar.
-  // Los clics en "ver mapa" no cuentan.
-  document.querySelectorAll(".sede").forEach(el => {
-    el.addEventListener("click", e => { if(!e.target.closest("a")) elegir(el.dataset.id); });
-    el.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); elegir(el.dataset.id); } });
-  });
-  $("fCta").addEventListener("click", e => { e.preventDefault(); irACompra(); });
+  // Botones de las tarjetas de ciudad: eligen la ciudad y bajan a comprar
+  document.querySelectorAll(".c-btn").forEach(b => b.addEventListener("click", e => {
+    e.preventDefault();
+    if(b.getAttribute("aria-disabled") === "true") return;
+    elegir(b.dataset.ciudad);
+  }));
 
+  // ---------- precio vigente (preventa o general) ----------
+  // Todo lo que muestra precios fuera del formulario sale de aquí, a partir de
+  // los tramos de datos.js. Mientras haya una preventa sin vencer se muestran
+  // los elementos con data-si="preventa"; cuando vence, solo los de
+  // data-si="general".
+  const tramoGeneral = F.tramos[F.tramos.length - 1];
+  const preventaVigente = () => F.tramos.find(t => t !== tramoGeneral && t.hastaFecha && !vencido(t)) || null;
+  function pintarOferta(){
+    const pv = preventaVigente();
+    const poner = (sel, txt) => document.querySelectorAll(sel).forEach(el => el.textContent = txt);
+    document.querySelectorAll('[data-si="preventa"]').forEach(el => el.hidden = !pv);
+    document.querySelectorAll('[data-si="general"]').forEach(el => el.hidden = !!pv);
+    poner('[data-precio="general"]', clp(tramoGeneral.precio));
+    poner('[data-precio="vigente"]', clp((pv || tramoGeneral).precio));
+    if(pv){
+      poner('[data-precio="preventa"]', clp(pv.precio));
+      poner('[data-precio="ahorro"]', clp(tramoGeneral.precio - pv.precio));
+      poner('[data-fin-preventa]', pv.finTexto || pv.nota || "");
+    }
+  }
+  // Si la página queda abierta justo cuando vence un tramo, se actualiza sola
+  (function vigilarVencimientos(){
+    const prox = F.tramos.map(t => t.hastaFecha ? new Date(t.hastaFecha).getTime() - Date.now() : -1)
+      .filter(ms => ms > 0 && ms < 2147000000).sort((a, b) => a - b)[0];
+    if(prox) setTimeout(() => { pintarOferta(); pintar(); vigilarVencimientos(); }, prox + 1000);
+  })();
+
+  // ---------- barra inferior fija (celular) ----------
+  // Aparece cuando el hero ya no se ve, y se esconde mientras están en
+  // pantalla las ciudades o el formulario de compra (ahí sobra y taparía).
+  (function barraMovil(){
+    const barra = $("barraMovil");
+    if(!barra || !("IntersectionObserver" in window)) return;
+    const enVista = new Set();
+    const todasTerminadas = () => F.fechas.every(terminada);
+    const actualizar = () => {
+      const ver = !enVista.size && !todasTerminadas();
+      barra.classList.toggle("visible", ver);
+      barra.setAttribute("aria-hidden", ver ? "false" : "true");
+      barra.querySelector("a").tabIndex = ver ? 0 : -1;
+    };
+    const io = new IntersectionObserver(entradas => {
+      entradas.forEach(en => en.isIntersecting ? enVista.add(en.target.id) : enVista.delete(en.target.id));
+      actualizar();
+    }, { rootMargin: "0px 0px -15% 0px" });
+    ["inicio", "ciudades", "entradas", "cierre"].forEach(id => $(id) && io.observe($(id)));
+  })();
+
+  // ---------- animaciones suaves al aparecer ----------
+  (function animar(){
+    const els = document.querySelectorAll("[data-anima]");
+    if(!("IntersectionObserver" in window) || matchMedia("(prefers-reduced-motion: reduce)").matches){
+      els.forEach(el => el.classList.add("visto")); return;
+    }
+    const io = new IntersectionObserver(es => es.forEach(e => {
+      if(e.isIntersecting){ e.target.classList.add("visto"); io.unobserve(e.target); }
+    }), { rootMargin: "0px 0px -8% 0px" });
+    els.forEach(el => io.observe(el));
+  })();
+
+  // ---------- medición de los botones (Google Analytics) ----------
+  document.addEventListener("click", e => {
+    const el = e.target.closest("[data-cta]");
+    if(el && typeof gtag === "function") gtag("event", "clic_cta_fiesta", { ubicacion: el.dataset.cta });
+  });
+
+  pintarOferta();
   pintar();
   cargarCupos();
 })();
