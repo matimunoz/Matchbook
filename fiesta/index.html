@@ -146,9 +146,6 @@
   @media(min-width:700px){ .exp-grid{grid-template-columns:repeat(2,1fr)} }
   @media(min-width:1000px){ .exp-grid{grid-template-columns:repeat(6,1fr)} .exp{grid-column:span 2} .exp:nth-child(4),.exp:nth-child(5){grid-column:span 3} }
   .exp{background:#FFFDF7;border:1px solid rgba(94,122,82,.22);border-radius:22px;overflow:hidden;display:flex;flex-direction:column}
-  .exp-foto{aspect-ratio:4/3;background:var(--crema-2);display:flex;overflow:hidden}
-  .exp-foto img{width:100%;height:100%;object-fit:cover;min-width:0;flex:1}
-  .exp-foto img+img{border-left:3px solid #FFFDF7}
   .exp-cuerpo{padding:22px 22px 24px}
   .exp .num{display:inline-flex;align-items:center;gap:8px;font-weight:900;font-size:.76rem;letter-spacing:.14em;color:var(--hoja);margin-bottom:8px}
   .exp .num span{font-size:1.4rem;letter-spacing:0}
@@ -477,7 +474,6 @@
     <div class="sec-head"><h2>¿Qué haremos durante la fiesta?</h2></div>
     <div class="exp-grid">
       <article class="exp" data-anima>
-        <div class="exp-foto"><picture><source type="image/webp" srcset="/fiesta/fotos/lectura.webp"><img src="/fiesta/fotos/lectura.jpg" alt="Asistentes con sus libros en una Fiesta de Lectura" width="600" height="450" loading="lazy" decoding="async"></picture></div>
         <div class="exp-cuerpo">
           <div class="num"><span aria-hidden="true">📖</span>01</div>
           <h3>40 minutos de lectura profunda.</h3>
@@ -485,10 +481,6 @@
         </div>
       </article>
       <article class="exp" data-anima>
-        <div class="exp-foto">
-          <img src="/fiesta/musicos/camila-leal-gomez.jpg" alt="Camila Leal con su violoncello" width="1200" height="800" loading="lazy" decoding="async" style="object-position:45% 30%">
-          <img src="/fiesta/musicos/joaquin-fuentes.jpg" alt="Joaquín Fuentes junto a un piano de cola" width="1200" height="675" loading="lazy" decoding="async" style="object-position:58% 40%">
-        </div>
         <div class="exp-cuerpo">
           <div class="num"><span aria-hidden="true">🎶</span>02</div>
           <h3>Una experiencia musical en vivo.</h3>
@@ -496,7 +488,6 @@
         </div>
       </article>
       <article class="exp" data-anima>
-        <div class="exp-foto"><picture><source type="image/webp" srcset="/fiesta/fotos/mesas.webp"><img src="/fiesta/fotos/mesas.jpg" alt="Mesas con personas conversando y mostrando sus libros" width="640" height="480" loading="lazy" decoding="async"></picture></div>
         <div class="exp-cuerpo">
           <div class="num"><span aria-hidden="true">💬</span>03</div>
           <h3>Conversaciones y nuevos amigos.</h3>
