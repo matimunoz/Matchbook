@@ -1,18 +1,21 @@
 /*  Matchbook · Apps Script · página /admin/inscritos
  *
  *  Es solo el agregado para la página /admin/inscritos. El resto del script
- *  no está en el repositorio. Para instalarlo:
+ *  no está en el repositorio. Usa funciones que ya están en el script:
+ *  hojaReservas, hojaHistorico, columnaDe, correoLimpio, normNombre,
+ *  fechaLegible, esFiesta y COL_CONFIRMACION. Para instalarlo:
  *
  *   1. En doGet, justo ANTES de  if (p.action === "misreservas") {
  *      pega el bloque A (las acciones "inscritos", "asistencia" y "pago").
  *   2. Al final del archivo pega las funciones del bloque B (listaInscritos,
- *      clavesHistorico, marcarCasilla y columnaCasilla).
+ *      clavesHistorico y marcarCasilla).
  *   3. Implementar → Gestionar implementaciones → editar (lápiz) →
  *      Versión: "Nueva versión" → Implementar. Así la URL /exec no cambia.
  *
  *  Si ya tenías instalada una versión anterior: borra todo lo que habías
  *  pegado (el bloque A viejo y las funciones listaInscritos, clavesHistorico,
- *  marcarAsistencia y columnaAsistencia) y pega esto en su lugar.
+ *  marcarAsistencia, columnaAsistencia y columnaCasilla) y pega esto en su
+ *  lugar.
  *
  *  La asistencia y el pago quedan en las columnas "Asistió" y "Pagado" de la
  *  hoja de reservas. El script las crea solo la primera vez que se marca a
@@ -61,8 +64,8 @@ function listaInscritos() {
   var hoja = hojaReservas(SpreadsheetApp.getActiveSpreadsheet());
   var datos = hoja.getDataRange().getValues();
   var colCompra = columnaDe(hoja, "Compra", false);
-  var colAsis = columnaCasilla(hoja, "Asistió", false);
-  var colPago = columnaCasilla(hoja, "Pagado", false);
+  var colAsis = columnaDe(hoja, "Asistió", false);
+  var colPago = columnaDe(hoja, "Pagado", false);
   var marcada = function (f, col) {
     return col ? /^(s|x|1|true|✓)/i.test(String(f[col - 1]).trim()) : false;
   };
@@ -128,7 +131,7 @@ function marcarCasilla(p, titulo, valor) {
                 correoLimpio(f[2]) === correoLimpio(p.email);
     if (!igual) return { error: "la planilla cambió: actualiza la página" };
 
-    var col = columnaCasilla(hoja, titulo, true);
+    var col = columnaDe(hoja, titulo, true);
     hoja.getRange(fila, col).setValue(valor ? "Sí" : "");
     return { ok: true };
   } finally {
@@ -136,20 +139,3 @@ function marcarCasilla(p, titulo, valor) {
   }
 }
 
-/* Número de la columna cuyo encabezado es "titulo" (sin importar tildes ni
- * mayúsculas). Si no existe y crear es true, la agrega al final de los
- * encabezados; si no, devuelve 0. */
-function columnaCasilla(hoja, titulo, crear) {
-  var limpio = function (s) {
-    return String(s || "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").trim();
-  };
-  var buscado = limpio(titulo);
-  var ultima = hoja.getLastColumn();
-  var cab = hoja.getRange(1, 1, 1, ultima).getValues()[0];
-  for (var i = 0; i < cab.length; i++) {
-    if (limpio(cab[i]) === buscado) return i + 1;
-  }
-  if (!crear) return 0;
-  hoja.getRange(1, ultima + 1).setValue(titulo);
-  return ultima + 1;
-}
