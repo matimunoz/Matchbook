@@ -146,6 +146,15 @@
   .gente tr.vino td{background:#f3f8ef}
   .gente.con-asis th:last-child,.gente.con-asis td:last-child{width:70px;text-align:center}
   .vinieron{color:var(--hoja);font-weight:800}
+  /* Pago: una casilla bajo el valor, en quienes tienen algo que pagar */
+  .pagado{display:flex;align-items:center;gap:6px;margin-top:6px;background:none;border:0;padding:2px 0;cursor:pointer;font:inherit;font-size:.8rem;font-weight:700;color:var(--tinta-suave);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .pagado .caja{width:17px;height:17px;flex:none;border:2px solid #cfc6b2;border-radius:5px;background:var(--papel);color:transparent;display:inline-flex;align-items:center;justify-content:center;font-size:.72rem;line-height:1;transition:all .15s}
+  .pagado:hover .caja{border-color:var(--hoja-clara)}
+  .pagado.on{color:var(--hoja)}
+  .pagado.on .caja{background:var(--hoja);border-color:var(--hoja);color:#fff}
+  .pagado.guardando{opacity:.55;cursor:default}
+  .pagaron{color:var(--hoja);font-weight:800}
+  .pagaron.faltan{color:#7a4c0c}
   .mas{text-align:center;margin-top:20px}
   .vacio-ses{padding:22px 28px 26px;color:var(--tinta-suave);border-top:1px solid var(--linea);font-style:italic}
 
@@ -211,6 +220,8 @@
     .gente.con-asis td:nth-child(5){grid-column:3 / -1}
     .gente.con-asis td:nth-child(6){grid-column:4;grid-row:2;width:auto}
     .asis{width:38px;height:36px;border-radius:999px;font-size:1.05rem}
+    .pagado{justify-content:flex-end;margin-top:4px;font-size:.82rem}
+    .pagado .caja{width:20px;height:20px}
     .gente tr.vino{background:#f3f8ef}
     .gente tr.vino td{background:none}
     .gente td:nth-child(2){grid-column:2;grid-row:1}
@@ -320,6 +331,8 @@
   }
   const clp = n => "$" + Number(n).toLocaleString("es-CL");
   const recaudado = gente => gente.reduce((a, p) => a + monto(p.precio), 0);
+  // Quien tiene algo que pagar: lleva casilla de "Pagó"
+  const cobra = p => monto(p.precio) > 0;
 
   // "camila rojas" o "CAMILA ROJAS" → "Camila Rojas". Si la persona ya usó
   // mayúsculas y minúsculas se respeta tal cual ("de la Fuente", "McKay").
@@ -525,8 +538,15 @@
     // En sesiones próximas, WhatsApp se abre con el recordatorio ya escrito
     const enlaceWsp = wsp ? "https://wa.me/" + wsp + (g.pasada ? "" : "?text=" + encodeURIComponent(recordatorio(p, g))) : "";
 
+    // Casilla de pago solo para quien tiene algo que pagar (no invitaciones ni gratis)
+    const pago = cobra(p)
+      ? '<button class="pagado' + (p.pagado ? ' on' : '') + (p.guardando === "pagado" ? ' guardando' : '') + '" data-pago="' + i +
+          '" data-i="' + SESIONES.indexOf(g) + '" aria-pressed="' + !!p.pagado + '" title="' +
+          (p.pagado ? 'Pagó · toca para desmarcar' : 'Marcar que pagó') + '"><span class="caja" aria-hidden="true">✓</span>Pagó</button>'
+      : '';
+
     const asis = marcaAsistencia(g)
-      ? '<td><button class="asis' + (p.asistio ? ' on' : '') + (p.guardando ? ' guardando' : '') + '" data-asis="' + i +
+      ? '<td><button class="asis' + (p.asistio ? ' on' : '') + (p.guardando === "asistio" ? ' guardando' : '') + '" data-asis="' + i +
           '" data-i="' + SESIONES.indexOf(g) + '" aria-pressed="' + !!p.asistio + '" title="' +
           (p.asistio ? 'Vino · toca para desmarcar' : 'Marcar que vino') + '">✓</button></td>'
       : '';
@@ -549,7 +569,7 @@
       '<td>' + (p.email
         ? '<a class="mail" href="mailto:' + esc(p.email) + '" title="' + esc(p.email) + '"><span class="mail-ico" aria-hidden="true">' + ICO_MAIL + '</span><span class="mail-txt">' + esc(p.email) + '</span></a>'
         : '<span class="sin-dato">—</span>') + '</td>' +
-      '<td>' + precio + '</td>' + asis +
+      '<td>' + precio + pago + '</td>' + asis +
     '</tr>';
   }
 
@@ -577,11 +597,15 @@
     const titulo = tituloSesion(g);
     const plata = recaudado(g.gente);
     const vinieron = marcaAsistencia(g) ? g.gente.filter(p => p.asistio).length : 0;
+    const deben = g.gente.filter(cobra);
+    const pagaron = deben.filter(p => p.pagado).length;
     const meta = [
       titulo && !comun ? '<span>' + (g.fiesta ? '📍 ' : '📖 ') + esc(titulo) + '</span>' : '',
       g.lugar && !g.fiesta ? '<span>📍 ' + esc(g.lugar) + '</span>' : '',
       g.moderador ? '<span>🎙️ ' + esc(g.moderador) + '</span>' : '',
       plata ? '<span class="plata" title="Recaudado en esta sesión, según la planilla">💵 ' + clp(plata) + '</span>' : '',
+      deben.length ? '<span class="pagaron' + (pagaron < deben.length ? ' faltan' : '') + '" title="Marcados como pagados, de quienes tienen algo que pagar">💳 ' +
+        pagaron + ' de ' + deben.length + ' ' + (deben.length === 1 ? 'pagó' : 'pagaron') + '</span>' : '',
       nuevos ? '<span class="nuevos-ses">✨ ' + nuevos + ' primera vez</span>' : '',
       vinieron ? '<span class="vinieron">✅ ' + vinieron + ' de ' + n + (vinieron === 1 ? ' vino' : ' vinieron') + '</span>' : ''
     ].join("");
@@ -720,8 +744,9 @@
   // ─────────── Acciones ───────────
   function csv(g){
     const celda = v => '"' + String(v == null ? "" : v).replace(/"/g, '""') + '"';
-    const cab = ["Nombre","Correo","Teléfono","Club","Libro","Fecha sesión","Lugar","Valor","Reservó","Asistió"];
+    const cab = ["Nombre","Correo","Teléfono","Club","Libro","Fecha sesión","Lugar","Valor","Pagó","Reservó","Asistió"];
     const filas = g.gente.map(p => [p.nombre, p.email, p.telefono, p.club, p.libro, p.fecha, p.lugar, p.precio,
+      cobra(p) ? (p.pagado ? "Sí" : "No") : "",
       p.marca ? new Date(p.marca).toLocaleString("es-CL") : "", p.asistio ? "Sí" : ""].map(celda).join(";"));
     const blob = new Blob(["﻿" + [cab.map(celda).join(";")].concat(filas).join("\r\n")], { type: "text/csv;charset=utf-8" });
     const a = document.createElement("a");
@@ -731,24 +756,25 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }
 
-  // Marca o desmarca al tiro y guarda en la planilla; si falla, vuelve atrás
-  async function alternarAsistencia(g, p){
+  // Marca o desmarca al tiro y guarda en la planilla; si falla, vuelve atrás.
+  // campo: "asistio" (vino) o "pagado" (pagó)
+  async function alternar(p, campo){
     if (p.guardando) return;
-    const antes = !!p.asistio;
-    p.asistio = !antes; p.guardando = true; pintar();
+    const antes = !!p[campo];
+    p[campo] = !antes; p.guardando = campo; pintar();
     try {
       const token = await netlifyIdentity.currentUser().jwt();
       const r = await fetch("/.netlify/functions/inscritos", {
         method: "POST",
         headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
-        body: JSON.stringify({ fila: p.fila, asistio: p.asistio, club: p.club, nombre: p.nombre, email: p.email })
+        body: JSON.stringify({ fila: p.fila, [campo]: p[campo], club: p.club, nombre: p.nombre, email: p.email })
       });
       let data = {};
       try { data = await r.json(); } catch (e) {}
       if (!r.ok) throw new Error(data.error || "Error " + r.status);
     } catch (e) {
-      p.asistio = antes;
-      aviso(e.message || "No se guardó la asistencia");
+      p[campo] = antes;
+      aviso(e.message || (campo === "pagado" ? "No se guardó el pago" : "No se guardó la asistencia"));
     } finally {
       p.guardando = false; pintar();
     }
@@ -768,7 +794,8 @@
     if (!b) return;
     if (b.dataset.vista) { filtro.vista = b.dataset.vista; filtro.todas = false; pintar(); return; }
     if (b.dataset.todas) { filtro.todas = true; pintar(); return; }
-    if (b.dataset.asis) { const g = SESIONES[+b.dataset.i]; alternarAsistencia(g, g.gente[+b.dataset.asis]); return; }
+    if (b.dataset.asis) { alternar(SESIONES[+b.dataset.i].gente[+b.dataset.asis], "asistio"); return; }
+    if (b.dataset.pago) { alternar(SESIONES[+b.dataset.i].gente[+b.dataset.pago], "pagado"); return; }
     if (b.dataset.acc) {
       const g = SESIONES[+b.dataset.i];
       if (b.dataset.acc === "correos") {

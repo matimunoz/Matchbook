@@ -12,9 +12,9 @@
 // en el script). Si responde sin la lista, es porque todavía no se publicó
 // la versión nueva.
 //
-// Con POST marca la asistencia de una reserva:
-//   { fila, asistio: true|false, club, nombre, email }
-// y se lo pasa al script como la acción "asistencia".
+// Con POST marca si una persona vino o si pagó:
+//   { fila, asistio: true|false, club, nombre, email }  → acción "asistencia"
+//   { fila, pagado: true|false, club, nombre, email }   → acción "pago"
 
 exports.handler = async (event, context) => {
   const json = (statusCode, body) => ({
@@ -70,27 +70,31 @@ async function marcar(event, json, base, secreto) {
   const fila = parseInt(b.fila, 10);
   if (!(fila >= 2)) return json(400, { error: "Falta la fila de la reserva." });
 
+  const esPago = "pagado" in b;
+  const accion = esPago ? "pago" : "asistencia";
   const params = new URLSearchParams({
-    action: "asistencia",
+    action: accion,
     secret: secreto,
     fila: String(fila),
-    asistio: b.asistio ? "1" : "0",
     club: String(b.club || ""),
     nombre: String(b.nombre || ""),
     email: String(b.email || "")
   });
+  if (esPago) params.set("pagado", b.pagado ? "1" : "0");
+  else params.set("asistio", b.asistio ? "1" : "0");
 
+  const sinAccion = "el Apps Script no conoce la acción " + accion + " (¿falta publicar la versión nueva?)";
   try {
     const r = await fetch(base + "?" + params.toString(), { redirect: "follow" });
     if (!r.ok) throw new Error("Apps Script respondió " + r.status);
     let data;
     try { data = JSON.parse(await r.text()); }
-    catch (e) { throw new Error("el Apps Script no conoce la acción asistencia (¿falta publicar la versión nueva?)"); }
+    catch (e) { throw new Error(sinAccion); }
     if (data.error) throw new Error(data.error);
-    if (!data.ok) throw new Error("el Apps Script no conoce la acción asistencia (¿falta publicar la versión nueva?)");
+    if (!data.ok) throw new Error(sinAccion);
     return json(200, { ok: true });
   } catch (err) {
-    console.error("asistencia:", err.message);
+    console.error(accion + ":", err.message);
     return json(502, { error: "No se guardó: " + err.message });
   }
 }
