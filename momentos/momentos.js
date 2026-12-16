@@ -334,9 +334,42 @@ Al llegar al departamento no tengo recuerdos de conversación en sí, sino que m
 
 Tras comprar, nos fuimos al cine a ver Wild Hood, la cual partió con una escena tan fuerte y tan similar a la realidad, que hasta me generó una sensación de que estuviese todo conectado. Finalmente, si bien no encontramos la película para cinco estrellas, nos hizo pasar por hartas emociones y consideramos había valido la pena ir a verla.`
   },
-  null,
-  null,
-  null,
+  {
+    emoji:   `🌳`,
+    titulo:  `Árboles, discusiones y humor`,
+    resumen: `Al menos pudimos darle la vuelta`,
+    texto:   `Un 14 de noviembre, comenzamos el día camino a plantar árboles en Valparaíso, lo cual justo se juntó con que te llegaría la regla. Aquello al parecer hizo que las cosas estuvieran más tensas, y costó que realmente pudiésemos disfrutar un panorama que si bien al inicio habías dicho que era aburrido, después si parecía gustarte. Al menos pese a todo logramos plantar un árbol en conjunto y su crecimiento podremos verlo algún día en el futuro. 
+
+Después de ello, pudiste escuchar cantar a la Caro, de quien solo me habías escuchado hablar. La verdad siempre me gusta poder mostrarte en persona a mis amigos, familiares, etc. Fue épico que su show cerrara con "El hombre que yo amo"... canción presente en nuestra playlist, la cual además considero que no es por egocéntrico, pero representa la imagen que tengo de mi mismo jajaja 
+
+Después de eso, tuvimos un par de problemas mientras estaba en el cumpleaños de mi tata, al cual no pudiste llegar porque te sentía mal y me dio mucha lata que todo terminara en discusión porque sentí habías pasado de estar en el mood de desahogo conmigo por los últimos días, a un mood más bien de desquite. 
+
+Finalmente, logramos reunirnos para ver a Juan Pablo López con tu familia, y al menos valoré mucho que me dijiste que hiciéramos las paces. En general me cuesta volver a la normalidad, sobre todo cuando hay otras personas presentes, pero hice el intento. De lo mejor de la rutina, fueron las interacciones random que hubieron del humorista con el público, como la de la chica que atropelló al ladrón. 
+
+Después, fuimos a comer y tomar con tu mamá, tu tía y la cinthia en La Virgen. Nunca había entrado y la verdad estaba bueno el local, y qué bueno que pudimos darle la vuelta a la noche compartiendo bien entre nosotros y los demás.`
+  },
+  {
+    emoji:   `🦦`,
+    titulo:  `Ladera Sur`,
+    resumen: `Nuestro primer festival y chungungos por doquier`,
+    texto:   `Un 15 de noviembre emprendimos viaje hasta Santiago, llegando hasta la última estación de la línea 1 y caminando un montón para recién llegar a destino. Tenía muchas ganas de que conocieras ese festival porque sentía que abordaba temáticas que te podrían interesar. Naturaleza, comida, música, charlas y ofertas. 
+
+Al llegar, partimos de inmediato con un almuerzo en el Fork, con una promoción que resultó ser mejor de lo esperado. Comida casera de buena calidad. Después, fuimos por unos cafecitos helados para tomar y también otros para llevar que nos regalaron. Full regaloneados. Así que fuimos a vitrinear y el personaje especial que se llevó todas las luces: el chungungo. Te compraste llaveritos, figuritas y hasta nos terminamos por comprar nuestra primera polera de pareja con aquel amistoso personaje. 
+
+Llegando ya al final del recorrido, nos fuimos hacia el MUT, donde tambien vitrineamos tanto posters como plantas y nos comimos una rica empanada de Huentelauquén. No fue tanto el ratito pero sirvió para tener un día redondito juntos por la capital.`
+  },
+  {
+    emoji:   `📘`,
+    titulo:  `Liderazgo en 100 palabras`,
+    resumen: `Primera vez que te veía entre el público`,
+    texto:   `Un 21 de noviembre, partía el día entusiasmado porque si bien había participado otras veces en exposiciones, conversatorios y otras cosas, era primera vez que entre el público ibas a estar tú escuchándome. Sentía entre nervios, entusiasmo y ganas de que ya llegara el momento. Quería hacerlo bien y que estuvieses tú presente. Afortunadamente, fue así. 
+
+Una vez comenzó el conversatorio fue como si de inmediato se me fuera cualquier nervio y solamente me sintiese con la libertad de ser yo y de responder realmente desde lo que me saliera en el momento. Si bien había ensayado cierto relato, al final este se fue modificando bastante en la práctica pues el mensaje que quise realmente dejar, era valorar lo que tenemos al lado y hacer cosas por ello. No puede ser que hablemos de impacto y de cambiar el mundo, si no somos capaces de hacer algo por nuestras parejas, nuestros amigos y nuestras familias. 
+
+De ahí en más, fue todo bacán. Compartimos con la Paulette un rato, te presenté a un par de shapers y finalmente fuimos como espectadores al club de lectura del Gonzalo. Me gustó un montón el formato y también me terminó inspirando a la pregunta que después utilizaría en Utopías de Bolsillo. 
+
+¿Dónde encuentras la utopía en la realidad? En mi caso, cuando te siento a mi lado. Hay tantos lujos en la vida pero creo que no hay ninguno mejor que la fortuna de sentir por un momento entre el silencio que uno ama y es amado mientras se entrecruzan nuestros brazos. Al despertar, al dormir, después de hacer el amor o después de apoyarnos en momentos tristes. Sentirnos juntos, realmente juntos, es una utopía.`
+  },
   null,
   null,
   null,
