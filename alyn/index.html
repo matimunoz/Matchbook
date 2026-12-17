@@ -310,6 +310,8 @@
   // ── Contador ────────────────────────────────────────────────────────
   // Misma fecha que usa la línea de tiempo; si la cambias allá, cámbiala acá.
   const POLOLEO = '2026-08-13';
+  // Salida a Rapa Nui
+  const VIAJE = '2027-01-21';
 
   (function pintarContador() {
     const [y, m, d] = POLOLEO.split('-').map(Number);
@@ -319,19 +321,19 @@
       (Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate()) - Date.UTC(y, m - 1, d)) / 86400000
     );
 
-    // Próximo mes cumplido
-    const meses = Math.max(1, (hoy.getFullYear() - y) * 12 + (hoy.getMonth() - m + 1) + (hoy.getDate() >= d ? 1 : 0));
-    const prox = new Date(y, m - 1 + meses, d);
+    // Cuenta regresiva al viaje
+    const [vy, vm, vd] = VIAJE.split('-').map(Number);
     const faltan = Math.round(
-      (Date.UTC(prox.getFullYear(), prox.getMonth(), prox.getDate())
-       - Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 86400000
+      (Date.UTC(vy, vm - 1, vd) - Date.UTC(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())) / 86400000
     );
 
-    const texto = faltan === 0
-      ? `Hoy cumplen <b>${meses} meses</b> 🎉`
-      : faltan === 1
-        ? `Mañana cumplen <b>${meses} meses</b>`
-        : `Faltan <b>${faltan} días</b> para los ${meses} meses`;
+    const texto = faltan < 0
+      ? `Qué bonito fue <b>Rapa Nui</b> 🌺`
+      : faltan === 0
+        ? `Hoy nos vamos a <b>Rapa Nui</b> 🌺`
+        : faltan === 1
+          ? `Mañana nos vamos a <b>Rapa Nui</b>`
+          : `Faltan <b>${faltan} días</b> para Rapa Nui`;
 
     document.getElementById('contador').innerHTML = `
       <span class="c-dias">
