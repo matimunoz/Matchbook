@@ -99,7 +99,7 @@ const TECNICA = {
     video: 'seated calf raise técnica',
   },
   'belt-squat': {
-    fotos: false,
+    fotos: true,
     claves: [
       'El cinturón bien ajustado a la cadera, no a la cintura.',
       'Pies al ancho de los hombros y puntas un poco hacia afuera.',
@@ -269,7 +269,7 @@ const TECNICA = {
     video: 'elevaciones laterales técnica',
   },
   'gripper': {
-    fotos: false,
+    fotos: true,
     claves: [
       'Siéntate derecho y toma las manillas con toda la mano.',
       'Cierra apretando fuerte hasta el final del recorrido.',
