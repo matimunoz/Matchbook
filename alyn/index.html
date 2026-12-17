@@ -328,12 +328,16 @@
     );
 
     const texto = faltan < 0
-      ? `Qué bonito fue <b>Rapa Nui</b> 🌺`
+      ? `Qué bonito fue <b>Rapa Nui</b> 🗿🌺🌊`
       : faltan === 0
-        ? `Hoy nos vamos a <b>Rapa Nui</b> 🌺`
+        ? `¡Hoy volamos a <b>Rapa Nui</b>! ✈️🗿🌺`
         : faltan === 1
-          ? `Mañana nos vamos a <b>Rapa Nui</b>`
-          : `Faltan <b>${faltan} días</b> para Rapa Nui`;
+          ? `¡Mañana volamos a <b>Rapa Nui</b>! ✈️🌺🗿`
+          : faltan <= 7
+            ? `¡Solo <b>${faltan} días</b> para <b>Rapa Nui</b>! 🧳✈️🗿`
+            : faltan <= 30
+              ? `Faltan <b>${faltan} días</b> para <b>Rapa Nui</b> 🌺🗿🌴`
+              : `Faltan <b>${faltan} días</b> para <b>Rapa Nui</b> 🗿🌊🌺`;
 
     document.getElementById('contador').innerHTML = `
       <span class="c-dias">
