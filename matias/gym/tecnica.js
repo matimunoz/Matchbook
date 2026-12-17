@@ -57,6 +57,19 @@ const TECNICA = {
     ],
     video: 'hip abduction machine técnica',
   },
+  'hip-adduction': {
+    fotos: true,
+    claves: [
+      'Espalda apoyada en el respaldo y tómate de las manillas.',
+      'Cierra las piernas apretando con la parte de adentro de los muslos.',
+      'Aguanta un segundo con las piernas juntas y abre lento.',
+    ],
+    errores: [
+      'Abrir más de lo cómodo al inicio: tira la ingle.',
+      'Soltar el peso de golpe al abrir.',
+    ],
+    video: 'hip adduction machine técnica',
+  },
   'elevacion-talon': {
     fotos: true,
     claves: [
@@ -171,6 +184,60 @@ const TECNICA = {
     ],
     video: 'low row machine técnica',
   },
+  'press-plano-smith': {
+    fotos: true,
+    claves: [
+      'Banco plano centrado bajo la barra: que baje a la altura del pecho, a la línea de los pezones.',
+      'Escápulas juntas y hacia abajo, pies firmes en el suelo.',
+      'Baja controlado hasta rozar el pecho, con los codos a unos 45° del cuerpo.',
+      'Empuja sin bloquear los codos arriba.',
+    ],
+    errores: [
+      'Abrir los codos a 90°, que carga el hombro.',
+      'Rebotar la barra en el pecho.',
+    ],
+    video: 'press banca en máquina smith técnica',
+  },
+  'press-inclinado-smith': {
+    fotos: true,
+    claves: [
+      'Banco a unos 30°; la barra baja a la parte alta del pecho, bajo las clavículas.',
+      'Escápulas juntas y el pecho arriba durante toda la serie.',
+      'Baja lento y empuja sin bloquear los codos.',
+    ],
+    errores: [
+      'Inclinar demasiado el banco: pasa a ser un press de hombro.',
+      'Despegar el trasero del banco para empujar.',
+    ],
+    video: 'press inclinado smith técnica',
+  },
+  'curl-martillo': {
+    fotos: true,
+    claves: [
+      'Palmas mirándose entre sí durante todo el movimiento.',
+      'Codos pegados al cuerpo; solo se mueve el antebrazo.',
+      'Sube hasta que el antebrazo quede casi vertical y baja lento.',
+    ],
+    errores: [
+      'Balancear el cuerpo para subir el peso.',
+      'Adelantar los codos al subir.',
+    ],
+    video: 'curl martillo técnica',
+  },
+  'extension-katana': {
+    fotos: true,
+    claves: [
+      'Polea a la altura del pecho o más abajo, de lado; tomas el cable con la mano del lado contrario.',
+      'Parte con la mano cerca del hombro contrario y el codo apuntando hacia adelante.',
+      'Estira el brazo en diagonal hacia arriba y afuera, como desenvainando una espada.',
+      'Vuelve lento; el codo se queda en su sitio, solo se mueve el antebrazo.',
+    ],
+    errores: [
+      'Mover el hombro y el tronco en vez del codo.',
+      'Hacer el recorrido corto por usar demasiado peso.',
+    ],
+    video: 'katana triceps extension cable',
+  },
   'incline-press': {
     fotos: true,
     claves: [
@@ -254,6 +321,33 @@ const TECNICA = {
       'Bajar solo hasta la mitad.',
     ],
     video: 'shoulder press machine técnica',
+  },
+  'vuelos-posterior-polea': {
+    fotos: true,
+    claves: [
+      'Poleas a la altura de los hombros; cruza los cables y toma cada uno con la mano contraria.',
+      'Brazos casi estirados, con una leve flexión fija en el codo.',
+      'Abre los brazos hacia atrás apretando la parte trasera del hombro, sin juntar los omóplatos de más.',
+      'Vuelve lento hasta que las manos se crucen.',
+    ],
+    errores: [
+      'Tirar con la espalda en vez del hombro.',
+      'Doblar y estirar los codos durante el movimiento.',
+    ],
+    video: 'reverse fly polea deltoide posterior',
+  },
+  'shoulder-press-mancuernas': {
+    fotos: true,
+    claves: [
+      'Sentado con respaldo; mancuernas a la altura de los hombros, palmas hacia adelante.',
+      'Empuja hacia arriba hasta casi juntar las mancuernas, sin bloquear los codos.',
+      'Baja lento hasta que las mancuernas queden a la altura de las orejas.',
+    ],
+    errores: [
+      'Arquear la espalda baja para empujar.',
+      'Bajar solo hasta la mitad.',
+    ],
+    video: 'press de hombros con mancuernas sentado técnica',
   },
   'wrist-curl': {
     fotos: true,

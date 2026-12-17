@@ -762,6 +762,13 @@ function todasRutinas(conArchivadas = false) {
       pos: previa ? previa.pos : 100 + i,
     });
   });
+  // Las de programas anteriores quedan archivadas aunque la hoja diga otra
+  // cosa: siguen sirviendo para el historial, pero ya no rotan.
+  RUTINAS_ANTERIORES.forEach((r, i) => {
+    const fila = mapa.get(r.id);
+    mapa.set(r.id, { ...r, ...(fila || {}), ejercicios: fila ? fila.ejercicios : r.ejercicios.map(x => ({ ...x })),
+      orden: '', archivada: true, base: true, pos: 200 + i });
+  });
   return [...mapa.values()].filter(r => conArchivadas || !r.archivada).sort((a, b) => a.pos - b.pos);
 }
 function oficiales() { return todasRutinas().filter(r => r.orden).sort((a, b) => a.orden - b.orden); }
@@ -953,7 +960,7 @@ function guardarLibre() {
   const detalle = document.getElementById('liNota').value.trim();
   const hora = fecha === isoLocal() ? horaHM() : '';
   cambiar({ tabla: 'Sesiones', accion: 'poner', obj: {
-    id: uid('s'), fecha, programa: '', dia: LIBRE, inicio: hora, fin: hora || '—', minutos: libre.min || '',
+    id: uid('s'), fecha, programa: PROGRAMA, dia: LIBRE, inicio: hora, fin: hora || '—', minutos: libre.min || '',
     calentamiento: '', nota: [libre.tipo, detalle].filter(Boolean).join(' · ') } });
   cerrarHoja();
   avisar(fecha === isoLocal() ? '💪 Entrenamiento libre anotado' : `💪 Anotado el ${fechaCorta(fecha)}`);
@@ -1812,7 +1819,7 @@ function archivarSup(id) {
 // ── Sesión ───────────────────────────────────────────────────────────
 function empezar(rutinaId) {
   const ahora = new Date();
-  const s = { id: uid('s'), fecha: isoLocal(ahora), programa: '', dia: rutinaId,
+  const s = { id: uid('s'), fecha: isoLocal(ahora), programa: PROGRAMA, dia: rutinaId,
               inicio: horaHM(ahora), fin: '', minutos: '', calentamiento: '', nota: '' };
   activa = { id: s.id, inicioMs: ahora.getTime() };
   borradores = {}; extras = {}; recordsHoy = {}; abiertos = new Set();
@@ -2000,7 +2007,7 @@ function marcar(ejId, n) {
   const v = leerFila(ejId, n);
   const record = recordDe(e, v.peso, v.reps, seriesAntes(ejId, e.unidad, s.id));
   cambiar({ tabla: 'Series', accion: 'poner', obj: {
-    id: uid('r'), sesion: s.id, fecha: s.fecha, programa: '', dia: s.dia,
+    id: uid('r'), sesion: s.id, fecha: s.fecha, programa: PROGRAMA, dia: s.dia,
     ejercicio: ejId, nombre: e.nombre, serie: n, peso: v.peso, unidad: e.unidad, reps: v.reps,
     hora: horaHM() } });
   delete borradores[ejId + '#' + n];

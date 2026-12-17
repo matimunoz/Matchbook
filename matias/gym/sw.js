@@ -4,7 +4,7 @@
    se queda colgada) o no hay conexión, usa la última copia guardada, y la
    respuesta de la red, si llega, igual actualiza la copia para la próxima.
    Las llamadas a la hoja (script.google.com) no pasan por acá. */
-const CACHE = 'gym-v3';
+const CACHE = 'gym-v4';
 const ESPERA = 3000;
 const ARCHIVOS = ['/matias/gym/', '/matias/gym/ejercicios.js', '/matias/gym/rutinas.js', '/matias/gym/tecnica.js',
                   '/matias/gym/suplementos.js', '/matias/gym/manifest.json'];
