@@ -12,3 +12,9 @@ node_modules/
 # Script utilitario para generar la imagen de compartir
 generate-og.ps1
 Resultados y resumen marca gráfica Matchbook.pdf
+
+# Material de trabajo que no se usa en el sitio (quedan solo en este computador)
+Matchbook.zip
+Listado Libros Club de Lecturas.xlsx
+01_03/
+¿Qué es Matchbook/

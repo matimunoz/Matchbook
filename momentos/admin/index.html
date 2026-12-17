@@ -181,8 +181,8 @@
   <div id="setupScreen">
     <div class="card setup-card">
       <h2>🌿 Admin · 100 Momentos</h2>
-      <p>Para guardar cambios directamente en el sitio, necesitás un <strong>GitHub Personal Access Token</strong> con permiso de escritura en el repositorio.</p>
-      <p><a href="https://github.com/settings/tokens/new?scopes=repo&description=100%20Momentos%20Admin" target="_blank">→ Crear token en GitHub</a> (marcar scope <strong>repo</strong>)</p>
+      <p>Para guardar cambios directamente en el sitio, necesitás un <strong>token fine-grained de GitHub</strong> limitado a este repositorio.</p>
+      <p><a href="https://github.com/settings/personal-access-tokens/new" target="_blank">→ Crear token en GitHub</a> (Repository access: <strong>Only select repositories</strong> → Matchbook · Permissions: <strong>Contents → Read and write</strong>)</p>
       <div class="field" style="margin-top:20px">
         <label>GitHub Token</label>
         <input type="password" id="tokenInput" placeholder="ghp_xxxxxxxxxxxx" />
