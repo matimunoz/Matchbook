@@ -66,6 +66,26 @@
   .c-sep { width: 1px; align-self: stretch; background: rgba(255,255,255,.22); }
   .c-prox { flex: 1; min-width: 0; font-size: .8rem; line-height: 1.5; opacity: .92; }
   .c-prox b { font-weight: 600; }
+  .c-prox { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .c-hint { display: block; margin-top: 4px; font-size: .68rem; opacity: .75; }
+  .c-hint i { font-style: normal; display: inline-block; transition: transform .25s; }
+  .c-prox[aria-expanded="true"] .c-hint i { transform: rotate(180deg); }
+
+  /* ── Datos de Rapa Nui ── */
+  .rn-datos {
+    background: var(--card); border-radius: var(--r); box-shadow: var(--shadow);
+    margin: -6px 0 18px; padding: 0 20px; overflow: hidden;
+    max-height: 0; opacity: 0; transition: max-height .4s ease, opacity .3s, padding .3s;
+  }
+  .rn-datos.abierto { max-height: 1600px; opacity: 1; padding: 18px 20px 6px; }
+  .rn-datos h2 {
+    font-family: Georgia, 'Times New Roman', serif; font-weight: normal;
+    font-size: 1.1rem; color: var(--g1); margin-bottom: 12px;
+  }
+  .rn-dato { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid var(--g5); font-size: .84rem; line-height: 1.5; color: var(--t2); }
+  .rn-dato:first-of-type { border-top: 0; }
+  .rn-emoji { font-size: 1.4rem; flex-shrink: 0; width: 1.8rem; text-align: center; }
+  .rn-dato b { color: var(--t1); font-weight: 600; }
 
   /* ── Tarjetas ── */
   .grid { display: flex; flex-direction: column; gap: 12px; }
@@ -172,6 +192,7 @@
   </header>
 
   <div class="contador" id="contador"></div>
+  <div class="rn-datos" id="rn-datos" aria-hidden="true"></div>
 
   <div class="grid">
 
@@ -345,7 +366,44 @@
         <span class="c-lab">días juntos</span>
       </span>
       <span class="c-sep"></span>
-      <span class="c-prox">${texto}</span>`;
+      <span class="c-prox" id="c-prox" role="button" tabindex="0" aria-expanded="false" aria-controls="rn-datos">
+        ${texto}
+        <span class="c-hint">Toca para ver datos curiosos <i>▾</i></span>
+      </span>`;
+
+    // ── Datos curiosos de Rapa Nui ──
+    const DATOS = [
+      ['🗿', '<b>Casi 900 moai</b> hay en la isla. Unos 400 siguen en la cantera de Rano Raraku, a medio terminar, mirando hacia todos lados.'],
+      ['🌎', 'Es una de las islas habitadas más <b>aisladas del mundo</b>: ~3.700 km del continente y ~2.000 km de la isla vecina más cercana, Pitcairn.'],
+      ['🧭', 'Su nombre antiguo es <b>Te Pito o Te Henua</b>: “el ombligo del mundo”.'],
+      ['🐣', 'Se llama Isla de Pascua porque el holandés Roggeveen llegó un <b>Domingo de Pascua de 1722</b>.'],
+      ['🎩', 'Algunos moai llevan un <b>pukao</b>, un “moño” de roca volcánica roja que sacaban de otra cantera, Puna Pau.'],
+      ['👀', 'Los moai tienen <b>cuerpo</b>: los que se ven solo con cabeza están enterrados hasta los hombros.'],
+      ['🌅', 'En <b>Ahu Tongariki</b> hay 15 moai alineados. Es el mejor lugar para ver amanecer: el sol sale justo detrás de ellos.'],
+      ['🐦', 'En <b>Orongo</b> se hacía la competencia del Hombre Pájaro: había que nadar hasta un islote y volver con el primer huevo de manutara.'],
+      ['✍️', 'Tenían su propia escritura, el <b>rongorongo</b>, y nadie ha logrado descifrarla.'],
+      ['🌋', 'La isla tiene forma de triángulo y nació de <b>tres volcanes</b>: Rano Kau, Poike y Maunga Terevaka.'],
+      ['🏖️', '<b>Anakena</b> es la playa de arena blanca con palmeras donde, según la tradición, desembarcó el primer rey, Hotu Matu’a.'],
+      ['💧', 'No tiene ríos: el agua dulce sale de lluvia y de <b>lagunas en los cráteres</b>.'],
+      ['🌺', 'En febrero se celebra la <b>Tapati Rapa Nui</b>, con competencias, danza, canto y pintura corporal.'],
+      ['🏛️', 'Todo el Parque Nacional Rapa Nui es <b>Patrimonio de la Humanidad</b> (UNESCO) desde 1995.'],
+      ['🗣️', 'Se habla rapa nui, una lengua polinesia. <b>Iorana</b> es hola y <b>maururu</b>, gracias.']
+    ];
+    const panel = document.getElementById('rn-datos');
+    panel.innerHTML = `<h2>Rapa Nui, en datos 🗿</h2>` +
+      DATOS.map(([e, t]) => `<div class="rn-dato"><span class="rn-emoji">${e}</span><span>${t}</span></div>`).join('');
+    const btn = document.getElementById('c-prox');
+    const alternar = () => {
+      const abrir = !panel.classList.contains('abierto');
+      panel.classList.toggle('abierto', abrir);
+      panel.setAttribute('aria-hidden', String(!abrir));
+      btn.setAttribute('aria-expanded', String(abrir));
+      if (abrir) panel.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    };
+    btn.addEventListener('click', alternar);
+    btn.addEventListener('keydown', e => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); alternar(); }
+    });
   })();
 
   // El aviso no se muestra si ya la abrió desde la pantalla de inicio,
