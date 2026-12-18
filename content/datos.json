@@ -69,7 +69,7 @@
       "precio": 10000,
       "sesiones": [
         {
-          "cuposTotal": 45,
+          "cuposTotal": 10,
           "fecha": "Martes 26 de enero, 19:00 | Santiago",
           "lugar": "Between Coffee & Bar",
           "moderador": {
