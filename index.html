@@ -1058,6 +1058,7 @@
         </div>
       </div>
       <div class="pago-nota" id="pagoNota">💳 Al continuar serás dirigido al checkout seguro de Mercado Pago (crédito, débito o saldo). Tu silla queda confirmada al completar el pago.</div>
+      <p class="pd-err" id="reservaErr" role="alert" style="margin-bottom:10px" hidden>No pudimos guardar tu reserva, así que tu silla todavía no está apartada. Intenta de nuevo en un momento o escríbenos a <a href="mailto:contacto@matchbook.cl">contacto@matchbook.cl</a>.</p>
       <button class="btn btn-sol" id="btnSubmit" onclick="submitReserva()">Continuar al pago →</button>
       <p class="aviso-privacidad">Usamos tus datos solo para tu reserva. Lee nuestra
         <a href="/privacidad" target="_blank" rel="noopener">política de privacidad</a>.</p>
@@ -1645,6 +1646,7 @@
     activeModalClubId = id;
     fillSesionCards(id);
     reiniciarInvita();
+    document.getElementById("reservaErr").hidden = true;
     formView.style.display="block";confirmView.style.display="none";
     overlay.classList.add("open");document.body.style.overflow="hidden";
     autocompletarDatos();
@@ -1735,8 +1737,18 @@
     btn.textContent = INVITACION ? "Confirmar mi silla →" : "Continuar al pago →";
   }
 
-  // true / false según el Apps Script; null si no alcanzó a responder.
-  function validarCodigo(codigo){
+  // true / false según el Apps Script; null si no se pudo saber. Si el
+  // navegador no llega a Google, se pregunta por la función de Netlify.
+  async function validarCodigo(codigo){
+    const directo = await validarCodigoDirecto(codigo);
+    if(directo !== null) return directo;
+    try {
+      const d = await pedirJSON(RESERVAR_URL + "?codigo=" + encodeURIComponent(codigo), {}, 20000);
+      return typeof d.valido === "boolean" ? d.valido : null;
+    } catch(e){ console.warn("Código, respaldo:", e); return null; }
+  }
+
+  function validarCodigoDirecto(codigo){
     return new Promise(resolve=>{
       const cb = "mbCod_" + Math.random().toString(36).slice(2);
       const sc = document.createElement("script");
@@ -1769,7 +1781,7 @@
 
     if(ok === null){ fallar("No pudimos verificar el código ahora. Intenta de nuevo."); return; }
     if(!ok){
-      fallar("Ese código no es válido o ya no está activo. Si prefieres pagar, desmarca la casilla.");
+      fallar("Ese código no es válido o ya no está activo. Si tienes más de uno, escribe solo uno. Si prefieres pagar, desmarca la casilla.");
       input.select();
       return;
     }
@@ -1794,7 +1806,50 @@
     document.getElementById("f-codigo").classList.remove("invalid");
   });
 
+  // ---------- Envío de la reserva ----------
+  const RESERVAR_URL = "/.netlify/functions/reservar";
+
+  async function pedirJSON(url, opciones, ms){
+    const corte = new AbortController();
+    const reloj = setTimeout(()=>corte.abort(), ms);
+    try {
+      const r = await fetch(url, Object.assign({signal:corte.signal}, opciones));
+      if(!r.ok) throw new Error("respondió " + r.status);
+      return await r.json();
+    } finally { clearTimeout(reloj); }
+  }
+
+  // Después de un intento sin respuesta clara, los siguientes van solo por la
+  // función, que revisa si la fila ya quedó escrita antes de repetirla.
+  let ENVIO_DUDOSO = false;
+
+  // true solo si la planilla confirmó la fila. Va como text/plain porque con
+  // application/json el navegador haría una consulta previa que Apps Script no
+  // responde; y sin "no-cors", que impide leer si la reserva se guardó.
+  async function enviarReserva(datos){
+    const body = JSON.stringify(datos);
+    if(!ENVIO_DUDOSO){
+      try {
+        // El script puede esperar su turno hasta 30 segundos
+        const d = await pedirJSON(APPS_SCRIPT_URL, {
+          method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body
+        }, 40000);
+        if(d.ok === true) return true;
+        console.warn("Reserva rechazada:", d);
+      } catch(e){ console.warn("Reserva, envío directo:", e); }
+      ENVIO_DUDOSO = true;
+    }
+    try {
+      const d = await pedirJSON(RESERVAR_URL, {
+        method:"POST", headers:{"Content-Type":"application/json"}, body
+      }, 40000);
+      if(d.ok === true){ ENVIO_DUDOSO = false; return true; }
+    } catch(e){ console.warn("Reserva, respaldo:", e); }
+    return false;
+  }
+
   async function submitReserva(){
+    document.getElementById("reservaErr").hidden = true;
     // Si escribieron un código y no alcanzaron a apretar "Aplicar", se aplica
     // acá. Nadie debería terminar pagando por no haber visto ese botón.
     if(!INVITACION && document.getElementById("inCodigo").value.trim()){
@@ -1814,15 +1869,14 @@
     btn.disabled=true;btn.innerHTML='<span class="spinner"></span>&nbsp; Apartando…';
     const {c,s}=findSesion(club);
     const code="MB-"+Math.random().toString(36).slice(2,7).toUpperCase();
-    try {
-      await fetch(APPS_SCRIPT_URL,{
-        method:"POST",
-        mode:"no-cors",
-        headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({nombre,email,telefono:fono,club:c.club,libro:c.titulo,fecha:s.fecha,lugar:s.lugar,codigo:code,
-                             precio: INVITACION ? ("INVITACIÓN · " + INVITACION) : clp(c.precio)})
-      });
-    } catch(e){ console.warn("Formspree:",e) }
+    const guardada = await enviarReserva({nombre,email,telefono:fono,club:c.club,libro:c.titulo,fecha:s.fecha,lugar:s.lugar,codigo:code,
+                             precio: INVITACION ? ("INVITACIÓN · " + INVITACION) : clp(c.precio)});
+    // Sin confirmación de la planilla no se promete la silla ni se cobra.
+    if(!guardada){
+      btn.disabled=false;pintarModoPago();
+      document.getElementById("reservaErr").hidden = false;
+      return;
+    }
     s.cuposTomados++;renderClubs();
     confirmDetail.textContent=`${nombre.split(" ")[0]}, apartamos tu silla en ${c.club} para "${c.titulo}" (${fechaVisible(s.fecha)}).`;
 
