@@ -1,14 +1,17 @@
 // Vía de respaldo para reservar cuando el navegador no logra hablar directo
 // con el Apps Script (red que bloquea script.google.com, extensiones, un
-// error pasajero de Google). index.html la usa solo si el envío directo falla.
+// error pasajero de Google). index.html y fiesta/ la usan solo si el envío
+// directo falla.
 //
 //   GET  ?codigo=XXX   → { valido: true|false }
 //   POST { nombre, email, telefono, club, libro, fecha, lugar, codigo, precio }
+//        (las entradas de fiesta agregan compra, cantidad, total y pago)
 //                      → { ok: true } solo si la fila quedó en la planilla
 //
 // Variables de entorno: las mismas de mis-reservas.js
 
 const CAMPOS = ["nombre", "email", "telefono", "club", "libro", "fecha", "lugar", "codigo", "precio"];
+const CAMPOS_FIESTA = ["compra", "cantidad", "total", "pago"];
 const RECIENTE = 15 * 60000;
 const igual = (a, b) => String(a || "").trim().toLowerCase() === String(b || "").trim().toLowerCase();
 
@@ -35,6 +38,8 @@ async function yaAnotada(base, secreto, d) {
     return (inscritos || []).some(i =>
       igual(i.email, d.email) && igual(i.nombre, d.nombre) &&
       igual(i.club, d.club) && igual(i.fecha, d.fecha) &&
+      // "Entrada General (1 de 3)" y "(2 de 3)" son filas distintas
+      igual(i.libro, d.libro) && (!d.compra || !i.compra || igual(i.compra, d.compra)) &&
       Date.now() - Date.parse(i.marca) < RECIENTE);
   } catch (e) {
     // Ante la duda se escribe: una fila repetida se borra, una perdida no se ve.
@@ -63,6 +68,7 @@ exports.handler = async (event) => {
     try { b = JSON.parse(event.body || "{}") || {}; } catch (e) { return json(400, { error: "Datos inválidos." }); }
     const d = {};
     CAMPOS.forEach(c => { d[c] = String(b[c] == null ? "" : b[c]).slice(0, 300); });
+    if (b.compra) CAMPOS_FIESTA.forEach(c => { d[c] = String(b[c] == null ? "" : b[c]).slice(0, 300); });
     if (!d.nombre.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email) || !d.club.trim() || !d.fecha.trim()) {
       return json(400, { error: "Faltan datos de la reserva." });
     }

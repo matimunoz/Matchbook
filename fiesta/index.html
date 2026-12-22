@@ -1140,6 +1140,53 @@
     }
   }
 
+  // ---------- envío ----------
+  // Igual que en la home: se lee la respuesta de la planilla y, si el navegador
+  // no llega a Google, se intenta por la función de Netlify.
+  const RESERVAR_URL = "/.netlify/functions/reservar";
+
+  async function pedirJSON(url, opciones, ms){
+    const corte = new AbortController();
+    const reloj = setTimeout(() => corte.abort(), ms);
+    try{
+      const r = await fetch(url, Object.assign({signal: corte.signal}, opciones));
+      if(!r.ok) throw new Error("respondió " + r.status);
+      return await r.json();
+    }finally{ clearTimeout(reloj); }
+  }
+
+  // Tras un intento sin respuesta clara, los siguientes van solo por la función,
+  // que revisa si la fila ya quedó escrita antes de repetirla.
+  let ENVIO_DUDOSO = false;
+
+  // true solo si la planilla confirmó la fila. Va como text/plain porque con
+  // application/json habría una consulta previa que Apps Script no responde.
+  async function enviarEntrada(datos){
+    const body = JSON.stringify(datos);
+    if(!ENVIO_DUDOSO){
+      try{
+        // El script puede esperar su turno hasta 30 segundos
+        const d = await pedirJSON(APPS_SCRIPT_URL, {
+          method:"POST", headers:{"Content-Type":"text/plain;charset=utf-8"}, body
+        }, 40000);
+        if(d.ok === true) return true;
+        console.warn("Entrada rechazada:", d);
+      }catch(e){ console.warn("Entrada, envío directo:", e); }
+      ENVIO_DUDOSO = true;
+    }
+    try{
+      const d = await pedirJSON(RESERVAR_URL, {
+        method:"POST", headers:{"Content-Type":"application/json"}, body
+      }, 40000);
+      if(d.ok === true){ ENVIO_DUDOSO = false; return true; }
+    }catch(e){ console.warn("Entrada, respaldo:", e); }
+    return false;
+  }
+
+  // Compra que quedó a medias: al reintentar sigue con el mismo código y desde
+  // la entrada que faltó, sin repetir las que ya se guardaron.
+  let PENDIENTE = null;
+
   // ---------- compra ----------
   const CARGA = Date.now();
   $("formEntrada").addEventListener("submit", async e => {
@@ -1169,42 +1216,48 @@
     const f = sel;
     if(!tramoDe(f) || terminada(f)) { pintar(); return; }
     const invitado = INVITACION;
-    const lista = entradasDe(f, invitado ? 1 : cantidad);
+    const quien = JSON.stringify([nombre, email, f.id, invitado, invitado ? 1 : cantidad]);
+    const previa = PENDIENTE && PENDIENTE.quien === quien ? PENDIENTE : null;
+    const lista = previa ? previa.lista : entradasDe(f, invitado ? 1 : cantidad);
     if(!lista.length) { pintar(); return; }
     const n = lista.length;
     const total = invitado ? 0 : lista.reduce((s, t) => s + t.precio, 0);
 
     const btn = $("btnComprar");
     btn.disabled = true; btn.textContent = n > 1 ? "Apartando tus entradas…" : "Apartando tu entrada…";
-    const codigo = "MB-" + Math.random().toString(36).slice(2,7).toUpperCase();
+    const codigo = previa ? previa.codigo : "MB-" + Math.random().toString(36).slice(2,7).toUpperCase();
 
     // Una fila por entrada en el Sheet: así el conteo de cupos funciona igual
     // que con las sillas. Todas con el mismo código y "1 de 3", "2 de 3"…
     if(!bot){
-      for(let i = 0; i < n; i++){
+      for(let i = previa ? previa.guardadas : 0; i < n; i++){
         const t = lista[i];
-        try{
-          await fetch(APPS_SCRIPT_URL, {
-            method:"POST", mode:"no-cors",
-            headers:{"Content-Type":"application/json"},
-            body: JSON.stringify({
-              nombre, email, telefono: fono,
-              club: F.nombre,
-              libro: invitado ? "Entrada con invitación" : "Entrada " + t.nombre + (n > 1 ? ` (${i+1} de ${n})` : ""),
-              fecha: fechaSheet(f),
-              lugar: f.lugar + ", " + f.ciudad,
-              codigo: n > 1 ? `${codigo}-${i+1}` : codigo,
-              precio: invitado ? "INVITACIÓN · " + invitado : clp(t.precio),
-              // Datos de la compra completa: el Apps Script junta las filas
-              // por "compra" y manda un solo correo, con el link de pago del total.
-              compra: codigo,
-              cantidad: n,
-              total,
-              pago: invitado ? "" : linkTotal(total)
-            })
-          });
-        }catch(e){ console.warn("Entrada:", e); }
+        const guardada = await enviarEntrada({
+          nombre, email, telefono: fono,
+          club: F.nombre,
+          libro: invitado ? "Entrada con invitación" : "Entrada " + t.nombre + (n > 1 ? ` (${i+1} de ${n})` : ""),
+          fecha: fechaSheet(f),
+          lugar: f.lugar + ", " + f.ciudad,
+          codigo: n > 1 ? `${codigo}-${i+1}` : codigo,
+          precio: invitado ? "INVITACIÓN · " + invitado : clp(t.precio),
+          // Datos de la compra completa: el Apps Script junta las filas
+          // por "compra" y manda un solo correo, con el link de pago del total.
+          compra: codigo,
+          cantidad: n,
+          total,
+          pago: invitado ? "" : linkTotal(total)
+        });
+        // Sin confirmación de la planilla no se promete la entrada ni se cobra.
+        if(!guardada){
+          PENDIENTE = {quien, codigo, lista, guardadas: i};
+          pintar();
+          btn.disabled = false;
+          mal(n > 1 ? "No pudimos guardar todas tus entradas. Aprieta de nuevo el botón para completar la compra, o escríbenos a contacto@matchbook.cl."
+                    : "No pudimos guardar tu entrada, así que todavía no está apartada. Intenta de nuevo en un momento o escríbenos a contacto@matchbook.cl.");
+          return;
+        }
       }
+      PENDIENTE = null;
       if(typeof gtag === "function") gtag("event","compra_entrada_fiesta",{ciudad:f.ciudad,cantidad:n,value:total,currency:"CLP",invitacion:!!invitado});
       guardarEnCuenta(nombre, fono);
     }
@@ -1257,7 +1310,16 @@
   // lo leería en el código fuente). Se le pregunta al Apps Script si es válido.
   let INVITACION = null;   // el código ya validado, o null si se paga normal
 
-  function validarCodigo(codigo){
+  async function validarCodigo(codigo){
+    const directo = await validarCodigoDirecto(codigo);
+    if(directo !== null) return directo;
+    try{
+      const d = await pedirJSON(RESERVAR_URL + "?codigo=" + encodeURIComponent(codigo), {}, 20000);
+      return typeof d.valido === "boolean" ? d.valido : null;
+    }catch(e){ console.warn("Código, respaldo:", e); return null; }
+  }
+
+  function validarCodigoDirecto(codigo){
     return new Promise(resolve => {
       const cb = "mbCod_" + Math.random().toString(36).slice(2);
       const sc = document.createElement("script");
@@ -1281,7 +1343,7 @@
     const ok = await validarCodigo(codigo);
     btn.disabled = false; btn.textContent = "Aplicar";
     if(ok === null){ err.textContent = "No pudimos verificar el código ahora. Intenta de nuevo."; return; }
-    if(!ok){ err.textContent = "Ese código no es válido o ya no está activo. Si prefieres pagar, desmarca la casilla."; input.select(); return; }
+    if(!ok){ err.textContent = "Ese código no es válido o ya no está activo. Si tienes más de uno, escribe solo uno. Si prefieres pagar, desmarca la casilla."; input.select(); return; }
     // Normalizado, para que en la planilla quede siempre escrito igual
     INVITACION = codigo.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
     $("invitaCual").textContent = INVITACION;
