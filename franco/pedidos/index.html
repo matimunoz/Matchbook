@@ -59,8 +59,8 @@
     if ($('error').textContent) return;
     // orden/index.html lee este formato al pegar: si cambia acá, cambiarlo allá
     const dia = fechaLarga(iso);
-    const texto = ['🥖 *¡Hola Franco! Quiero pedir pan*', '',
-      '👤 ' + nombre, '📅 ' + dia[0].toUpperCase() + dia.slice(1), '',
+    const texto = ['🥖 *¡Hola Franco! Quiero pedir:*', '',
+      nombre, dia[0].toUpperCase() + dia.slice(1), '',
       '🛒 *Mi pedido*',
       ...items.map(x => '• ' + x.cant + ' × ' + x.nombre + ': ' + plata(x.precio * x.cant)), '',
       '💰 *Total: ' + plata(totalItems(items)) + '*'].join('\n');

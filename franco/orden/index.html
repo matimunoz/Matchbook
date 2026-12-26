@@ -222,13 +222,14 @@
       .sort((a, b) => Math.abs(a - hoy) - Math.abs(b - hoy))[0]);
   }
 
-  // Lee el mensaje que arma pedidos/index.html. También el primer formato, que
-  // decía "PEDIDO DE PAN", "Nombre:" y "2 x Pan a $500" (precio por unidad).
+  // Lee el mensaje que arma pedidos/index.html. Nombre y día son las
+  // dos primeras líneas. También lee los formatos anteriores: con 👤 y 📅, y el que decía "PEDIDO DE PAN", "Nombre:" y "2 x Pan a $500" (precio por unidad).
   let avisos = [];
-  const INICIO = /PEDIDO DE PAN|Quiero pedir pan/;
+  const INICIO = /PEDIDO DE PAN|Quiero pedir(?: pan|:)/;
   function leer(texto) {
     const campo = n => ((texto.match(new RegExp('^\\s*(?:' + n + ')[ \\t]*(.+)$', 'mu')) || [])[1] || '').trim();
-    const entrega = campo('📅|Entrega:'), nombre = campo('👤|Nombre:');
+    const lineas = texto.split('\n').map(l => l.trim()).filter(Boolean);
+    const nombre = campo('👤|Nombre:') || lineas[0] || '', entrega = campo('📅|Entrega:') || lineas[1] || '';
     const f = (entrega.match(/\((\d{4}-\d{2}-\d{2})\)/) || [])[1] || fechaCercana(entrega);
     const items = [...texto.matchAll(/^\s*(?:•\s*)?(\d{1,2}) ([x×]) (.+?)(?: a|:) \$([\d.]+)\s*$/gmu)].map(m => {
       const cant = Number(m[1]), monto = Number(m[4].replace(/\./g, ''));
