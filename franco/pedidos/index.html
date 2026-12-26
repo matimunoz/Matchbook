@@ -39,7 +39,15 @@
   .hecho h2::after { margin-left: auto; margin-right: auto; }
   .hecho .detalle { text-align: left; background: var(--r5); border-radius: 12px; padding: 12px 16px; margin: 14px 0; }
   .hecho a.principal { text-decoration: none; }
-  .hecho .suave { width: 100%; margin-top: 10px; }
+  #otro { display: block; width: 100%; }
+  .cuenta { margin-top: 12px; }
+  .cuenta > div { display: grid; grid-template-columns: 1fr auto; column-gap: 10px; align-items: center; padding: 8px 0; border-top: 1px solid var(--r5); }
+  .cuenta > div:first-child { border: 0; }
+  .cuenta dt { font-size: .8rem; color: var(--t2); }
+  .cuenta dd { grid-column: 1; min-width: 0; overflow-wrap: anywhere; font-size: .95rem; }
+  .cuenta .monto dd { font-size: 1.3rem; font-weight: 700; }
+  .cuenta button { grid-column: 2; grid-row: 1 / 3; min-width: 78px; min-height: 44px; border: 1.5px solid var(--naranjo); background: var(--r5); color: var(--r1); border-radius: 50px; padding: 6px 12px; font-size: .84rem; font-weight: 600; }
+  .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .info p + p { margin-top: 8px; }
 </style>
 </head>
@@ -51,8 +59,14 @@
     <div class="tic" aria-hidden="true">✓</div><h2 id="hechoTit"></h2><p id="hechoTxt"></p>
     <div class="detalle" id="hechoDet"></div>
     <a class="principal" id="hechoWsp">Abrir WhatsApp de nuevo</a>
-    <button type="button" class="suave" id="otro">Hacer otro pedido</button>
   </section>
+  <section class="card" id="pago" hidden><h2>Pagar por transferencia</h2>
+    <p class="nota">Copia los datos, pégalos en la app de tu banco y después manda el comprobante por el mismo chat de WhatsApp.</p>
+    <button type="button" class="principal" id="copiarTodo">Copiar datos</button>
+    <dl class="cuenta" id="pagoDatos"></dl>
+    <p class="oculto" id="copiado" role="status"></p>
+  </section>
+  <button type="button" class="suave" id="otro" hidden>Hacer otro pedido</button>
   <form id="f" novalidate hidden>
     <section class="card" id="repetir" hidden><h2>Tu último pedido</h2>
       <p id="repetirTxt"></p><button type="button" class="suave" id="repetirBtn" style="width:100%;margin-top:12px">Repetir este pedido</button>
@@ -66,7 +80,7 @@
       <label for="nombre">Nombre y apellido</label><input id="nombre" required maxlength="60" autocomplete="name">
       <p class="error" id="errNombre" role="alert"></p>
     </section>
-    <section class="card info" id="info" hidden><h2>Entrega y pago</h2><p id="infoEntrega"></p><p id="infoPago"></p></section>
+    <section class="card info" id="info" hidden><h2 id="infoTit">Entrega y pago</h2><p id="infoEntrega"></p><p id="infoPago"></p></section>
     <p class="nota" style="text-align:center">Se abre WhatsApp con el pedido escrito. Manda el mensaje para confirmarlo.</p>
     <div class="barra"><div><p aria-live="polite"><span id="unidades">Elige tus panes</span><b id="total">$0</b></p><button class="principal" id="enviar">Enviar pedido</button></div></div>
   </form>
@@ -78,6 +92,7 @@
   $('bajada').textContent = 'Los pedidos cierran a las ' + FRANCO.horaCierre + ':00 del día anterior';
   $('infoEntrega').textContent = FRANCO.textoEntrega;
   $('infoPago').textContent = FRANCO.textoPago;
+  if (!FRANCO.textoEntrega) $('infoTit').textContent = 'Pago';
   $('info').hidden = !FRANCO.textoEntrega && !FRANCO.textoPago;
 
   const elegida = () => ($('dias').querySelector('input:checked') || {}).value || '';
@@ -148,7 +163,10 @@
       const r = await fetch(API_PEDIDOS, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
       const q = leerPendiente(), rechazado = r.status === 400 || r.status === 409;
       if ((r.ok || rechazado) && q && q.id === p.id) localStorage.removeItem(PENDIENTE);
-      return rechazado ? { motivo: (await r.json()).error } : { anotado: r.ok };
+      const d = await r.json().catch(() => ({}));
+      if (rechazado) return { motivo: d.error };
+      if (r.ok) actualizarHecho(p.id, d.transferencia);
+      return { anotado: r.ok, transferencia: d.transferencia };
     } catch (e) { return { anotado: false }; }
   }
   const reintentar = () => { const p = leerPendiente(); if (p) anotar(p); };
@@ -179,10 +197,54 @@
     $('hechoTxt').textContent = h.anotado ? 'Si todavía no mandaste el mensaje por WhatsApp, mándalo para confirmarlo.' : 'Manda el mensaje por WhatsApp para que recibamos tu pedido.';
     $('hechoDet').innerHTML = `<b>${esc(h.dia)}</b><br>${esc(h.nombre)}<br>${h.items.map(x => x.cant + ' × ' + esc(x.nombre)).join('<br>')}<br><b>Total: ${plata(h.total)}</b>`;
     $('hechoWsp').href = h.url;
+    pintarPago(h);
     $('f').hidden = true;
-    $('hecho').hidden = false;
+    $('hecho').hidden = $('otro').hidden = false;
     return true;
   }
+  // Si la respuesta llegó después de abrir WhatsApp, o en un reintento
+  function actualizarHecho(id, transferencia) {
+    try {
+      const h = JSON.parse(sessionStorage.getItem(HECHO));
+      if (!h || h.id !== id || h.anotado) return;
+      sessionStorage.setItem(HECHO, JSON.stringify({ ...h, anotado: true, transferencia }));
+      mostrarHecho();
+    } catch (e) {}
+  }
+
+  // ── Datos para transferir ──
+  function pintarPago(h) {
+    const t = h.transferencia;
+    $('pago').hidden = !t;
+    if (!t) return;
+    // Lo que se escribe a mano en el banco se puede copiar por separado
+    const filas = [['Monto', plata(h.total), String(h.total)], ['Nombre', t.nombre], ['RUT', t.rut, t.rut], ['Banco', t.banco], ['Tipo', t.tipo], ['N° cuenta', t.cuenta, t.cuenta], ['Correo', t.correo, t.correo]].filter(f => f[1]);
+    $('pagoDatos').innerHTML = filas.map(([k, v, c]) => `<div${k === 'Monto' ? ' class="monto"' : ''}><dt>${k}</dt><dd>${esc(v)}</dd>${c ? `<button type="button" data-copiar="${esc(c)}" aria-label="Copiar ${k}">Copiar</button>` : ''}</div>`).join('');
+    // Un dato por línea y sin títulos: así lo reconocen las apps de los bancos
+    $('copiarTodo').dataset.copiar = [t.nombre, t.rut, t.banco, t.tipo, t.cuenta, t.correo].filter(Boolean).join('\n');
+  }
+  async function copiar(txt) {
+    try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
+    // Navegadores dentro de otras apps, donde el portapapeles nuevo no funciona
+    const a = document.createElement('textarea');
+    a.value = txt; a.readOnly = true; a.style.cssText = 'position:fixed;top:0;opacity:0';
+    document.body.appendChild(a); a.select(); a.setSelectionRange(0, txt.length);
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    a.remove();
+    return ok;
+  }
+  $('pago').onclick = async e => {
+    const b = e.target.closest('[data-copiar]');
+    if (!b) return;
+    const ok = await copiar(b.dataset.copiar);
+    b.dataset.texto = b.dataset.texto || b.textContent;
+    b.textContent = ok ? '✓ Copiado' : 'No se pudo';
+    $('copiado').textContent = ok ? 'Copiado' : 'No se pudo copiar. Mantén apretado el texto para copiarlo.';
+    clearTimeout(b.reloj);
+    b.reloj = setTimeout(() => { b.textContent = b.dataset.texto; $('copiado').textContent = ''; }, 2000);
+  };
+
   $('otro').onclick = () => {
     try { sessionStorage.removeItem(HECHO); } catch (e) {}
     ultimo = { firma: '', id: '' };
@@ -190,7 +252,7 @@
     cargarCupo();
     ofrecerRepetir();
     $('repetirMsg').textContent = '';
-    $('hecho').hidden = true;
+    $('hecho').hidden = $('pago').hidden = $('otro').hidden = true;
     $('f').hidden = false;
     scrollTo(0, 0);
   };
@@ -215,13 +277,13 @@
       ultimo = { firma, id: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') };
     }
     $('enviar').disabled = true; $('enviar').textContent = 'Anotando…';
-    const { motivo, anotado } = await Promise.race([anotar({ id: ultimo.id, ...pedido }), new Promise(ok => setTimeout(ok, 4000, {}))]);
+    const { motivo, anotado, transferencia } = await Promise.race([anotar({ id: ultimo.id, ...pedido }), new Promise(ok => setTimeout(ok, 4000, {}))]);
     $('enviar').disabled = false; $('enviar').textContent = 'Enviar pedido';
     if (motivo) { await cargarCupo(); fallar('errPanes', motivo); irAlError(); return; }
     try { localStorage.setItem(ULTIMO, JSON.stringify({ nombre, items: pedido.items })); } catch (err) {}
     const url = 'https://wa.me/' + FRANCO.whatsapp + '?text=' + encodeURIComponent(texto);
     try {
-      sessionStorage.setItem(HECHO, JSON.stringify({ hora: Date.now(), anotado: !!anotado, url, nombre, dia: dia[0].toUpperCase() + dia.slice(1), items: pedido.items, total: totalItems(items) }));
+      sessionStorage.setItem(HECHO, JSON.stringify({ id: ultimo.id, hora: Date.now(), anotado: !!anotado, transferencia, url, nombre, dia: dia[0].toUpperCase() + dia.slice(1), items: pedido.items, total: totalItems(items) }));
       mostrarHecho();
       scrollTo(0, 0);
     } catch (err) {}

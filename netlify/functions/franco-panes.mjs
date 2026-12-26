@@ -5,6 +5,8 @@
 //                     (solo los que se pueden pedir; los de feria no salen)
 //                     (el costo no va: es público y solo le sirve a Franco)
 //   GET  ?foto=ID   → la imagen
+//   POST { accion: "transferencia", datos }  datos para pagar: se entregan con la
+//        clave o al terminar un pedido, nunca en el GET ni en el repositorio
 //   POST ?foto=1    (cuerpo: JPEG)  → { foto: ID }
 //   POST { accion: "probar" | "guardar" | "mostrar" | "borrar", ... } → { panes }
 //
@@ -48,7 +50,14 @@ export default async (req) => {
     const d = await req.json().catch(() => null);
     if (!d) return json(400, { error: "Datos inválidos." });
     let panes = await leer();
-    if (d.accion === "probar") return json(200, { panes });
+    if (d.accion === "probar") return json(200, { panes, transferencia: await store.get("transferencia", { type: "json" }) });
+    if (d.accion === "transferencia") {
+      const t = Object.fromEntries(["nombre", "rut", "banco", "tipo", "cuenta", "correo"].map(k => [k, limpio(d.datos && d.datos[k], 80)]));
+      const vacio = !Object.values(t).some(Boolean);
+      if (!vacio && !(t.nombre && t.rut && t.banco && t.tipo && t.cuenta)) return json(400, { error: "Completa todos los datos (el correo es opcional) o déjalos todos vacíos." });
+      if (vacio) await store.delete("transferencia"); else await store.setJSON("transferencia", t);
+      return json(200, { transferencia: vacio ? null : t });
+    }
 
     const antes = panes.find(p => p.id === d.id);
     if (d.accion === "guardar") {

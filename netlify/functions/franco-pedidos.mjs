@@ -2,7 +2,7 @@
 // Se guardan en Netlify Blobs (almacén "franco-pedidos"), uno por archivo, y
 // se borran a los 60 días de la entrega.
 //
-//   POST { id, nombre, fecha, items: [{ nombre, cant }] } → { ok }  (cualquiera)
+//   POST { id, nombre, fecha, items: [{ nombre, cant }] } → { ok, transferencia }  (cualquiera)
 //        409 si se pasa del máximo por día de un pan ("maximo" en Mis panes)
 //   GET  ?tomados=1 → { tomados: { fecha: { pan: unidades } } }  (cualquiera: solo sumas)
 //   POST { accion: "borrar", pedidos: [{ id, fecha }] }  (con la clave) libera el cupo
@@ -66,7 +66,8 @@ export default async (req) => {
     // El mismo envío repetido trae el mismo id: no se anota dos veces
     const clave = fecha + "-" + d.id;
     const delDia = (await store.list({ prefix: fecha + "-" })).blobs;
-    if (delDia.some(b => b.key === clave)) return json(200, { ok: true });
+    const listo = async () => json(200, { ok: true, transferencia: await almacen("franco").get("transferencia", { type: "json" }) });
+    if (delDia.some(b => b.key === clave)) return listo();
     if (delDia.length >= MAX_POR_DIA) return json(429, { error: "Demasiados pedidos para ese día." });
 
     const conTope = panes.filter(p => p.maximo > 0 && items.some(x => x.nombre === p.nombre));
@@ -78,7 +79,7 @@ export default async (req) => {
       if (pasados.length) return json(409, { error: "Para ese día no alcanza: " + pasados.join(", ") + "." });
     }
     await store.setJSON(clave, { id: d.id, fecha, nombre, items });
-    return json(200, { ok: true });
+    return listo();
   } catch (err) {
     console.error("franco-pedidos:", err);
     return json(500, { error: "No se pudo completar. Prueba de nuevo." });

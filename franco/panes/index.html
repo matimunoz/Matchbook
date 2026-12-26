@@ -49,6 +49,17 @@
       <button type="button" class="suave" id="cancelar" style="width:100%;margin-top:8px" hidden>Cancelar</button>
     </form>
     <section class="card"><h2>Tus panes</h2><div id="lista"></div></section>
+    <form class="card" id="fPago"><h2>Datos para transferir</h2>
+      <p class="nota">Tus clientes los ven al terminar su pedido, con un botón para copiarlos.</p>
+      <label for="tNombre">Nombre completo</label><input id="tNombre" maxlength="80">
+      <label for="tRut">RUT</label><input id="tRut" maxlength="12" placeholder="12.345.678-9">
+      <label for="tBanco">Banco</label><input id="tBanco" maxlength="80">
+      <label for="tTipo">Tipo de cuenta</label><input id="tTipo" maxlength="80">
+      <label for="tCuenta">Número de cuenta</label><input id="tCuenta" inputmode="numeric" maxlength="30">
+      <label for="tCorreo">Correo (opcional)</label><input id="tCorreo" type="email" maxlength="80">
+      <p class="nota" id="pagoMsg" role="status" style="margin-top:10px"></p>
+      <button class="principal">Guardar datos</button>
+    </form>
   </div>
 </div>
 <script src="/franco/datos.js"></script>
@@ -78,13 +89,33 @@
 
   async function entrar() {
     try {
-      FRANCO.panes = (await enviar({ accion: 'probar' })).panes;
+      const d = await enviar({ accion: 'probar' });
+      FRANCO.panes = d.panes;
+      ponerPago(d.transferencia);
       try { localStorage.setItem('franco_clave', clave); } catch (e) {}
       $('fClave').hidden = true; $('panel').hidden = false;
       pintar();
     } catch (e) { $('fClave').hidden = false; $('clave').value = clave; $('claveMsg').textContent = e.message; }
   }
   $('fClave').onsubmit = e => { e.preventDefault(); clave = $('clave').value.trim().toLowerCase(); entrar(); };
+
+  // ── Datos para transferir ──
+  const PAGO = { nombre: 'tNombre', rut: 'tRut', banco: 'tBanco', tipo: 'tTipo', cuenta: 'tCuenta', correo: 'tCorreo' };
+  const ponerPago = t => Object.entries(PAGO).forEach(([k, id]) => { $(id).value = (t && t[k]) || ''; });
+  // Devuelve el RUT con puntos y guion, o '' si el dígito verificador no calza
+  function rutOk(txt) {
+    const r = txt.toUpperCase().replace(/[^0-9K]/g, ''), n = r.slice(0, -1);
+    if (!/^\d{7,8}$/.test(n)) return '';
+    const s = [...n].reverse().reduce((t, c, i) => t + c * (2 + i % 6), 0), dv = 11 - s % 11;
+    return (dv === 11 ? '0' : dv === 10 ? 'K' : String(dv)) === r.slice(-1) ? n.replace(/\B(?=(\d{3})+$)/g, '.') + '-' + r.slice(-1) : '';
+  }
+  $('fPago').onsubmit = async e => {
+    e.preventDefault();
+    const datos = Object.fromEntries(Object.entries(PAGO).map(([k, id]) => [k, $(id).value.trim()]));
+    if (datos.rut && !(datos.rut = rutOk(datos.rut))) { $('pagoMsg').textContent = 'Revisa el RUT: el dígito verificador no calza.'; return; }
+    try { ponerPago((await enviar({ accion: 'transferencia', datos })).transferencia); $('pagoMsg').textContent = 'Datos guardados.'; }
+    catch (err) { $('pagoMsg').textContent = err.message; }
+  };
 
   function margen(precio, costo) {
     const g = precio - costo;
