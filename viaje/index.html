@@ -53,6 +53,39 @@
   }
   .aviso[hidden] { display: none; }
 
+  /* ── Pestañas ── */
+  .tabs { display: flex; gap: 4px; background: var(--g4); border-radius: 50px; padding: 4px; margin-bottom: 18px; }
+  .tabs button {
+    flex: 1; border: none; background: none; border-radius: 50px; cursor: pointer;
+    padding: 10px 4px; font-size: .84rem; color: var(--t2); white-space: nowrap;
+  }
+  .tabs button[aria-pressed="true"] { background: var(--card); color: var(--g1); font-weight: 600; }
+  .pista { font-size: .82rem; color: var(--t2); text-align: center; margin-bottom: 14px; }
+  [data-vista][hidden] { display: none; }
+
+  /* ── Listas ── */
+  .lista { background: var(--card); border: 1.5px solid var(--g4); border-radius: var(--r); padding: 6px 16px 18px; }
+  .lista h2 { font-size: .9rem; font-weight: 600; color: var(--g1); margin: 14px 0 2px; }
+  .item { display: flex; align-items: center; border-bottom: 1px solid var(--g5); }
+  .check { background: none; border: none; cursor: pointer; padding: 11px 12px 11px 0; }
+  .check span {
+    width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--g3);
+    display: flex; align-items: center; justify-content: center; color: #fff; font-size: .8rem;
+  }
+  .check[aria-checked="true"] span { background: var(--g2); border-color: var(--g2); }
+  .item-texto {
+    flex: 1; min-width: 0; overflow-wrap: anywhere; text-align: left; background: none; border: none;
+    cursor: pointer; padding: 10px 0; font-size: .92rem; line-height: 1.35; color: var(--t1);
+  }
+  .item-meta { display: block; font-size: .76rem; color: var(--t2); }
+  .item-meta .tarde { color: #8A3A3A; font-weight: 600; }
+  .item.listo .item-nombre { color: var(--t2); text-decoration: line-through; }
+  .lapiz { color: var(--t3); font-size: .8rem; padding-left: 10px; }
+  .editor { background: var(--g5); border-radius: var(--rsm); padding: 14px; margin: 8px 0; }
+  .lista .editor input, .lista .editor select { background-color: var(--card); }
+  .botones { display: flex; gap: 8px; }
+  .btn.suave { background: var(--card); color: var(--g1); border: 1.5px solid var(--g4); }
+
   /* ── Días ── */
   .dias { display: flex; flex-direction: column; gap: 10px; }
   .dia {
@@ -60,8 +93,9 @@
     border-radius: var(--r); box-shadow: 0 2px 8px rgba(42,80,64,.05);
   }
   .dia.abierto { border-color: var(--g3); box-shadow: var(--shadow); }
+  .dia-fila { display: flex; align-items: center; }
   .dia-cab {
-    width: 100%; background: none; border: none; cursor: pointer; text-align: left;
+    flex: 1; min-width: 0; background: none; border: none; cursor: pointer; text-align: left;
     display: flex; align-items: center; gap: 13px; padding: 14px 16px; color: inherit;
   }
   .dia-cab:focus-visible { outline: 2px solid var(--g2); outline-offset: 2px; border-radius: var(--r); }
@@ -75,6 +109,22 @@
   .dia-suma { font-size: .82rem; font-weight: 600; color: var(--g2); white-space: nowrap; }
   .dia-flecha { color: var(--g3); transition: transform .2s; }
   .dia.abierto .dia-flecha { transform: rotate(90deg); }
+
+  .info { background: none; border: none; cursor: pointer; padding: 10px 14px 10px 0; }
+  .info span {
+    display: flex; align-items: center; justify-content: center; width: 26px; height: 26px;
+    border-radius: 50%; border: 1.5px solid var(--g2); color: var(--g2);
+    font-family: Georgia, serif; font-style: italic; font-size: .95rem;
+  }
+
+  /* ── Historia del lugar ── */
+  dialog {
+    margin: auto; width: calc(100% - 32px); max-width: 460px; max-height: 82vh; overflow-y: auto;
+    border: none; border-radius: var(--r); padding: 24px 22px; color: var(--t1); background: var(--card);
+  }
+  dialog::backdrop { background: rgba(28,58,44,.5); }
+  dialog h2 { font-family: Georgia, serif; font-weight: normal; font-size: 1.35rem; color: var(--g1); margin-bottom: 12px; }
+  dialog p { font-size: .95rem; line-height: 1.6; margin-bottom: 12px; }
 
   .dia-cuerpo { padding: 0 16px 18px; }
   .dia-cuerpo[hidden] { display: none; }
@@ -96,12 +146,17 @@
   /* ── Agregar ── */
   form { margin-top: 14px; }
   label, .quien-lab { display: block; font-size: .78rem; color: var(--t2); margin-bottom: 4px; }
-  form input {
+  form input, form select {
     width: 100%; border: 1.5px solid var(--g4); border-radius: var(--rsm);
     padding: 11px 13px; font-size: 1rem; font-family: inherit;
     color: var(--t1); background: var(--g5); margin-bottom: 10px;
+    min-height: 46px; -webkit-appearance: none; appearance: none;
   }
-  form input:focus { outline: none; border-color: var(--g2); }
+  form select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2345856A' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
+  }
+  form input:focus, form select:focus { outline: none; border-color: var(--g2); }
   .quien { display: flex; gap: 8px; margin-bottom: 12px; }
   .quien button {
     flex: 1; border: 1.5px solid var(--g4); background: var(--card);
@@ -122,31 +177,55 @@
   <header class="header">
     <span class="header-deco">🗿</span>
     <h1>Rapa Nui</h1>
-    <p>Del 21 al 28 de enero. Toca un día para ver el plan y anotar gastos.</p>
+    <p>Del 21 al 28 de enero</p>
   </header>
 
+  <div class="tabs" id="tabs">
+    <button type="button" data-tab="itinerario" onclick="verVista('itinerario')">Itinerario</button>
+    <button type="button" data-tab="pendientes" onclick="verVista('pendientes')">Pendientes</button>
+    <button type="button" data-tab="llevar" onclick="verVista('llevar')">Qué llevar</button>
+  </div>
+
+  <div class="aviso" id="aviso" role="status" hidden></div>
+
+  <div data-vista="itinerario">
   <div class="total">
     <div class="total-lab">Gastado en el viaje</div>
     <div class="total-num" id="total">$0</div>
     <div class="total-quien" id="totalQuien"></div>
   </div>
 
-  <div class="aviso" id="aviso" role="status" hidden></div>
+  <p class="pista">Toca un día para ver el plan y anotar gastos, o la <i>i</i> para leer su historia.</p>
   <div class="dias" id="dias"></div>
+  </div>
+
+  <div data-vista="pendientes" hidden></div>
+  <div data-vista="llevar" hidden></div>
+
+  <dialog id="historia" aria-labelledby="historiaTitulo" onclick="if (event.target === this) this.close()">
+    <h2 id="historiaTitulo" tabindex="-1" autofocus style="outline:none"></h2>
+    <div id="historiaTexto"></div>
+    <button class="btn" type="button" onclick="this.closest('dialog').close()">Cerrar</button>
+  </dialog>
 
   <div class="foot-amor">te amo 💚</div>
 </div>
 
 <script src="itinerario.js"></script>
+<script src="listas.js"></script>
 <script>
-// Mismo Apps Script que /lista/ (ver lista/apps-script.gs). Los gastos van
-// a su propia pestaña, "Viaje", con las acciones viaje-*.
+// Mismo Apps Script que /lista/ (ver lista/apps-script.gs). Los gastos y
+// las listas van a sus propias pestañas, con las acciones viaje-*.
 const API_URL = 'https://script.google.com/macros/s/AKfycbxMoP3kDnU_-ZGtV-xiTChVVvmmn3_7RpMakJjHz3BCHiB8QScoLMUKW0kk8XwR-J-Law/exec';
 const TOKEN   = 'lista-36c79ab4fe84d48c04076ec9b3bef819';
 const PERSONAS = ['Alyn', 'Matías'];
+const LISTAS = {
+  pendientes: { quienes: ['Los dos', ...PERSONAS],  ejemplo: 'Reservar el alojamiento', limite: true },
+  llevar:     { quienes: ['Compartido', ...PERSONAS], ejemplo: 'Cargador', limite: false }
+};
 
 // ── Estado ───────────────────────────────────────────────────────────
-// "servidor" es lo último que respondió la hoja. "cola" son los cambios
+// "servidor" e "itemsHoja" son lo último que respondió la hoja. "cola" son los cambios
 // hechos en este teléfono que la hoja aún no confirma: en la isla la señal
 // falla, así que se guardan acá y se reintentan hasta que lleguen.
 function leer(clave, defecto) {
@@ -155,11 +234,13 @@ function leer(clave, defecto) {
 function guardar() {
   try {
     localStorage.setItem('viaje_servidor', JSON.stringify(servidor));
+    localStorage.setItem('viaje_items', JSON.stringify(itemsHoja));
     localStorage.setItem('viaje_cola', JSON.stringify(cola));
     return true;
   } catch (e) { return false; }
 }
 let servidor = leer('viaje_servidor', []);
+let itemsHoja = leer('viaje_items', null);   // null: este teléfono aún no se conecta
 let cola     = leer('viaje_cola', []);
 let quien    = leer('viaje_quien', '');
 let sincronizando = false;
@@ -168,9 +249,19 @@ function gastos() {
   let g = servidor.slice();
   cola.forEach(op => {
     if (op.accion === 'viaje-borrar') g = g.filter(x => x.id !== op.id);
-    else if (!g.some(x => x.id === op.id)) g.push(op);
+    if (op.accion === 'viaje-agregar' && !g.some(x => x.id === op.id)) g.push(op);
   });
   return g;
+}
+
+function items() {
+  let l = (itemsHoja || LISTAS_BASE).slice();
+  cola.forEach(op => {
+    if (op.accion === 'viaje-item-borrar')  l = l.filter(x => x.id !== op.id);
+    if (op.accion === 'viaje-item-cambiar') l = l.map(x => x.id === op.id ? { ...x, ...op } : x);
+    if (op.accion === 'viaje-item-agregar' && !l.some(x => x.id === op.id)) l.push(op);
+  });
+  return l;
 }
 
 // ── Llamadas a la hoja (JSONP: Apps Script no permite fetch directo) ──
@@ -200,11 +291,17 @@ async function sincronizar() {
   sincronizando = true;
   try {
     do {
-      const op = cola[0];
-      const r = await api(op || { accion: 'viaje-listar' });
+      // La primera vez se manda la base, antes que cualquier cambio en cola.
+      // El script la usa solo si la pestaña de listas no existe todavía.
+      const op = itemsHoja ? cola[0] : null;
+      const r = await api(op || {
+        accion: 'viaje-listar',
+        ...(itemsHoja ? {} : { base: JSON.stringify(LISTAS_BASE) })
+      });
       // El script anterior ignora estas acciones y responde sin "gastos"
-      if (!Array.isArray(r.gastos)) throw new Error('script sin actualizar');
+      if (!Array.isArray(r.gastos) || !Array.isArray(r.items)) throw new Error('script sin actualizar');
       servidor = r.gastos;
+      itemsHoja = r.items;
       if (op) cola.shift();
       guardar();
     } while (cola.length);
@@ -212,7 +309,7 @@ async function sincronizar() {
   } catch (e) {
     avisar(cola.length
       ? 'Hay cambios guardados solo en este teléfono. Se enviarán cuando vuelva la conexión.'
-      : 'No pude conectar con los gastos compartidos. Te muestro lo último guardado en este teléfono.');
+      : 'No pude conectar con la hoja compartida. Te muestro lo último guardado en este teléfono.');
   } finally {
     sincronizando = false;
     pintar();
@@ -227,10 +324,18 @@ function esc(s) {
 const miles = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
 const plata = n => '$' + miles(n);
 const suma  = g => g.reduce((t, x) => t + Number(x.monto), 0);
+function hoy() {
+  const h = new Date();
+  return `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
+}
+function fechaCorta(f) {
+  const [, m, d] = f.split('-').map(Number);
+  return `${d} de ${['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'][m - 1]}`;
+}
 function fechaLarga(f) {
   const [y, m, d] = f.split('-').map(Number);
   const dia = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][new Date(y, m - 1, d).getDay()];
-  return `${dia} ${d} de enero`;
+  return `${dia} ${fechaCorta(f)}`;
 }
 function avisar(texto) {
   const a = document.getElementById('aviso');
@@ -244,25 +349,28 @@ function avisar(texto) {
 function armar() {
   document.getElementById('dias').innerHTML = ITINERARIO.map(d => `
     <section class="dia" id="dia-${d.fecha}">
+      <div class="dia-fila">
       <button class="dia-cab" type="button" aria-expanded="false" aria-controls="cuerpo-${d.fecha}" onclick="abrir('${d.fecha}')">
         <span class="dia-emoji">${d.emoji}</span>
         <span class="dia-texto">
-          <span class="dia-fecha">${fechaLarga(d.fecha)}</span>
+          <span class="dia-fecha">${d.bajada ? esc(d.bajada) : fechaLarga(d.fecha)}</span>
           <span class="dia-titulo">${esc(d.titulo)}</span>
         </span>
         <span class="dia-suma" id="suma-${d.fecha}"></span>
         <span class="dia-flecha" aria-hidden="true">›</span>
       </button>
+      ${d.historia ? `<button class="info" type="button" aria-label="Historia: ${esc(d.historia.titulo)}" onclick="contar('${d.fecha}')"><span>i</span></button>` : ''}
+      </div>
       <div class="dia-cuerpo" id="cuerpo-${d.fecha}" hidden>
-        <div class="plan">
+        ${d.manana ? `<div class="plan">
           <div><b>Mañana</b>${esc(d.manana)}</div>
           <div><b>Tarde y noche</b>${esc(d.tarde)}</div>
-        </div>
-        <h2>Gastos del día</h2>
+        </div>` : ''}
+        <h2>Gastos</h2>
         <div id="gastos-${d.fecha}"></div>
         <form onsubmit="agregar(event, '${d.fecha}')" novalidate>
           <label for="texto-${d.fecha}">En qué</label>
-          <input id="texto-${d.fecha}" name="texto" type="text" placeholder="Almuerzo" maxlength="120" autocomplete="off">
+          <input id="texto-${d.fecha}" name="texto" type="text" placeholder="${d.manana ? 'Almuerzo' : 'Pasajes'}" maxlength="120" autocomplete="off">
           <label for="monto-${d.fecha}">Monto en pesos</label>
           <input id="monto-${d.fecha}" name="monto" type="text" inputmode="numeric" placeholder="25.000" maxlength="11" autocomplete="off" oninput="formatear(this)">
           <span class="quien-lab">Quién pagó</span>
@@ -273,9 +381,34 @@ function armar() {
         </form>
       </div>
     </section>`).join('');
+
+  Object.keys(LISTAS).forEach(l => {
+    document.querySelector(`[data-vista="${l}"]`).innerHTML = `
+      <div class="lista">
+        <div id="lista-${l}"></div>
+        <form onsubmit="agregarItem(event, '${l}')" novalidate>
+          ${camposItem(l, 'nuevo-' + l, {})}
+          <button class="btn" type="submit">Agregar</button>
+          <div class="error" role="alert"></div>
+        </form>
+      </div>`;
+  });
+}
+
+function camposItem(l, pre, it) {
+  const c = LISTAS[l];
+  return `
+    <label for="${pre}-texto">${it.id ? 'Texto' : 'Agregar a la lista'}</label>
+    <input id="${pre}-texto" name="texto" type="text" maxlength="120" autocomplete="off" placeholder="${c.ejemplo}" value="${esc(it.texto || '')}">
+    <label for="${pre}-quien">${l === 'llevar' ? 'De quién' : 'Quién se encarga'}</label>
+    <select id="${pre}-quien" name="quien">${c.quienes.map(q =>
+      `<option${q === it.quien ? ' selected' : ''}>${q}</option>`).join('')}</select>
+    ${c.limite ? `<label for="${pre}-limite">Fecha límite (opcional)</label>
+    <input id="${pre}-limite" name="limite" type="date" value="${esc(it.limite || '')}">` : ''}`;
 }
 
 function pintar() {
+  pintarListas();
   const todos = gastos();
   const pendientes = new Set(cola.map(op => op.id));
 
@@ -293,8 +426,51 @@ function pintar() {
         </span>
         <span class="gasto-monto">${plata(x.monto)}</span>
         <button class="borrar" type="button" aria-label="Quitar ${esc(x.texto)}" onclick="borrar('${esc(x.id)}')">✕</button>
-      </div>`).join('') : '<div class="vacio">Todavía no hay gastos este día.</div>';
+      </div>`).join('') : '<div class="vacio">Todavía no hay gastos.</div>';
   });
+}
+
+// Con un ítem en edición no se repinta, para no perder lo que se escribe
+let editando = '';
+function pintarListas() {
+  if (editando) return;
+  const todos = items();
+  const pendientes = new Set(cola.map(op => op.id));
+  Object.keys(LISTAS).forEach(l => {
+    const suyos = todos.filter(x => x.lista === l);
+    const faltan = suyos.filter(x => !x.hecho).length;
+    document.querySelector(`[data-tab="${l}"]`).textContent =
+      (l === 'llevar' ? 'Qué llevar' : 'Pendientes') + (faltan ? ` (${faltan})` : '');
+
+    // Lo que falta primero; los pendientes, por fecha límite
+    const orden = suyos.slice().sort((a, b) =>
+      (a.hecho ? 1 : 0) - (b.hecho ? 1 : 0) || (a.limite || '9').localeCompare(b.limite || '9'));
+    const grupos = l === 'llevar'
+      ? LISTAS[l].quienes.map(q => [q, orden.filter(x => x.quien === q)]).filter(g => g[1].length)
+      : [['', orden]];
+    document.getElementById('lista-' + l).innerHTML = !suyos.length
+      ? '<div class="vacio">La lista está vacía.</div>'
+      : grupos.map(([q, g]) => (q ? `<h2>${q}</h2>` : '') + g.map(x => filaItem(x, pendientes.has(x.id))).join('')).join('');
+  });
+}
+
+function filaItem(x, porEnviar) {
+  const meta = [];
+  if (x.lista === 'pendientes') meta.push(esc(x.quien));
+  if (x.limite) {
+    const tarde = !x.hecho && x.limite < hoy();
+    meta.push(tarde ? `<span class="tarde">venció el ${fechaCorta(x.limite)}</span>` : `hasta el ${fechaCorta(x.limite)}`);
+  }
+  if (porEnviar) meta.push('por enviar');
+  return `
+    <div class="item ${x.hecho ? 'listo' : ''}" id="item-${esc(x.id)}">
+      <button class="check" type="button" role="checkbox" aria-checked="${Boolean(x.hecho)}" aria-label="${esc(x.texto)}" onclick="marcar('${esc(x.id)}')"><span>${x.hecho ? '✓' : ''}</span></button>
+      <button class="item-texto" type="button" onclick="editar('${esc(x.id)}')">
+        <span class="item-nombre">${esc(x.texto)}</span>
+        ${meta.length ? `<span class="item-meta">${meta.join(' · ')}</span>` : ''}
+      </button>
+      <span class="lapiz" aria-hidden="true">✎</span>
+    </div>`;
 }
 
 function pintarQuien() {
@@ -313,6 +489,15 @@ function abrir(fecha) {
     dia.querySelector('.dia-cab').setAttribute('aria-expanded', String(si));
   });
   document.getElementById('dia-' + fecha).scrollIntoView({ block: 'nearest' });
+}
+
+function contar(fecha) {
+  const h = ITINERARIO.find(d => d.fecha === fecha).historia;
+  const dialogo = document.getElementById('historia');
+  document.getElementById('historiaTitulo').textContent = h.titulo;
+  document.getElementById('historiaTexto').innerHTML = h.parrafos.map(p => `<p>${esc(p)}</p>`).join('');
+  dialogo.showModal();
+  dialogo.scrollTop = 0;
 }
 
 function setQuien(p) {
@@ -356,15 +541,85 @@ function borrar(id) {
   if (g && confirm(`¿Quitar "${g.texto}" por ${plata(g.monto)}?`)) encolar({ accion: 'viaje-borrar', id });
 }
 
+function verVista(v) {
+  cerrarEditor();
+  document.querySelectorAll('[data-vista]').forEach(x => { x.hidden = x.dataset.vista !== v; });
+  document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === v)));
+}
+
+function datosItem(f) {
+  const d = { texto: f.elements.texto.value.trim(), quien: f.elements.quien.value };
+  if (f.elements.limite) d.limite = f.elements.limite.value;
+  return d;
+}
+
+function agregarItem(ev, lista) {
+  ev.preventDefault();
+  const f = ev.target;
+  const d = datosItem(f);
+  const error = f.querySelector('.error');
+  error.textContent = d.texto ? '' : 'Escribe qué quieres agregar.';
+  if (!d.texto) return;
+  cerrarEditor();
+  const id = 'i' + Date.now() + Math.random().toString(36).slice(2, 7);
+  const ok = encolar({ accion: 'viaje-item-agregar', id, lista, ...d });
+  if (!ok) error.textContent = 'Este teléfono no pudo guardarlo. No cierres la página hasta que se envíe.';
+  f.elements.texto.value = '';
+  if (f.elements.limite) f.elements.limite.value = '';
+}
+
+function marcar(id) {
+  cerrarEditor();
+  const x = items().find(i => i.id === id);
+  if (x) encolar({ accion: 'viaje-item-cambiar', id, hecho: x.hecho ? '' : 'sí' });
+}
+
+function editar(id) {
+  cerrarEditor();
+  const x = items().find(i => i.id === id);
+  const fila = document.getElementById('item-' + id);
+  if (!x || !fila) return;
+  editando = id;
+  fila.outerHTML = `
+    <form class="editor" onsubmit="guardarItem(event)" novalidate>
+      ${camposItem(x.lista, 'editar', x)}
+      <div class="botones">
+        <button class="btn suave" type="button" onclick="borrarItem()">Quitar</button>
+        <button class="btn suave" type="button" onclick="cerrarEditor()">Cancelar</button>
+        <button class="btn" type="submit">Guardar</button>
+      </div>
+    </form>`;
+}
+
+function cerrarEditor() {
+  if (!editando) return;
+  editando = '';
+  pintarListas();
+}
+
+function guardarItem(ev) {
+  ev.preventDefault();
+  const d = datosItem(ev.target);
+  if (!d.texto) return;
+  const id = editando;
+  editando = '';
+  encolar({ accion: 'viaje-item-cambiar', id, ...d });
+}
+
+function borrarItem() {
+  const id = editando;
+  const x = items().find(i => i.id === id);
+  if (x && !confirm(`¿Quitar "${x.texto}" de la lista?`)) return;
+  editando = '';
+  encolar({ accion: 'viaje-item-borrar', id });
+}
+
 // ── Init ─────────────────────────────────────────────────────────────
 armar();
+verVista('itinerario');
 pintarQuien();
 pintar();
-(function abrirHoy() {
-  const h = new Date();
-  const hoy = `${h.getFullYear()}-${String(h.getMonth() + 1).padStart(2, '0')}-${String(h.getDate()).padStart(2, '0')}`;
-  if (ITINERARIO.some(d => d.fecha === hoy)) abrir(hoy);
-})();
+if (ITINERARIO.some(d => d.fecha === hoy())) abrir(hoy());
 sincronizar();
 window.addEventListener('online', sincronizar);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
