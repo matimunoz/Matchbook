@@ -46,6 +46,12 @@ function doGet(e) {
     /* Por ID y no getActiveSpreadsheet(): este proyecto no quedó ligado a
        la hoja, y en una app web suelta getActiveSpreadsheet() da null. */
     const ss = SpreadsheetApp.openById(HOJA_ID);
+
+    /* Gastos de /viaje/: van en su propia pestaña y responden aparte. */
+    if (String(p.accion || '').indexOf('viaje-') === 0) {
+      return responder_(cb, { ok: true, gastos: viaje_(ss, p) });
+    }
+
     const h  = hojaLista_(ss);
 
     if (p.accion && p.accion !== 'listar') {
@@ -66,9 +72,56 @@ function doGet(e) {
     salida = { ok: false, error: String((err && err.message) || err) };
   }
 
+  return responder_(cb, salida);
+}
+
+function responder_(cb, salida) {
   return ContentService
     .createTextOutput(cb + '(' + JSON.stringify(salida) + ')')
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
+}
+
+/* ── Gastos del viaje (/viaje/) ─────────────────────────────────────────
+   El id lo crea el teléfono, para que reintentar un envío no lo duplique.
+   Por lo mismo, borrar algo que ya no está no es un error. */
+const HOJA_VIAJE = 'Viaje';
+
+function viaje_(ss, p) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(20000);
+  try {
+    let h = ss.getSheetByName(HOJA_VIAJE);
+    if (!h) {
+      h = ss.insertSheet(HOJA_VIAJE);
+      h.appendRow(['id', 'fecha', 'texto', 'monto', 'quien', 'creado']);
+    }
+    const ids  = h.getDataRange().getValues().map(f => String(f[0]));
+    const fila = ids.indexOf(String(p.id || ''), 1) + 1;   // 0 si no está
+
+    if (p.accion === 'viaje-agregar' && !fila) {
+      const texto = String(p.texto || '').trim();
+      const monto = Math.round(Number(p.monto));
+      if (!p.id || !texto || !(monto > 0) || !/^\d{4}-\d{2}-\d{2}$/.test(p.fecha || '')) {
+        throw new Error('Gasto incompleto');
+      }
+      const n = h.getLastRow() + 1;
+      h.getRange(n, 1, 1, 3).setNumberFormat('@').setValues([[String(p.id), p.fecha, texto.slice(0, 200)]]);
+      h.getRange(n, 4).setValue(monto);
+      h.getRange(n, 5).setNumberFormat('@').setValue(String(p.quien || ''));
+      h.getRange(n, 6).setValue(new Date());
+    }
+    if (p.accion === 'viaje-borrar' && p.id && fila) h.deleteRow(fila);
+    SpreadsheetApp.flush();
+
+    return h.getDataRange().getValues().slice(1)
+      .filter(f => String(f[0]).length)
+      .map(f => ({
+        id: String(f[0]), fecha: String(f[1]), texto: String(f[2]),
+        monto: Number(f[3]) || 0, quien: String(f[4])
+      }));
+  } finally {
+    lock.releaseLock();
+  }
 }
 
 function leer_(h) {
