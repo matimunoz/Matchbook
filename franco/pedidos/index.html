@@ -3,19 +3,42 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Pide tu pan</title>
+<title>La Franquicia · Pide tu pan</title>
+<meta name="description" content="Elige tus panes y el día, y manda tu pedido por WhatsApp.">
+<meta property="og:title" content="La Franquicia · Pide tu pan">
+<meta property="og:description" content="Elige tus panes y el día, y manda tu pedido por WhatsApp.">
+<meta property="og:image" content="https://matchbook.cl/franco/pedidos/compartir.jpg">
+<meta property="og:url" content="https://matchbook.cl/franco/pedidos/">
+<meta property="og:type" content="website">
 <meta name="robots" content="noindex">
-<link rel="manifest" href="/franco/manifest.json">
-<link rel="apple-touch-icon" href="/franco/icons/icon-180.png">
-<link rel="icon" href="/franco/icons/icon-180.png">
-<meta name="theme-color" content="#FCEFED">
-<meta name="apple-mobile-web-app-title" content="Franco">
+<link rel="apple-touch-icon" href="/franco/pedidos/icono.png">
+<link rel="icon" href="/franco/pedidos/icono.png">
+<meta name="theme-color" content="#FFF8EC">
+<meta name="apple-mobile-web-app-title" content="La Franquicia">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/franco/estilo.css">
+<style>
+  /* Marca La Franquicia: café y naranjo del logo. El resto del hub sigue rojo.
+     El naranjo no va en textos ni botones: con blanco no se alcanza a leer. */
+  :root {
+    --naranjo: #EF9613;
+    --bg: #FFF8EC; --r1: #6E3C14; --r2: #8F5220; --r4: #EBD3AE; --r5: #FDF0DA;
+    --t1: #3D2410; --t2: #6F5238; --t3: #85684C;
+    --shadow: 0 6px 28px rgba(110,60,20,.10);
+  }
+  h1, h2 { font-family: 'Avenir Next', Futura, 'Century Gothic', 'Segoe UI', system-ui, sans-serif; font-weight: 700; }
+  h1 { font-size: 1.6rem; letter-spacing: .01em; }
+  h2 { font-size: 1.1rem; }
+  h2::after { content: ''; display: block; width: 34px; height: 4px; border-radius: 4px; background: var(--naranjo); margin-top: 7px; }
+  .logo { display: block; width: 210px; height: auto; margin: 0 auto 16px; }
+  .total { border-top-color: var(--naranjo); }
+  .pan button { border-color: var(--naranjo); }
+  .principal { border-radius: 50px; }
+</style>
 </head>
 <body>
 <div class="wrap">
-  <header class="header"><h1>Pide tu pan</h1><p id="bajada"></p></header>
+  <header class="header"><img class="logo" src="/franco/pedidos/logo.webp" width="520" height="427" alt="La Franquicia"><h1>Pide tu pan</h1><p id="bajada"></p></header>
   <p class="card" id="estado" role="status">Cargando los panes…</p>
   <form id="f" hidden>
     <section class="card" id="repetir" hidden><h2>Tu último pedido</h2>
