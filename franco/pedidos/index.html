@@ -58,10 +58,12 @@
       : new Date() >= cierra(iso) ? 'Los pedidos para ese día ya cerraron. Elige otro.' : '';
     if ($('error').textContent) return;
     // orden/index.html lee este formato al pegar: si cambia acá, cambiarlo allá
-    const texto = ['PEDIDO DE PAN', 'Nombre: ' + nombre,
-      'Entrega: ' + fechaLarga(iso) + ' (' + iso + ')',
-      ...items.map(x => x.cant + ' x ' + x.nombre + ' a ' + plata(x.precio)),
-      'Total: ' + plata(totalItems(items))].join('\n');
+    const dia = fechaLarga(iso);
+    const texto = ['🥖 *¡Hola Franco! Quiero pedir pan*', '',
+      '👤 ' + nombre, '📅 ' + dia[0].toUpperCase() + dia.slice(1), '',
+      '🛒 *Mi pedido*',
+      ...items.map(x => '• ' + x.cant + ' × ' + x.nombre + ': ' + plata(x.precio * x.cant)), '',
+      '💰 *Total: ' + plata(totalItems(items)) + '*'].join('\n');
     location.href = 'https://wa.me/' + FRANCO.whatsapp + '?text=' + encodeURIComponent(texto);
   };
 </script>
