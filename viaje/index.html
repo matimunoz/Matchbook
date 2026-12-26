@@ -100,6 +100,17 @@
   .botones { display: flex; gap: 8px; }
   .btn.suave { background: var(--card); color: var(--g1); border: 1.5px solid var(--g4); }
 
+  .filtro { display: flex; gap: 8px; padding: 10px 0 6px; }
+  .filtro button {
+    flex: 1; min-height: 40px; border: 1.5px solid var(--g4); background: var(--card);
+    border-radius: 50px; font-size: .84rem; color: var(--t2); cursor: pointer;
+  }
+  .filtro button[aria-pressed="true"] { background: var(--g2); border-color: var(--g2); color: #fff; font-weight: 600; }
+  .filtro [data-filtro="Alyn"][aria-pressed="true"] { background: var(--g4); border-color: var(--g4); color: var(--g1); }
+  .filtro [data-filtro="Matías"][aria-pressed="true"] { background: var(--g1); border-color: var(--g1); }
+  .lista > .btn { margin-top: 16px; }
+  .lista > [hidden] { display: none; }
+
   /* ── Días ── */
   .dias { display: flex; flex-direction: column; gap: 10px; }
   .dia {
@@ -146,6 +157,15 @@
   .plan div { margin-bottom: 9px; }
   .plan b { display: block; font-size: .76rem; font-weight: 600; color: var(--t2); }
 
+  .lugares { display: flex; flex-wrap: wrap; gap: 8px; margin: 4px 0 14px; }
+  .lugares a {
+    display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 14px 8px 11px;
+    border: 1.5px solid var(--g4); border-radius: 50px; background: var(--g5);
+    font-size: .84rem; color: var(--g1); text-decoration: none;
+  }
+  .lugares a:active { background: var(--g4); }
+  .lugares svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--g2); }
+
   .dia-cuerpo h2 { font-size: .9rem; font-weight: 600; color: var(--g1); margin: 8px 0 4px; }
   .gasto {
     display: flex; align-items: center; gap: 10px;
@@ -191,7 +211,7 @@
   <header class="header">
     <span class="header-deco">🗿</span>
     <h1>Rapa Nui</h1>
-    <p>Del 21 al 28 de enero</p>
+    <p>Del 21 al 28 de enero<span id="diaActual"></span></p>
   </header>
 
   <div class="tabs" id="tabs">
@@ -380,6 +400,7 @@ function armar() {
           <div><b>Mañana</b>${esc(d.manana)}</div>
           <div><b>Tarde y noche</b>${esc(d.tarde)}</div>
         </div>` : ''}
+        ${d.lugares ? `<div class="lugares">${d.lugares.map(enlaceMapa).join('')}</div>` : ''}
         <h2>Gastos</h2>
         <div id="gastos-${d.fecha}"></div>
         <form onsubmit="agregar(event, '${d.fecha}')" novalidate>
@@ -399,14 +420,32 @@ function armar() {
   Object.keys(LISTAS).forEach(l => {
     document.querySelector(`[data-vista="${l}"]`).innerHTML = `
       <div class="lista">
+        ${l === 'pendientes' ? `<div class="filtro" role="group" aria-label="Ver pendientes de">${['Todos', ...PERSONAS].map(p =>
+          `<button type="button" data-filtro="${p}" aria-pressed="${p === filtro}" onclick="filtrar('${p}')">${p}</button>`).join('')}</div>` : ''}
         <div id="lista-${l}"></div>
-        <form onsubmit="agregarItem(event, '${l}')" novalidate>
+        <button class="btn" type="button" id="abrir-${l}" onclick="verFormulario('${l}', true)">+ Agregar</button>
+        <form id="form-${l}" onsubmit="agregarItem(event, '${l}')" novalidate hidden>
           ${camposItem(l, 'nuevo-' + l, {})}
-          <button class="btn" type="submit">Agregar</button>
+          <div class="botones">
+            <button class="btn suave" type="button" onclick="verFormulario('${l}', false)">Cerrar</button>
+            <button class="btn" type="submit">Agregar</button>
+          </div>
           <div class="error" role="alert"></div>
         </form>
       </div>`;
   });
+}
+
+function enlaceMapa(lugar) {
+  const url = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(lugar + ', Isla de Pascua, Chile');
+  return `<a href="${esc(url)}" target="_blank" rel="noopener" aria-label="${esc(lugar)} en Google Maps"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>${esc(lugar)}</a>`;
+}
+
+// Durante el viaje, el encabezado dice en qué día van
+function pintarDia() {
+  const dias = ITINERARIO.filter(d => d.fecha !== 'antes');
+  const n = dias.findIndex(d => d.fecha === hoy()) + 1;
+  document.getElementById('diaActual').textContent = n ? ` · Día ${n} de ${dias.length}` : '';
 }
 
 function camposItem(l, pre, it) {
@@ -422,6 +461,7 @@ function camposItem(l, pre, it) {
 }
 
 function pintar() {
+  pintarDia();
   pintarListas();
   const todos = gastos();
   const pendientes = new Set(cola.map(op => op.id));
@@ -446,6 +486,8 @@ function pintar() {
 
 // Con un ítem en edición no se repinta, para no perder lo que se escribe
 let editando = '';
+let filtro = 'Todos';   // no se guarda: al abrir se ven todos los pendientes
+const pasaFiltro = x => filtro === 'Todos' || x.quien === filtro || x.quien === 'Los dos';
 function pintarListas() {
   if (editando) return;
   const todos = items();
@@ -461,9 +503,9 @@ function pintarListas() {
       (a.hecho ? 1 : 0) - (b.hecho ? 1 : 0) || (a.limite || '9').localeCompare(b.limite || '9'));
     const grupos = l === 'llevar'
       ? LISTAS[l].quienes.map(q => [q, orden.filter(x => x.quien === q)]).filter(g => g[1].length)
-      : [['', orden]];
-    document.getElementById('lista-' + l).innerHTML = !suyos.length
-      ? '<div class="vacio">La lista está vacía.</div>'
+      : [['', orden.filter(pasaFiltro)]];
+    document.getElementById('lista-' + l).innerHTML = !grupos.some(g => g[1].length)
+      ? `<div class="vacio">${suyos.length ? `No hay pendientes de ${filtro}.` : 'La lista está vacía.'}</div>`
       : grupos.map(([q, g]) => (q ? `<h2>${etiqueta(q)}</h2>` : '') + g.map(x => filaItem(x, pendientes.has(x.id))).join('')).join('');
   });
 }
@@ -566,6 +608,23 @@ function verVista(v) {
   document.querySelectorAll('[data-tab]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.tab === v)));
 }
 
+function filtrar(p) {
+  cerrarEditor();
+  filtro = p;
+  document.querySelectorAll('[data-filtro]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.filtro === p)));
+  pintarListas();
+}
+
+function verFormulario(l, si) {
+  const f = document.getElementById('form-' + l);
+  const boton = document.getElementById('abrir-' + l);
+  f.hidden = !si;
+  boton.hidden = si;
+  if (!si) { f.querySelector('.error').textContent = ''; boton.focus(); return; }
+  f.elements.texto.focus({ preventScroll: true });
+  f.scrollIntoView({ block: 'center' });
+}
+
 function datosItem(f) {
   const d = { texto: f.elements.texto.value.trim(), quien: f.elements.quien.value };
   if (f.elements.limite) d.limite = f.elements.limite.value;
@@ -580,6 +639,8 @@ function agregarItem(ev, lista) {
   error.textContent = d.texto ? '' : 'Escribe qué quieres agregar.';
   if (!d.texto) return;
   cerrarEditor();
+  // Que lo recién agregado no quede escondido por el filtro
+  if (lista === 'pendientes' && !pasaFiltro(d)) filtrar('Todos');
   const id = 'i' + Date.now() + Math.random().toString(36).slice(2, 7);
   const ok = encolar({ accion: 'viaje-item-agregar', id, lista, ...d });
   if (!ok) error.textContent = 'Este teléfono no pudo guardarlo. No cierres la página hasta que se envíe.';
@@ -641,6 +702,11 @@ pintar();
 if (ITINERARIO.some(d => d.fecha === hoy())) abrir(hoy());
 sincronizar();
 window.addEventListener('online', sincronizar);
+// Copia guardada de la página y del hub, para abrirlos sin señal
+if ('serviceWorker' in navigator) {
+  ['/viaje/', '/alyn/'].forEach(scope =>
+    navigator.serviceWorker.register('/sw-viaje.js', { scope }).catch(() => {}));
+}
 document.addEventListener('visibilitychange', () => { if (!document.hidden) sincronizar(); });
 </script>
 <script src="/alyn/volver.js"></script>

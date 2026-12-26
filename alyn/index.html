@@ -453,6 +453,12 @@
     });
   })();
 
+  // Copia guardada del hub y del viaje, para abrirlos sin señal
+  if ('serviceWorker' in navigator) {
+    ['/viaje/', '/alyn/'].forEach(scope =>
+      navigator.serviceWorker.register('/sw-viaje.js', { scope }).catch(() => {}));
+  }
+
   function ocultarAviso() {
     try { localStorage.setItem('alyn_instalada', '1'); } catch (e) {}
     document.getElementById('install').style.display = 'none';
