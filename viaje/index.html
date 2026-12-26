@@ -96,7 +96,7 @@
   .lapiz:active span { background: var(--g4); }
   .lapiz svg { display: block; width: 16px; height: 16px; }
   .editor { background: var(--g5); border-radius: var(--rsm); padding: 14px; margin: 8px 0; }
-  .lista .editor input, .lista .editor select { background-color: var(--card); }
+  .editor input, .editor select, .editor textarea { background-color: var(--card); }
   .botones { display: flex; gap: 8px; }
   .btn.suave { background: var(--card); color: var(--g1); border: 1.5px solid var(--g4); }
 
@@ -167,6 +167,10 @@
   .lugares svg { width: 15px; height: 15px; flex-shrink: 0; color: var(--g2); }
 
   .dia-cuerpo h2 { font-size: .9rem; font-weight: 600; color: var(--g1); margin: 8px 0 4px; }
+  .nota { display: flex; align-items: center; border-bottom: 1px solid var(--g5); padding: 6px 0; }
+  .nota-cuerpo { flex: 1; min-width: 0; font-size: .92rem; line-height: 1.45; }
+  .nota-texto { display: block; white-space: pre-line; overflow-wrap: anywhere; margin-top: 5px; }
+  .nota-estado { font-size: .76rem; color: var(--t2); }
   .gasto {
     display: flex; align-items: center; gap: 10px;
     padding: 9px 0; border-bottom: 1px solid var(--g5);
@@ -180,7 +184,7 @@
   /* ── Agregar ── */
   form { margin-top: 14px; }
   label, .quien-lab { display: block; font-size: .78rem; color: var(--t2); margin-bottom: 4px; }
-  form input, form select {
+  form input, form select, form textarea {
     width: 100%; border: 1.5px solid var(--g4); border-radius: var(--rsm);
     padding: 11px 13px; font-size: 1rem; font-family: inherit;
     color: var(--t1); background: var(--g5); margin-bottom: 10px;
@@ -190,7 +194,8 @@
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%2345856A' stroke-width='2'%3E%3Cpath d='M1 1l5 5 5-5'/%3E%3C/svg%3E");
     background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px;
   }
-  form input:focus, form select:focus { outline: none; border-color: var(--g2); }
+  form textarea { display: block; min-height: 96px; line-height: 1.45; resize: vertical; }
+  form input:focus, form select:focus, form textarea:focus { outline: none; border-color: var(--g2); }
   .quien { display: flex; gap: 8px; margin-bottom: 12px; }
   .quien button {
     flex: 1; border: 1.5px solid var(--g4); background: var(--card);
@@ -269,23 +274,40 @@ function guardar() {
   try {
     localStorage.setItem('viaje_servidor', JSON.stringify(servidor));
     localStorage.setItem('viaje_items', JSON.stringify(itemsHoja));
+    localStorage.setItem('viaje_diario', JSON.stringify(diario));
     localStorage.setItem('viaje_cola', JSON.stringify(cola));
     return true;
   } catch (e) { return false; }
 }
 let servidor = leer('viaje_servidor', []);
 let itemsHoja = leer('viaje_items', null);   // null: este teléfono aún no se conecta
+// null mientras la hoja no responda con "diario": el Apps Script publicado es
+// anterior, y no se muestran el diario ni la edición de gastos.
+let diario   = leer('viaje_diario', null);
 let cola     = leer('viaje_cola', []);
 let quien    = leer('viaje_quien', '');
 let sincronizando = false;
+
+// El script anterior acepta estas acciones sin hacer nada. Solo se envían
+// cuando ya respondió con "diario", para no perder lo escrito.
+const NUEVAS = ['viaje-nota', 'viaje-gasto-cambiar'];
+let scriptNuevo = false;
+const enviable = op => scriptNuevo || !NUEVAS.includes(op.accion);
 
 function gastos() {
   let g = servidor.slice();
   cola.forEach(op => {
     if (op.accion === 'viaje-borrar') g = g.filter(x => x.id !== op.id);
+    if (op.accion === 'viaje-gasto-cambiar') g = g.map(x => x.id === op.id ? { ...x, ...op } : x);
     if (op.accion === 'viaje-agregar' && !g.some(x => x.id === op.id)) g.push(op);
   });
   return g;
+}
+
+function nota(fecha, p) {
+  const escrita = cola.concat().reverse().find(op => op.accion === 'viaje-nota' && op.fecha === fecha && op.quien === p);
+  const n = escrita || (diario || []).find(x => x.fecha === fecha && x.quien === p);
+  return { texto: n ? n.texto : '', porEnviar: Boolean(escrita) };
 }
 
 function items() {
@@ -327,7 +349,7 @@ async function sincronizar() {
     do {
       // La primera vez se manda la base, antes que cualquier cambio en cola.
       // El script la usa solo si la pestaña de listas no existe todavía.
-      const op = itemsHoja ? cola[0] : null;
+      const op = itemsHoja ? cola.find(enviable) : null;
       const r = await api(op || {
         accion: 'viaje-listar',
         ...(itemsHoja ? {} : { base: JSON.stringify(LISTAS_BASE) })
@@ -336,10 +358,12 @@ async function sincronizar() {
       if (!Array.isArray(r.gastos) || !Array.isArray(r.items)) throw new Error('script sin actualizar');
       servidor = r.gastos;
       itemsHoja = r.items;
-      if (op) cola.shift();
+      scriptNuevo = Array.isArray(r.diario);
+      if (scriptNuevo) diario = r.diario;
+      if (op && enviable(op)) cola.splice(cola.indexOf(op), 1);
       guardar();
-    } while (cola.length);
-    avisar('');
+    } while (cola.some(enviable));
+    avisar(cola.length ? 'Hay cambios guardados solo en este teléfono. Se enviarán más adelante.' : '');
   } catch (e) {
     avisar(cola.length
       ? 'Hay cambios guardados solo en este teléfono. Se enviarán cuando vuelva la conexión.'
@@ -401,6 +425,7 @@ function armar() {
           <div><b>Tarde y noche</b>${esc(d.tarde)}</div>
         </div>` : ''}
         ${d.lugares ? `<div class="lugares">${d.lugares.map(enlaceMapa).join('')}</div>` : ''}
+        ${d.fecha === 'antes' ? '' : `<div id="diario-${d.fecha}"></div>`}
         <h2>Gastos</h2>
         <div id="gastos-${d.fecha}"></div>
         <form onsubmit="agregar(event, '${d.fecha}')" novalidate>
@@ -473,15 +498,39 @@ function pintar() {
   ITINERARIO.forEach(({ fecha }) => {
     const g = todos.filter(x => x.fecha === fecha);
     document.getElementById('suma-' + fecha).textContent = g.length ? plata(suma(g)) : '';
-    document.getElementById('gastos-' + fecha).innerHTML = g.length ? g.map(x => `
-      <div class="gasto">
+    pintarDiario(fecha);
+    // Con un gasto en edición no se repinta, para no perder lo que se escribe
+    const caja = document.getElementById('gastos-' + fecha);
+    if (caja.querySelector('.editor')) return;
+    caja.innerHTML = g.length ? g.map(x => `
+      <div class="gasto" id="gasto-${esc(x.id)}">
         <span class="gasto-cuerpo">${esc(x.texto)}
           <span class="gasto-meta">Pagó ${etiqueta(x.quien)}${pendientes.has(x.id) ? 'por enviar' : ''}</span>
         </span>
         <span class="gasto-monto">${plata(x.monto)}</span>
-        <button class="borrar" type="button" aria-label="Quitar ${esc(x.texto)}" onclick="borrar('${esc(x.id)}')">✕</button>
+        ${diario ? lapiz(x.texto, `editarGasto('${esc(x.id)}')`)
+          : `<button class="borrar" type="button" aria-label="Quitar ${esc(x.texto)}" onclick="borrar('${esc(x.id)}')">✕</button>`}
       </div>`).join('') : '<div class="vacio">Todavía no hay gastos.</div>';
   });
+}
+
+function pintarDiario(fecha) {
+  const caja = document.getElementById('diario-' + fecha);
+  if (!caja || !diario || caja.querySelector('.editor')) return;
+  caja.innerHTML = '<h2>Diario</h2>' + PERSONAS.map(p => {
+    const n = nota(fecha, p);
+    return `
+      <div class="nota" data-nota="${p}">
+        <div class="nota-cuerpo">${etiqueta(p)}${n.porEnviar ? '<span class="nota-estado">por enviar</span>' : ''}
+          ${n.texto ? `<span class="nota-texto">${esc(n.texto)}</span>` : '<span class="nota-estado">Aún no escribe</span>'}
+        </div>
+        ${lapiz('la nota de ' + p, `editarNota('${fecha}', '${p}')`)}
+      </div>`;
+  }).join('');
+}
+
+function lapiz(que, accion) {
+  return `<button class="lapiz" type="button" aria-label="Editar ${esc(que)}" onclick="${accion}"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7.5 18.5 3 20l1.5-4.5z"/><path d="M14 6l3 3"/></svg></span></button>`;
 }
 
 // Con un ítem en edición no se repinta, para no perder lo que se escribe
@@ -530,7 +579,7 @@ function filaItem(x, porEnviar) {
         <span class="item-nombre">${esc(x.texto)}</span>
         ${detalle ? `<span class="item-meta">${detalle}</span>` : ''}
       </button>
-      <button class="lapiz" type="button" aria-label="Editar ${esc(x.texto)}" onclick="editar('${esc(x.id)}')"><span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7.5 18.5 3 20l1.5-4.5z"/><path d="M14 6l3 3"/></svg></span></button>
+      ${lapiz(x.texto, `editar('${esc(x.id)}')`)}
     </div>`;
 }
 
@@ -591,6 +640,7 @@ function agregar(ev, fecha) {
     : !quien ? 'Elige quién pagó.' : '';
   if (error.textContent) return;
 
+  cerrarDia('gastos', fecha);
   const id = 'g' + Date.now() + Math.random().toString(36).slice(2, 7);
   const ok = encolar({ accion: 'viaje-agregar', id, fecha, texto, monto, quien });
   if (!ok) error.textContent = 'Este teléfono no pudo guardarlo. No cierres la página hasta que se envíe.';
@@ -599,7 +649,82 @@ function agregar(ev, fecha) {
 
 function borrar(id) {
   const g = gastos().find(x => x.id === id);
-  if (g && confirm(`¿Quitar "${g.texto}" por ${plata(g.monto)}?`)) encolar({ accion: 'viaje-borrar', id });
+  if (!g || !confirm(`¿Quitar "${g.texto}" por ${plata(g.monto)}?`)) return;
+  cerrarDia('gastos', g.fecha);
+  encolar({ accion: 'viaje-borrar', id });
+}
+
+// Cierra lo que se esté editando en los gastos o el diario de un día
+function cerrarDia(parte, fecha) {
+  const ed = document.querySelector(`#${parte}-${fecha} .editor`);
+  if (!ed) return;
+  ed.remove();
+  pintar();
+}
+
+function editarGasto(id) {
+  const x = gastos().find(g => g.id === id);
+  if (!x) return;
+  cerrarDia('gastos', x.fecha);
+  document.getElementById('gasto-' + id).outerHTML = `
+    <form class="editor" onsubmit="guardarGasto(event, '${esc(id)}')" novalidate>
+      <label for="gasto-texto-${esc(id)}">En qué</label>
+      <input id="gasto-texto-${esc(id)}" name="texto" type="text" maxlength="120" autocomplete="off" value="${esc(x.texto)}">
+      <label for="gasto-monto-${esc(id)}">Monto en pesos</label>
+      <input id="gasto-monto-${esc(id)}" name="monto" type="text" inputmode="numeric" maxlength="11" autocomplete="off" oninput="formatear(this)" value="${miles(x.monto)}">
+      <label for="gasto-quien-${esc(id)}">Quién pagó</label>
+      <select id="gasto-quien-${esc(id)}" name="quien">${PERSONAS.map(p =>
+        `<option${p === x.quien ? ' selected' : ''}>${p}</option>`).join('')}</select>
+      <div class="botones">
+        <button class="btn suave" type="button" onclick="borrar('${esc(id)}')">Quitar</button>
+        <button class="btn suave" type="button" onclick="cerrarDia('gastos', '${x.fecha}')">Cancelar</button>
+        <button class="btn" type="submit">Guardar</button>
+      </div>
+      <div class="error" role="alert"></div>
+    </form>`;
+}
+
+function guardarGasto(ev, id) {
+  ev.preventDefault();
+  const f = ev.target;
+  const x = gastos().find(g => g.id === id);
+  const texto = f.elements.texto.value.trim();
+  const monto = Number(f.elements.monto.value.replace(/\D/g, ''));
+  const error = f.querySelector('.error');
+  error.textContent = !x ? 'Este gasto ya no está en la lista.'
+    : !texto ? 'Escribe en qué fue el gasto.' : !monto ? 'Escribe el monto.' : '';
+  if (error.textContent) return;
+  const d = { texto, monto, quien: f.elements.quien.value };
+  cerrarDia('gastos', x.fecha);
+  encolar({ accion: 'viaje-gasto-cambiar', id, ...d });
+}
+
+function editarNota(fecha, p) {
+  const caja = document.getElementById('diario-' + fecha);
+  const abierta = caja.querySelector('.editor textarea');
+  if (abierta && abierta.value !== abierta.defaultValue && !confirm('¿Descartar lo que escribiste en la otra nota?')) return;
+  cerrarDia('diario', fecha);
+  const id = `nota-${fecha}-${p}`;
+  caja.querySelector(`[data-nota="${p}"]`).outerHTML = `
+    <form class="editor" onsubmit="guardarNota(event, '${fecha}', '${p}')" novalidate>
+      <label for="${id}">Nota de ${p}</label>
+      <textarea id="${id}" name="texto" maxlength="500" placeholder="Lo mejor del día, lo más chistoso, qué comieron…"></textarea>
+      <div class="botones">
+        <button class="btn suave" type="button" onclick="cerrarDia('diario', '${fecha}')">Cancelar</button>
+        <button class="btn" type="submit">Guardar</button>
+      </div>
+    </form>`;
+  const campo = document.getElementById(id);
+  campo.defaultValue = nota(fecha, p).texto;
+  campo.focus();
+}
+
+function guardarNota(ev, fecha, p) {
+  ev.preventDefault();
+  const texto = ev.target.elements.texto.value.trim();
+  const cambio = texto !== nota(fecha, p).texto;
+  cerrarDia('diario', fecha);
+  if (cambio) encolar({ accion: 'viaje-nota', id: `nota-${fecha}-${p}`, fecha, quien: p, texto });
 }
 
 function verVista(v) {

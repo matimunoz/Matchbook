@@ -81,12 +81,14 @@ function responder_(cb, salida) {
     .setMimeType(ContentService.MimeType.JAVASCRIPT);
 }
 
-/* ── Viaje (/viaje/): gastos y listas ───────────────────────────────────
-   Cada acción responde con todo: { gastos, items }.
+/* ── Viaje (/viaje/): gastos, listas y diario ───────────────────────────
+   Cada acción responde con todo: { gastos, items, diario }. La página solo
+   muestra el diario y la edición de gastos si la respuesta trae "diario".
    Los id los crea el teléfono, para que reintentar un envío no duplique.
    Por lo mismo, cambiar o borrar algo que ya no está no es un error. */
 const HOJA_VIAJE  = 'Viaje';
 const HOJA_LISTAS = 'Viaje listas';
+const HOJA_DIARIO = 'Viaje diario';
 
 function viaje_(ss, p) {
   const lock = LockService.getScriptLock();
@@ -95,12 +97,15 @@ function viaje_(ss, p) {
     const nueva  = !ss.getSheetByName(HOJA_LISTAS);
     const gastos = pestana_(ss, HOJA_VIAJE, ['id', 'fecha', 'texto', 'monto', 'quien', 'creado']);
     const listas = pestana_(ss, HOJA_LISTAS, ['id', 'lista', 'texto', 'quien', 'limite', 'hecho', 'creado']);
+    const diario = pestana_(ss, HOJA_DIARIO, ['id', 'fecha', 'quien', 'texto', 'cambiado']);
 
     /* Las listas parten con lo que trae viaje/listas.js, una sola vez. */
     if (nueva && p.base) JSON.parse(p.base).forEach(it => itemAgregar_(listas, it));
 
     if (p.accion === 'viaje-agregar')      gastoAgregar_(gastos, p);
     if (p.accion === 'viaje-borrar')       quitar_(gastos, p.id);
+    if (p.accion === 'viaje-gasto-cambiar') gastoCambiar_(gastos, p);
+    if (p.accion === 'viaje-nota')         notaGuardar_(diario, p);
     if (p.accion === 'viaje-item-agregar') itemAgregar_(listas, p);
     if (p.accion === 'viaje-item-cambiar') itemCambiar_(listas, p);
     if (p.accion === 'viaje-item-borrar')  quitar_(listas, p.id);
@@ -115,6 +120,9 @@ function viaje_(ss, p) {
       items: filas_(listas).map(f => ({
         id: String(f[0]), lista: String(f[1]), texto: String(f[2]),
         quien: String(f[3]), limite: String(f[4]), hecho: String(f[5])
+      })),
+      diario: filas_(diario).map(f => ({
+        fecha: String(f[1]), quien: String(f[2]), texto: String(f[3])
       }))
     };
   } finally {
@@ -158,6 +166,28 @@ function gastoAgregar_(h, p) {
   h.getRange(n, 4).setValue(monto);
   h.getRange(n, 5).setNumberFormat('@').setValue(String(p.quien || ''));
   h.getRange(n, 6).setValue(new Date());
+}
+
+/* Cambia solo los campos que vienen y son válidos */
+function gastoCambiar_(h, p) {
+  const fila = filaDe_(h, p.id);
+  if (!fila) return;
+  const texto = String(p.texto || '').trim();
+  const monto = Math.round(Number(p.monto));
+  if (texto) h.getRange(fila, 3).setNumberFormat('@').setValue(texto.slice(0, 200));
+  if (monto > 0) h.getRange(fila, 4).setValue(monto);
+  if (p.quien) h.getRange(fila, 5).setNumberFormat('@').setValue(String(p.quien));
+}
+
+/* Una nota por persona y por día. Guardarla vacía la quita. */
+function notaGuardar_(h, p) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(p.fecha || '') || !p.quien) throw new Error('Nota incompleta');
+  const id = p.fecha + ' ' + p.quien;
+  const texto = String(p.texto || '').trim();
+  if (!texto) { quitar_(h, id); return; }
+  const n = filaDe_(h, id) || h.getLastRow() + 1;
+  h.getRange(n, 1, 1, 4).setNumberFormat('@').setValues([[id, p.fecha, String(p.quien), texto.slice(0, 500)]]);
+  h.getRange(n, 5).setValue(new Date());
 }
 
 function itemAgregar_(h, p) {
