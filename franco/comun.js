@@ -29,25 +29,34 @@ function panesGuardados() {
 }
 
 // Lista de panes con botones − y +. Devuelve cómo leerla y vaciarla.
-function selectorPanes(caja, alCambiar = () => {}) {
+// Con "escribir", la cantidad también se puede teclear (para anotar la feria).
+function selectorPanes(caja, alCambiar = () => {}, escribir = false) {
+  const max = escribir ? 999 : 99;
   const cant = FRANCO.panes.map(() => 0);
   caja.innerHTML = FRANCO.panes.map((p, i) => `
     <div class="pan">
       ${fotoPan(p)}
       <span class="pan-txt"><b>${esc(p.nombre)}</b>${detallePan(p)}</span>
       <button type="button" data-i="${i}" data-d="-1" aria-label="Quitar ${esc(p.nombre)}">−</button>
-      <output>0</output>
+      ${escribir ? `<input class="cant" type="number" inputmode="numeric" min="0" max="${max}" value="0" data-n="${i}" aria-label="Cantidad de ${esc(p.nombre)}">` : '<output>0</output>'}
       <button type="button" data-i="${i}" data-d="1" aria-label="Agregar ${esc(p.nombre)}">+</button>
     </div>`).join('');
   const pintar = () => {
-    caja.querySelectorAll('output').forEach((o, i) => { o.textContent = cant[i]; });
+    caja.querySelectorAll('output, .cant').forEach((o, i) => { o.value = cant[i]; });
     alCambiar();
   };
   caja.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
-    cant[b.dataset.i] = Math.min(99, Math.max(0, cant[b.dataset.i] + Number(b.dataset.d)));
+    cant[b.dataset.i] = Math.min(max, Math.max(0, cant[b.dataset.i] + Number(b.dataset.d)));
     pintar();
+  };
+  // Al tocar la cantidad se escribe encima del número
+  caja.querySelectorAll('.cant').forEach(c => { c.onfocus = () => c.select(); });
+  caja.oninput = e => {
+    if (!e.target.dataset.n) return;
+    cant[e.target.dataset.n] = Math.min(max, Math.max(0, Math.floor(Number(e.target.value)) || 0));
+    alCambiar();
   };
   return {
     items: () => FRANCO.panes.map((p, i) => ({ nombre: p.nombre, precio: p.precio, cant: cant[i] })).filter(x => x.cant),

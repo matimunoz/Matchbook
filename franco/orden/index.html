@@ -39,8 +39,8 @@
   .hornear { background: var(--r5); border-radius: 12px; padding: 11px 14px; margin-bottom: 10px; font-size: .92rem; }
   details { border-top: 1.5px solid var(--r4); margin-top: 8px; padding-top: 4px; }
   summary { color: var(--r2); font-weight: 600; padding: 9px 0; cursor: pointer; }
-  .anotar { display: grid; grid-template-columns: 1fr 110px; gap: 8px; margin-top: 10px; }
-  .anotar button { grid-column: 1 / -1; margin: 0; }
+  .anotar { display: grid; grid-template-columns: 2fr 3fr; gap: 8px; margin-top: 10px; }
+  .anotar button, .anotar [name=texto] { grid-column: 1 / -1; margin: 0; }
   table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
   th, td { text-align: right; padding: 9px 2px; border-top: 1px solid var(--r5); }
   th { color: var(--t2); font-weight: 500; border: 0; }
@@ -74,29 +74,22 @@
     <p class="nota llegada"><span id="llegada" role="status"></span> <button class="enlace" id="actualizar">Actualizar</button></p>
     <div class="proximos" id="proximos"></div>
     <div class="hornear" id="hornear"></div><div id="pedidos"></div>
-    <details><summary>Pegar pedido de WhatsApp</summary>
-      <form id="fPegar">
-        <label for="texto">Copia el mensaje del cliente y pégalo acá</label><textarea id="texto" rows="5"></textarea>
-        <p class="nota" id="pegarMsg" role="status"></p><button class="principal">Agregar pedido</button>
-      </form></details>
     <details><summary>Anotar pedido a mano</summary>
       <form id="fPedido"><div id="panes"></div>
-        <label for="nombre">Nombre</label><input id="nombre" required maxlength="60">
+        <label for="nombre">Nombre <span id="nombreOpc">(en la feria no hace falta)</span></label><input id="nombre" maxlength="60">
         <label for="lugar">Lugar</label><select id="lugar"></select>
         <p class="nota" id="pedidoMsg" role="alert"></p><button class="principal">Agregar pedido</button>
       </form></details>
   </section>
 
-  <section class="card"><h2>Otras ventas</h2>
-    <p class="nota">Lo vendido sin pedido, como el total de la feria.</p><div id="ventas"></div>
-    <form class="anotar" data-tipo="ventas"><input name="texto" placeholder="Feria" aria-label="Detalle de la venta" maxlength="80">
-      <input name="monto" type="number" inputmode="numeric" min="1" step="1" required placeholder="Monto" aria-label="Monto de la venta"><button class="principal">Anotar venta</button></form>
-  </section>
+  <section class="card" id="ventasCaja" hidden><h2>Otras ventas</h2><div id="ventas"></div></section>
 
   <section class="card"><h2>Otros gastos</h2>
-    <p class="nota">Puesto, bencina, bolsas. El costo de los pedidos ya se descuenta solo; para la feria, anota acá lo que te costó ese pan.</p><div id="costos"></div>
-    <form class="anotar" data-tipo="costos"><input name="texto" required placeholder="Bencina" aria-label="Detalle del gasto" maxlength="80">
-      <input name="monto" type="number" inputmode="numeric" min="1" step="1" required placeholder="Monto" aria-label="Monto del gasto"><button class="principal">Anotar gasto</button></form>
+    <p class="nota">Lo que no está en el costo de tus panes: puesto, bencina, bolsas. Lo de la semana o del mes se reparte entre los días de venta.</p><div id="costos"></div>
+    <form class="anotar" id="fGasto"><input name="texto" required placeholder="Bencina" aria-label="Detalle del gasto" maxlength="80">
+      <input name="monto" type="number" inputmode="numeric" min="1" step="1" required placeholder="Monto" aria-label="Monto del gasto">
+      <select name="freq" aria-label="Frecuencia"><option value="dia">Para este día</option><option value="semana">Para la semana</option><option value="mes">Para el mes</option></select>
+      <button class="principal">Anotar gasto</button></form>
   </section>
 
   <section class="card"><h2 id="mesNombre"></h2><div id="mes"></div></section>
@@ -156,10 +149,26 @@
   };
 
   // Un pedido cuenta como venta aunque falte pagarlo; lo pendiente va en "por cobrar"
-  function cuentas(filtro) {
+  // Los gastos de la semana o del mes se reparten entre sus días de venta.
+  // Un gasto sin "freq" es de antes de que existiera: vale para su día.
+  const esVenta = f => { const d = deISO(f).getDay(); return FRANCO.feria.includes(d) || !!FRANCO.entregas[d]; };
+  const desde = (f, n, dias) => Array.from({ length: dias }, (_, i) => { const d = deISO(f); d.setDate(d.getDate() + n + i); return aISO(d); });
+  const semanaDe = f => desde(f, -((deISO(f).getDay() + 6) % 7), 7);
+  const mesDe = f => desde(f.slice(0, 8) + '01', 0, new Date(Number(f.slice(0, 4)), Number(f.slice(5, 7)), 0).getDate());
+  function diasDelGasto(x) {
+    if (x.freq !== 'semana' && x.freq !== 'mes') return [x.fecha];
+    return (x.freq === 'semana' ? semanaDe : mesDe)(x.fecha).filter(esVenta);
+  }
+  function gastoEn(x, fechas) {
+    const dias = diasDelGasto(x);
+    return x.monto * dias.filter(f => fechas.includes(f)).length / dias.length;
+  }
+
+  function cuentas(fechas) {
+    const filtro = x => fechas.includes(x.fecha);
     const suma = (l, f) => l.filter(filtro).reduce((s, x) => s + f(x), 0);
     const vendido = suma(datos.pedidos, p => totalItems(p.items)) + suma(datos.ventas, x => x.monto);
-    const gastos = suma(datos.costos, x => x.monto);
+    const gastos = Math.round(datos.costos.reduce((s, x) => s + gastoEn(x, fechas), 0));
     const panes = suma(datos.pedidos, p => p.items.reduce((s, x) => s + (x.costo || 0) * x.cant, 0));
     const costos = panes + gastos;
     const faltan = [...new Set(datos.pedidos.filter(filtro).flatMap(p => p.items.filter(x => !x.costo).map(x => x.nombre)))];
@@ -172,7 +181,7 @@
     const toca = FRANCO.feria.includes(dia) ? 'feria' : (FRANCO.entregas[dia] || []).join(' y ').toLowerCase();
     $('diaNombre').textContent = (fecha === aISO(new Date()) ? 'Hoy, ' : '') + d.toLocaleDateString('es-CL', { weekday: 'long' }) + (toca ? ' · ' + toca : '');
 
-    const c = cuentas(delDia);
+    const c = cuentas([fecha]);
     $('cVendido').textContent = plata(c.vendido);
     $('cCostos').textContent = plata(c.costos);
     $('cGanancia').textContent = plata(c.ganancia);
@@ -196,18 +205,29 @@
         <div class="marcas">${['entregado', 'pagado'].map(m => `<label><input type="checkbox" data-id="${esc(p.id)}" data-marca="${m}" ${p[m] ? 'checked' : ''}>${m[0].toUpperCase() + m.slice(1)}</label>`).join('')}</div>
       </div>`).join('') || '<p class="vacio">Sin pedidos para este día.</p>';
 
+    // "Otras ventas" ya no se anotan: solo se ven las que quedaron de antes
+    $('ventasCaja').hidden = !datos.ventas.some(delDia);
+    const semana = semanaDe(fecha), mesActual = mesDe(fecha);
+    const delGasto = x => x.freq === 'semana' ? semana.includes(x.fecha) : x.freq === 'mes' ? mesActual.includes(x.fecha) : x.fecha === fecha;
+    const cuando = x => {
+      if (x.freq !== 'semana' && x.freq !== 'mes') return '';
+      const hoyToca = gastoEn(x, [fecha]);
+      return `<br><span class="nota">Para ${x.freq === 'semana' ? 'la semana' : 'el mes'}${hoyToca ? ': ' + plata(hoyToca) + ' a este día' : ''}</span>`;
+    };
     ['ventas', 'costos'].forEach(t => {
-      $(t).innerHTML = datos[t].filter(delDia).map(x => `<div class="fila"><span class="t">${esc(x.texto)}</span><span class="m">${plata(x.monto)}</span>
+      $(t).innerHTML = datos[t].filter(t === 'costos' ? delGasto : delDia).map(x => `<div class="fila"><span class="t">${esc(x.texto)}${cuando(x)}</span><span class="m">${plata(x.monto)}</span>
         <button class="quitar" data-tipo="${t}" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.texto)}">×</button></div>`).join('');
     });
 
-    const mes = fecha.slice(0, 7), delMes = x => x.fecha.startsWith(mes);
+    const delMes = x => mesActual.includes(x.fecha);
     $('mesNombre').textContent = 'Resumen de ' + d.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
-    const totalMes = cuentas(delMes);
-    const dias = [...new Set([...datos.pedidos, ...datos.ventas, ...datos.costos].filter(delMes).map(x => x.fecha))].sort();
+    const totalMes = cuentas(mesActual);
+    const dias = [...new Set([...datos.pedidos, ...datos.ventas, ...datos.costos.filter(x => !x.freq || x.freq === 'dia')].filter(delMes).map(x => x.fecha))].sort();
     const celdas = q => `<td>${plata(q.vendido)}</td><td>${plata(q.costos)}</td><td>${plata(q.ganancia)}</td>`;
-    $('mes').innerHTML = dias.length ? `<table><thead><tr><th>Día</th><th>Vendido</th><th>Costos</th><th>Ganancia</th></tr></thead>
-      <tbody>${dias.map(f => `<tr><td><button data-ir="${f}">${deISO(f).toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric' })}</button></td>${celdas(cuentas(x => x.fecha === f))}</tr>`).join('')}</tbody>
+    // Lo repartido a días en que todavía no hay nada anotado va en una sola fila
+    const resto = cuentas(mesActual.filter(f => !dias.includes(f)));
+    $('mes').innerHTML = dias.length || resto.costos ? `<table><thead><tr><th>Día</th><th>Vendido</th><th>Costos</th><th>Ganancia</th></tr></thead>
+      <tbody>${dias.map(f => `<tr><td><button data-ir="${f}">${deISO(f).toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric' })}</button></td>${celdas(cuentas([f]))}</tr>`).join('')}${resto.costos ? `<tr><td>Otros días</td>${celdas(resto)}</tr>` : ''}</tbody>
       <tfoot><tr><td>Total</td>${celdas(totalMes)}</tr></tfoot></table>${totalMes.faltan.length ? `<p class="nota" style="margin-top:10px">Falta el costo de ${totalMes.faltan.map(esc).join(', ')}, así que la ganancia real es menor.</p>` : ''}` : '<p class="vacio">Todavía no hay nada anotado este mes.</p>';
   }
 
@@ -229,20 +249,18 @@
     const p = datos.pedidos.find(x => x.id === e.target.dataset.id);
     if (p) { p[e.target.dataset.marca] = e.target.checked; guardar(); }
   };
-  document.querySelectorAll('.anotar').forEach(f => {
-    f.onsubmit = e => {
-      e.preventDefault();
-      const monto = Math.round(Number(f.monto.value));
-      if (!(monto > 0)) return;
-      datos[f.dataset.tipo].push({ id: nuevoId(), fecha, texto: f.texto.value.trim() || 'Venta', monto });
-      f.reset(); guardar();
-    };
-  });
+  $('fGasto').onsubmit = e => {
+    e.preventDefault();
+    const f = e.target, monto = Math.round(Number(f.monto.value));
+    if (!(monto > 0)) return;
+    datos.costos.push({ id: nuevoId(), fecha, texto: f.texto.value.trim() || 'Gasto', monto, freq: f.freq.value });
+    f.reset(); guardar();
+  };
 
   // ── Pedidos ──
   let sel;
   const mostrarPanes = () => {
-    sel = selectorPanes($('panes'));
+    sel = selectorPanes($('panes'), undefined, true);
     if (!FRANCO.panes.length) $('panes').innerHTML = '<p class="vacio">Primero agrega tus panes en <a href="/franco/panes/">Mis panes</a>.</p>';
   };
   panesGuardados();
@@ -252,66 +270,22 @@
   function lugares() {
     const ls = FRANCO.entregas[deISO(fecha).getDay()] || ['Feria', 'Otro'];
     $('lugar').replaceChildren(...ls.map(l => new Option(l, l)));
+    $('nombreOpc').hidden = !ls.includes('Feria');
   }
   $('fPedido').onsubmit = e => {
     e.preventDefault();
-    const items = sel.items(), nombre = $('nombre').value.trim();
+    const items = sel.items(), lugar = $('lugar').value;
+    const nombre = $('nombre').value.trim() || (lugar === 'Feria' ? 'Feria' : '');
     $('pedidoMsg').textContent = !items.length ? 'Elige al menos un pan.' : !nombre ? 'Falta el nombre.' : '';
     if ($('pedidoMsg').textContent) return;
-    datos.pedidos.push({ id: nuevoId(), fecha, nombre, lugar: $('lugar').value, items, nota: '', entregado: false, pagado: false });
+    // Lo vendido en el puesto, sin nombre, ya se entregó y se pagó
+    const directa = nombre === lugar;
+    datos.pedidos.push({ id: nuevoId(), fecha, nombre, lugar: nombre === lugar ? '' : lugar, items, nota: '', entregado: directa, pagado: directa });
     $('nombre').value = ''; sel.vaciar(); guardar();
   };
 
-  // "jueves, 31 de diciembre" viene sin año: es el que quede más cerca de hoy
-  function fechaCercana(txt) {
-    const m = txt.match(/(\d{1,2}) de ([a-z]+)/i);
-    if (!m) return '';
-    const mes = [...Array(12).keys()].findIndex(i => new Date(2026, i, 1).toLocaleDateString('es-CL', { month: 'long' }) === m[2].toLowerCase());
-    if (mes < 0) return '';
-    const hoy = new Date();
-    return aISO([-1, 0, 1].map(a => new Date(hoy.getFullYear() + a, mes, Number(m[1])))
-      .sort((a, b) => Math.abs(a - hoy) - Math.abs(b - hoy))[0]);
-  }
-
-  // Lee el mensaje que arma pedidos/index.html. Nombre y día son las
-  // dos primeras líneas. También lee los formatos anteriores: con 👤 y 📅, y el que decía "PEDIDO DE PAN", "Nombre:" y "2 x Pan a $500" (precio por unidad).
-  let avisos = [];
-  const INICIO = /PEDIDO DE PAN|Quiero pedir(?: pan|:)/;
-  function leer(texto) {
-    const campo = n => ((texto.match(new RegExp('^\\s*(?:' + n + ')[ \\t]*(.+)$', 'mu')) || [])[1] || '').trim();
-    const lineas = texto.split('\n').map(l => l.trim()).filter(Boolean);
-    const nombre = campo('👤|Nombre:') || lineas[0] || '', entrega = campo('📅|Entrega:') || lineas[1] || '';
-    const f = (entrega.match(/\((\d{4}-\d{2}-\d{2})\)/) || [])[1] || fechaCercana(entrega);
-    const items = [...texto.matchAll(/^\s*(?:•\s*)?(\d{1,2}) ([x×]) (.+?)(?: a|:) \$([\d.]+)\s*$/gmu)].map(m => {
-      const cant = Number(m[1]), monto = Number(m[4].replace(/\./g, ''));
-      const pan = FRANCO.panes.find(p => p.nombre === m[3]);
-      // Manda el precio de Mis panes: el cliente podría haber editado el mensaje
-      const pedido = m[2] === 'x' ? monto : monto / cant;
-      if (!pan || pan.precio !== pedido) avisos.push(m[3]);
-      return { nombre: m[3], cant, precio: pan ? pan.precio : pedido };
-    }).filter(x => x.cant);
-    if (!f || !nombre || !items.length) return null;
-    return { id: nuevoId(), fecha: f, nombre, lugar: campo('Lugar:'), items, nota: campo('Nota:'), entregado: false, pagado: false };
-  }
   const firma = p => JSON.stringify(p.items.map(x => [x.nombre, x.cant, x.precio]));
   const igual = (a, b) => ['fecha', 'nombre', 'lugar'].every(k => a[k] === b[k]) && firma(a) === firma(b);
-  $('fPegar').onsubmit = e => {
-    e.preventDefault();
-    avisos = [];
-    const partes = $('texto').value.replace(/\*/g, '').split(INICIO).slice(1), leidos = partes.map(leer);
-    if (!partes.length || leidos.includes(null)) {
-      $('pegarMsg').textContent = 'No pude leer el pedido. Copia el mensaje completo, desde el saludo hasta el total, o anótalo a mano.';
-      return;
-    }
-    const nuevos = leidos.filter(p => !datos.pedidos.some(q => igual(p, q)) || confirm('Ya hay un pedido igual de ' + p.nombre + '. ¿Agregarlo de nuevo?'));
-    if (!nuevos.length) return;
-    datos.pedidos.push(...nuevos);
-    $('texto').value = '';
-    fecha = nuevos[0].fecha; lugares(); guardar();
-    $('pegarMsg').textContent = 'Agregado: ' + nuevos.map(p => p.nombre + ', ' + fechaLarga(p.fecha)).join('; ') + '.'
-      + (avisos.length ? ' Revisa el precio: no coincide con Mis panes en ' + [...new Set(avisos)].join(', ') + '.' : '');
-  };
-
   // ── Pedidos que llegan solos desde /franco/pedidos/ ──
   // "vistos" recuerda los que ya entraron, para que uno borrado no vuelva.
   let recibiendo = false;
@@ -333,7 +307,7 @@
       const nuevos = (await r.json()).pedidos.filter(p => !vistos.has(p.id));
       nuevos.forEach(p => {
         const pedido = { ...p, lugar: '', nota: '', web: true, entregado: false, pagado: false };
-        // Si ya lo había pegado desde WhatsApp, es el mismo: no se repite
+        // Si ya estaba anotado a mano igual, es el mismo: no se repite
         const pegado = datos.pedidos.find(q => !q.web && igual(q, pedido));
         if (pegado) pegado.web = true; else datos.pedidos.push(pedido);
         vistos.add(p.id);
