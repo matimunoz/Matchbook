@@ -97,11 +97,14 @@ const totalItems = items => items.reduce((s, x) => s + x.precio * x.cant, 0);
 document.addEventListener('gesturestart', e => e.preventDefault());
 
 // Botón para volver al hub. Solo aparece en teléfonos que ya abrieron el
-// hub: los clientes que reciben el link de pedidos no lo ven.
+// hub. En la página de pedidos, además, solo dentro de la app instalada, donde
+// no hay botón de atrás: en el navegador se ve igual que para un cliente.
 (function () {
   let conoce = false;
   try { conoce = localStorage.getItem('franco_hub') === '1'; } catch (e) {}
   if (!conoce || !/^\/franco\/./.test(location.pathname)) return;
+  const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+  if (location.pathname.startsWith('/franco/pedidos') && !app) return;
   const a = document.createElement('a');
   a.className = 'volver';
   a.href = '/franco/';
