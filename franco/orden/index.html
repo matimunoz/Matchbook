@@ -107,7 +107,7 @@
   <section class="card"><h2 id="rankingNombre"></h2><div id="ranking"></div></section>
 
   <section class="card"><h2>Respaldo</h2>
-    <p class="nota">Todo queda guardado solo en este teléfono. Descarga un respaldo cada semana para no perderlo.</p>
+    <p class="nota">Con tu clave puesta, todo se guarda en la nube y se ve igual en tus otros teléfonos. Además puedes descargar una copia a un archivo.</p>
     <div class="respaldo"><button class="suave" id="bajar">Descargar</button><button class="suave" id="subir">Recuperar</button></div>
     <input type="file" id="archivo" accept=".json,application/json" hidden>
   </section>
@@ -155,12 +155,85 @@
     } catch (e) {}
   }
 
+  // ── Copia en la nube ──
+  // Cada registro lleva "m", la hora en que se cambió, y "datos.borrados" recuerda
+  // lo borrado. "huellas" es cómo estaba todo la última vez: al guardar, lo que
+  // difiere recibe hora nueva. El costo por unidad no cuenta como cambio, porque
+  // se recalcula solo y pisaría las marcas hechas en otro teléfono.
+  const TIPOS = ['pedidos', 'ventas', 'costos', 'sobras'];
+  const huella = r => JSON.stringify(r, (k, v) => k === 'm' || k === 'costo' ? undefined : v);
+  let huellas = new Map();
+  const recordarTodo = () => { huellas = new Map(TIPOS.flatMap(t => (datos[t] || []).map(r => [t + ' ' + r.id, huella(r)]))); };
+  function prepararNube() {
+    datos.sobras = datos.sobras || [];
+    if (!datos.borrados) {
+      // Pedidos de la página que se borraron antes de que existiera la nube
+      datos.borrados = {};
+      const estan = new Set(datos.pedidos.flatMap(p => [p.id, p.idWeb]));
+      (datos.vistos || []).filter(id => !estan.has(id)).forEach(id => { datos.borrados['pedidos ' + id] = Date.now(); });
+    }
+    recordarTodo();
+  }
+  prepararNube();
+  function marcarCambios() {
+    const ahora = Date.now(), estan = new Set();
+    TIPOS.forEach(t => datos[t].forEach(r => {
+      const k = t + ' ' + r.id;
+      estan.add(k);
+      if (huellas.get(k) !== huella(r)) { r.m = Math.max(ahora, (r.m || 0) + 1); delete datos.borrados[k]; }
+    }));
+    [...huellas.keys()].filter(k => !estan.has(k)).forEach(k => { datos.borrados[k] = ahora; });
+    recordarTodo();
+  }
+  function combinar(registros) {
+    registros.forEach(r => {
+      const k = r.tipo + ' ' + r.id, lista = datos[r.tipo], i = lista.findIndex(x => x.id === r.id);
+      const mio = datos.borrados[k] !== undefined ? datos.borrados[k] : i >= 0 ? lista[i].m || 0 : -1;
+      if (r.m <= mio) return;
+      if (i >= 0) lista.splice(i, 1);
+      if (r.borrado) datos.borrados[k] = r.m;
+      else { delete datos.borrados[k]; lista.push({ ...r.dato, m: r.m }); }
+    });
+    // Un pedido anotado a mano en un teléfono pudo entrar solo en el otro
+    const deWeb = new Set(datos.pedidos.map(p => p.idWeb).filter(Boolean));
+    datos.pedidos.filter(p => deWeb.has(p.id)).forEach(p => { datos.borrados['pedidos ' + p.id] = Date.now(); });
+    datos.pedidos = datos.pedidos.filter(p => !deWeb.has(p.id));
+    recordarTodo();
+    escribir();
+  }
+  async function sincronizar(clave) {
+    const registros = TIPOS.flatMap(t => datos[t].map(({ m, ...dato }) => ({ tipo: t, id: dato.id, m: m || 0, dato })))
+      .concat(Object.entries(datos.borrados).map(([k, m]) => ({ tipo: k.split(' ')[0], id: k.slice(k.indexOf(' ') + 1), m, borrado: true })));
+    const r = await fetch(API_CUENTAS, { method: 'POST', headers: { 'X-Clave': clave, 'Content-Type': 'application/json' }, body: JSON.stringify({ registros }) });
+    if (r.status === 401) throw new Error('La clave guardada no sirve. Escríbela de nuevo en Mis panes.');
+    if (!r.ok) throw new Error();
+    combinar((await r.json()).registros);
+  }
+  // Tras cada cambio, espera un momento por si vienen más y sube todo junto
+  let porSubir = 0;
+  const horaAhora = () => new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false });
+  function subirLuego() {
+    const clave = claveGuardada();
+    if (!clave) return;
+    clearTimeout(porSubir);
+    porSubir = setTimeout(async () => {
+      try { await sincronizar(clave); $('llegada').textContent = 'Guardado en la nube a las ' + horaAhora() + '.'; }
+      catch (e) { $('llegada').textContent = /clave/.test(e.message) ? e.message : SIN_SENAL; }
+    }, 800);
+  }
+  const SIN_SENAL = 'Sin conexión: quedó guardado en este teléfono y se sube cuando vuelva.';
+
   const guardar = () => {
     ponerCostos();
+    marcarCambios();
+    escribir();
+    subirLuego();
+  };
+  function escribir() {
     try { localStorage.setItem(CLAVE, JSON.stringify(datos)); }
     catch (e) { alert('No se pudo guardar en este teléfono. Descarga un respaldo antes de cerrar.'); }
     pintar();
-  };
+  }
 
   // Un pedido cuenta como venta aunque falte pagarlo; lo pendiente va en "por cobrar"
   // Los gastos de la semana o del mes se reparten entre sus días de venta.
@@ -384,36 +457,44 @@
   async function recibir() {
     const clave = claveGuardada();
     if (!clave) {
-      $('llegada').innerHTML = 'Para que los pedidos lleguen solos, escribe tu clave en <a href="/franco/panes/">Mis panes</a>.';
+      $('llegada').innerHTML = 'Para que los pedidos lleguen solos y tus cuentas se guarden en la nube, escribe tu clave en <a href="/franco/panes/">Mis panes</a>.';
       $('actualizar').hidden = true;
       return;
     }
     if (recibiendo) return;
     recibiendo = true;
     await borrarEnServidor();
-    $('llegada').textContent = 'Buscando pedidos…';
+    $('llegada').textContent = 'Actualizando…';
     try {
+      await sincronizar(clave);
       const [r] = await Promise.all([fetch(API_PEDIDOS, { headers: { 'X-Clave': clave } }), cargarCostos(clave)]);
       if (r.status === 401) throw new Error('La clave guardada no sirve. Escríbela de nuevo en Mis panes.');
       if (!r.ok) throw new Error();
       const vistos = new Set(datos.vistos || []);
-      const nuevos = (await r.json()).pedidos.filter(p => !vistos.has(p.id));
+      const nuevos = (await r.json()).pedidos.filter(p => !vistos.has(p.id)
+        && datos.borrados['pedidos ' + p.id] === undefined && !datos.pedidos.some(q => q.id === p.id || q.idWeb === p.id));
       nuevos.forEach(p => {
         const pedido = { ...p, lugar: '', nota: '', web: true, entregado: false, pagado: false };
         // Si ya estaba anotado a mano igual, es el mismo: no se repite
         const pegado = datos.pedidos.find(q => !q.web && igual(q, pedido));
-        if (pegado) { pegado.web = true; pegado.idWeb = p.id; } else datos.pedidos.push(pedido);
+        if (pegado) { pegado.web = true; pegado.idWeb = p.id; } else {
+          // m: 1 para que cualquier marca hecha en otro teléfono le gane
+          pedido.m = 1;
+          datos.pedidos.push(pedido);
+          huellas.set('pedidos ' + p.id, huella(pedido));
+        }
         vistos.add(p.id);
       });
       if (nuevos.length) datos.vistos = [...vistos];
       if (ponerCostos() || nuevos.length) guardar();
-      $('llegada').textContent = 'Al día a las ' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false }) + '.';
+      $('llegada').textContent = 'Al día a las ' + horaAhora() + '.';
     } catch (e) {
-      $('llegada').textContent = /clave/.test(e.message) ? e.message : 'No se pudo revisar si hay pedidos nuevos.';
+      $('llegada').textContent = /clave/.test(e.message) ? e.message : SIN_SENAL;
     }
     recibiendo = false;
   }
   $('actualizar').onclick = recibir;
+  window.addEventListener('online', recibir);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) recibir(); });
 
   // ── Respaldo ──
@@ -431,7 +512,13 @@
     try { d = JSON.parse(await archivo.text()); } catch (err) {}
     e.target.value = '';
     if (!vale(d)) { alert('Ese archivo no es un respaldo de esta página.'); return; }
-    if (confirm('Esto reemplaza todo lo anotado en este teléfono por el respaldo. ¿Seguir?')) { datos = d; guardar(); pintarSobras(); recibir(); }
+    if (!confirm('Se va a agregar lo que está en el respaldo y falta acá. No se borra ni se cambia nada de lo que ya tienes. ¿Seguir?')) return;
+    let n = 0;
+    TIPOS.forEach(t => (d[t] || []).forEach(r => {
+      if (r && r.id && !datos[t].some(x => x.id === r.id)) { datos[t].push(r); n++; }
+    }));
+    guardar(); pintarSobras();
+    alert(n ? 'Listo, se recuperaron ' + n + ' anotaciones.' : 'No faltaba nada del respaldo.');
   };
 
   lugares();
