@@ -20,6 +20,7 @@
   .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
   .cifras span { font-size: .8rem; color: var(--t2); }
   .cifras b { display: block; font-size: 1.12rem; color: var(--t1); font-variant-numeric: tabular-nums; }
+  .cobrar:empty { display: none; }
   .cobrar { text-align: center; margin-top: 10px; }
   .fila { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--r5); }
   .fila .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
@@ -65,6 +66,8 @@
       <span>Vendido<b id="cVendido"></b></span><span>Costos<b id="cCostos"></b></span><span>Ganancia<b id="cGanancia"></b></span>
     </div>
     <p class="nota cobrar" id="cobrar"></p>
+    <p class="nota cobrar" id="desglose"></p>
+    <p class="nota cobrar" id="faltan"></p>
   </section>
 
   <section class="card"><h2>Pedidos</h2>
@@ -90,9 +93,10 @@
       <input name="monto" type="number" inputmode="numeric" min="1" step="1" required placeholder="Monto" aria-label="Monto de la venta"><button class="principal">Anotar venta</button></form>
   </section>
 
-  <section class="card"><h2>Costos</h2><div id="costos"></div>
-    <form class="anotar" data-tipo="costos"><input name="texto" required placeholder="Harina" aria-label="Detalle del costo" maxlength="80">
-      <input name="monto" type="number" inputmode="numeric" min="1" step="1" required placeholder="Monto" aria-label="Monto del costo"><button class="principal">Anotar costo</button></form>
+  <section class="card"><h2>Otros gastos</h2>
+    <p class="nota">Puesto, bencina, bolsas. El costo de los pedidos ya se descuenta solo; para la feria, anota acá lo que te costó ese pan.</p><div id="costos"></div>
+    <form class="anotar" data-tipo="costos"><input name="texto" required placeholder="Bencina" aria-label="Detalle del gasto" maxlength="80">
+      <input name="monto" type="number" inputmode="numeric" min="1" step="1" required placeholder="Monto" aria-label="Monto del gasto"><button class="principal">Anotar gasto</button></form>
   </section>
 
   <section class="card"><h2 id="mesNombre"></h2><div id="mes"></div></section>
@@ -115,7 +119,32 @@
 
   let fecha = aISO(new Date());
   const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+  // Costo por unidad de cada pan, desde Mis panes (solo llega con la clave).
+  // Se copia en cada pedido: los de días pasados quedan fijos, y los de hoy en
+  // adelante siguen el costo actual.
+  let costoPan = {};
+  try { costoPan = JSON.parse(localStorage.getItem('franco_costos')) || {}; } catch (e) {}
+  function ponerCostos() {
+    const hoy = aISO(new Date());
+    let cambio = false;
+    datos.pedidos.forEach(p => p.items.forEach(x => {
+      const c = costoPan[x.nombre];
+      if (c > 0 && x.costo !== c && (!x.costo || p.fecha >= hoy)) { x.costo = c; cambio = true; }
+    }));
+    return cambio;
+  }
+  async function cargarCostos(clave) {
+    try {
+      const r = await fetch(API_PANES, { method: 'POST', headers: { 'X-Clave': clave, 'Content-Type': 'application/json' }, body: '{"accion":"probar"}' });
+      if (!r.ok) return;
+      costoPan = Object.fromEntries((await r.json()).panes.map(p => [p.nombre, p.costo || 0]));
+      localStorage.setItem('franco_costos', JSON.stringify(costoPan));
+    } catch (e) {}
+  }
+
   const guardar = () => {
+    ponerCostos();
     try { localStorage.setItem(CLAVE, JSON.stringify(datos)); }
     catch (e) { alert('No se pudo guardar en este teléfono. Descarga un respaldo antes de cerrar.'); }
     pintar();
@@ -125,8 +154,11 @@
   function cuentas(filtro) {
     const suma = (l, f) => l.filter(filtro).reduce((s, x) => s + f(x), 0);
     const vendido = suma(datos.pedidos, p => totalItems(p.items)) + suma(datos.ventas, x => x.monto);
-    const costos = suma(datos.costos, x => x.monto);
-    return { vendido, costos, ganancia: vendido - costos, cobrar: suma(datos.pedidos, p => p.pagado ? 0 : totalItems(p.items)) };
+    const gastos = suma(datos.costos, x => x.monto);
+    const panes = suma(datos.pedidos, p => p.items.reduce((s, x) => s + (x.costo || 0) * x.cant, 0));
+    const costos = panes + gastos;
+    const faltan = [...new Set(datos.pedidos.filter(filtro).flatMap(p => p.items.filter(x => !x.costo).map(x => x.nombre)))];
+    return { vendido, costos, gastos, panes, faltan, ganancia: vendido - costos, cobrar: suma(datos.pedidos, p => p.pagado ? 0 : totalItems(p.items)) };
   }
 
   function pintar() {
@@ -139,6 +171,8 @@
     $('cVendido').textContent = plata(c.vendido);
     $('cCostos').textContent = plata(c.costos);
     $('cGanancia').textContent = plata(c.ganancia);
+    $('desglose').textContent = c.panes && c.gastos ? 'Costos: ' + plata(c.panes) + ' de los panes y ' + plata(c.gastos) + ' de otros gastos' : '';
+    $('faltan').innerHTML = c.faltan.length ? 'La ganancia real es menor: falta el costo de ' + c.faltan.map(esc).join(', ') + '. Anótalo en <a href="/franco/panes/">Mis panes</a>.' : '';
     $('cobrar').textContent = c.cobrar ? 'Por cobrar: ' + plata(c.cobrar) : '';
 
     const hoy = aISO(new Date()), porDia = new Map();
@@ -164,11 +198,12 @@
 
     const mes = fecha.slice(0, 7), delMes = x => x.fecha.startsWith(mes);
     $('mesNombre').textContent = 'Resumen de ' + d.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+    const totalMes = cuentas(delMes);
     const dias = [...new Set([...datos.pedidos, ...datos.ventas, ...datos.costos].filter(delMes).map(x => x.fecha))].sort();
     const celdas = q => `<td>${plata(q.vendido)}</td><td>${plata(q.costos)}</td><td>${plata(q.ganancia)}</td>`;
     $('mes').innerHTML = dias.length ? `<table><thead><tr><th>Día</th><th>Vendido</th><th>Costos</th><th>Ganancia</th></tr></thead>
       <tbody>${dias.map(f => `<tr><td><button data-ir="${f}">${deISO(f).toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric' })}</button></td>${celdas(cuentas(x => x.fecha === f))}</tr>`).join('')}</tbody>
-      <tfoot><tr><td>Total</td>${celdas(cuentas(delMes))}</tr></tfoot></table>` : '<p class="vacio">Todavía no hay nada anotado este mes.</p>';
+      <tfoot><tr><td>Total</td>${celdas(totalMes)}</tr></tfoot></table>${totalMes.faltan.length ? `<p class="nota" style="margin-top:10px">Falta el costo de ${totalMes.faltan.map(esc).join(', ')}, así que la ganancia real es menor.</p>` : ''}` : '<p class="vacio">Todavía no hay nada anotado este mes.</p>';
   }
 
   function ir(f) { fecha = f; lugares(); pintar(); }
@@ -253,7 +288,8 @@
     if (!f || !nombre || !items.length) return null;
     return { id: nuevoId(), fecha: f, nombre, lugar: campo('Lugar:'), items, nota: campo('Nota:'), entregado: false, pagado: false };
   }
-  const igual = (a, b) => ['fecha', 'nombre', 'lugar'].every(k => a[k] === b[k]) && JSON.stringify(a.items) === JSON.stringify(b.items);
+  const firma = p => JSON.stringify(p.items.map(x => [x.nombre, x.cant, x.precio]));
+  const igual = (a, b) => ['fecha', 'nombre', 'lugar'].every(k => a[k] === b[k]) && firma(a) === firma(b);
   $('fPegar').onsubmit = e => {
     e.preventDefault();
     avisos = [];
@@ -286,7 +322,7 @@
     recibiendo = true;
     $('llegada').textContent = 'Buscando pedidos…';
     try {
-      const r = await fetch(API_PEDIDOS, { headers: { 'X-Clave': clave } });
+      const [r] = await Promise.all([fetch(API_PEDIDOS, { headers: { 'X-Clave': clave } }), cargarCostos(clave)]);
       if (r.status === 401) throw new Error('La clave guardada no sirve. Escríbela de nuevo en Mis panes.');
       if (!r.ok) throw new Error();
       const vistos = new Set(datos.vistos || []);
@@ -298,7 +334,8 @@
         if (pegado) pegado.web = true; else datos.pedidos.push(pedido);
         vistos.add(p.id);
       });
-      if (nuevos.length) { datos.vistos = [...vistos]; guardar(); }
+      if (nuevos.length) datos.vistos = [...vistos];
+      if (ponerCostos() || nuevos.length) guardar();
       $('llegada').textContent = 'Al día a las ' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false }) + '.';
     } catch (e) {
       $('llegada').textContent = /clave/.test(e.message) ? e.message : 'No se pudo revisar si hay pedidos nuevos.';
