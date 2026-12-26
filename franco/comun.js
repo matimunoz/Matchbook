@@ -11,6 +11,11 @@ const fechaLarga = iso => deISO(iso).toLocaleDateString('es-CL', { weekday: 'lon
 const API_PANES = '/.netlify/functions/franco-panes';
 const urlFoto = p => API_PANES + '?foto=' + encodeURIComponent(p.foto);
 const fotoPan = p => p.foto ? `<img class="foto" src="${urlFoto(p)}" alt="" loading="lazy">` : '<span class="foto" aria-hidden="true">🥖</span>';
+// Todo se vende por unidad: si el detalle ya parte con "Unidad", no se repite
+function detallePan(p) {
+  const d = p.detalle.replace(/^(por )?unidad\b[\s,.:·-]*/i, '');
+  return `<span class="precio">${plata(p.precio)} <i>por unidad</i></span>${d ? `<small>${esc(d[0].toUpperCase() + d.slice(1))}</small>` : ''}`;
+}
 async function cargarPanes() {
   const r = await fetch(API_PANES);
   if (!r.ok) throw new Error('Panes: ' + r.status);
@@ -28,7 +33,7 @@ function selectorPanes(caja, alCambiar = () => {}) {
   caja.innerHTML = FRANCO.panes.map((p, i) => `
     <div class="pan">
       ${fotoPan(p)}
-      <span class="pan-txt"><b>${esc(p.nombre)}</b><small>${p.detalle ? esc(p.detalle) + ' · ' : ''}${plata(p.precio)}</small></span>
+      <span class="pan-txt"><b>${esc(p.nombre)}</b>${detallePan(p)}</span>
       <button type="button" data-i="${i}" data-d="-1" aria-label="Quitar ${esc(p.nombre)}">−</button>
       <output>0</output>
       <button type="button" data-i="${i}" data-d="1" aria-label="Agregar ${esc(p.nombre)}">+</button>

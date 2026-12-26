@@ -33,8 +33,8 @@
       <label for="archivo">Foto (opcional)</label><input type="file" id="archivo" accept="image/jpeg,image/png,image/webp">
       <img class="vista" id="vista" alt="Foto del pan" hidden>
       <label for="nombre">Nombre</label><input id="nombre" required maxlength="60">
-      <label for="precio">Precio</label><input id="precio" type="number" inputmode="numeric" min="1" max="999999" step="1" required>
-      <label for="detalle">Detalle (opcional)</label><input id="detalle" maxlength="80" placeholder="Unidad, molde, 500 g…">
+      <label for="precio">Precio por unidad</label><input id="precio" type="number" inputmode="numeric" min="1" max="999999" step="1" required>
+      <label for="detalle">Detalle (opcional)</label><input id="detalle" maxlength="80" placeholder="Hogaza de 800 g">
       <p class="nota" id="msg" role="status" style="margin-top:10px"></p>
       <button class="principal" id="guardar">Guardar pan</button>
       <button type="button" class="suave" id="cancelar" style="width:100%;margin-top:8px" hidden>Cancelar</button>
@@ -79,7 +79,7 @@
 
   function pintar() {
     $('lista').innerHTML = FRANCO.panes.map(p => `<div class="pan">${fotoPan(p)}
-      <span class="pan-txt"><b>${esc(p.nombre)}</b><small>${p.detalle ? esc(p.detalle) + ' · ' : ''}${plata(p.precio)}</small></span>
+      <span class="pan-txt"><b>${esc(p.nombre)}</b>${detallePan(p)}</span>
       <span class="acciones"><button data-editar="${p.id}" aria-label="Editar ${esc(p.nombre)}">Editar</button><button data-borrar="${p.id}" aria-label="Borrar ${esc(p.nombre)}">Borrar</button></span></div>`).join('')
       || '<p class="vacio">Todavía no tienes panes. Agrega el primero arriba.</p>';
   }
