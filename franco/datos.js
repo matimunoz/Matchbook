@@ -17,6 +17,10 @@ const FRANCO = {
     4: ['Vecinos', 'Gimnasio']
   },
 
+  // Lo que ve el cliente en "Entrega y pago". Lo que quede vacío no se muestra.
+  textoEntrega: '',
+  textoPago: '',
+
   // Los pedidos cierran a esta hora del día anterior (20 = 8 de la tarde)
   horaCierre: 20,
 

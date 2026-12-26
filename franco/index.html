@@ -15,6 +15,9 @@
 <style>
   .hoy { background: linear-gradient(145deg, var(--r1), var(--r2)); color: #fff; border-radius: var(--r); border-bottom: 5px solid var(--naranjo); padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
   .hoy b { display: block; font-size: 1.25rem; }
+  .hoy { display: block; text-decoration: none; }
+  #viene:not(:empty) { display: block; border-top: 1px solid rgba(255,255,255,.25); margin-top: 12px; padding-top: 12px; line-height: 1.5; }
+  #viene strong { display: block; }
   .hoy .titular { color: #fff; }
   .hoy b::first-letter { text-transform: uppercase; }
   .tile { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
@@ -30,7 +33,7 @@
 <body>
 <div class="wrap">
   <header class="header"><h1><img class="logo" src="/franco/icons/logo.webp" width="520" height="427" alt="La Franquicia"></h1><p>Pan de feria, vecinos y gimnasio</p></header>
-  <div class="hoy"><b id="hoy" class="titular"></b><span id="toca"></span></div>
+  <a class="hoy" id="tarjeta" href="/franco/orden/"><b id="hoy" class="titular"></b><span id="toca"></span><span id="viene"></span></a>
   <a class="card tile" href="/franco/pedidos/">
     <span class="ico" aria-hidden="true">🥖</span>
     <span class="txt"><b class="titular">Pedidos</b><span>La página para que tus clientes pidan</span></span><span class="fl" aria-hidden="true">›</span>
@@ -58,6 +61,32 @@
   document.getElementById('toca').textContent = n === 0
     ? 'Hoy toca ' + toca(dia.getDay())
     : 'Próxima venta: ' + dia.toLocaleDateString('es-CL', { weekday: 'long' }) + ', ' + toca(dia.getDay());
+
+  // Lo que viene: lo anotado en este teléfono más los pedidos de la página que
+  // todavía no pasan por el orden interno.
+  function viene(web) {
+    let d = null;
+    try { d = JSON.parse(localStorage.getItem('franco_orden')); } catch (e) {}
+    d = d || {};
+    const mios = d.pedidos || [], estan = new Set([...(d.vistos || []), ...mios.flatMap(p => [p.id, p.idWeb])]);
+    const todos = mios.concat(web.filter(p => !estan.has(p.id) && !(d.borrados || {})['pedidos ' + p.id]));
+    const hoyISO = aISO(hoy), faltan = todos.filter(p => !p.entregado && p.fecha >= hoyISO);
+    const debe = todos.filter(p => !p.pagado && (p.entregado || p.fecha <= hoyISO)).reduce((s, p) => s + totalItems(p.items), 0);
+    const partes = [];
+    if (faltan.length) {
+      const f = faltan.map(p => p.fecha).sort()[0], del = faltan.filter(p => p.fecha === f), panes = new Map();
+      del.forEach(p => p.items.forEach(x => panes.set(x.nombre, (panes.get(x.nombre) || 0) + x.cant)));
+      const nom = f === hoyISO ? 'Hoy' : deISO(f).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric' });
+      partes.push(`<strong>${nom[0].toUpperCase() + nom.slice(1)}: ${del.length} ${del.length === 1 ? 'pedido' : 'pedidos'} por entregar</strong>${[...panes].map(([n, k]) => k + ' × ' + esc(n)).join(', ')}`);
+      document.getElementById('tarjeta').href = '/franco/orden/#' + f;
+    }
+    if (debe) partes.push(`<strong>Por cobrar: ${plata(debe)}</strong>`);
+    document.getElementById('viene').innerHTML = partes.join('');
+  }
+  viene([]);
+  let clave = '';
+  try { clave = localStorage.getItem('franco_clave') || ''; } catch (e) {}
+  if (clave) fetch(API_PEDIDOS, { headers: { 'X-Clave': clave } }).then(r => r.ok ? r.json() : null).then(r => { if (r) viene(r.pedidos); }).catch(() => {});
 
   const boton = document.getElementById('compartir');
   boton.onclick = async () => {

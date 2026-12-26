@@ -70,7 +70,7 @@ function selectorPanes(caja, alCambiar = () => {}, escribir = false) {
         const q = quedan[p.nombre];
         max[i] = q === undefined ? 99 : Math.min(99, q);
         if (cant[i] > max[i]) { cant[i] = max[i]; bajo = true; }
-        caja.querySelectorAll('.queda')[i].textContent = q === 0 ? 'Agotado para este día' : q <= 10 ? (q === 1 ? 'Queda 1' : 'Quedan ' + q) + ' para este día' : '';
+        caja.querySelectorAll('.queda')[i].textContent = q === 0 ? 'Agotado este día' : q <= 10 ? (q === 1 ? 'Queda 1' : 'Quedan ' + q) : '';
       });
       pintar();
       return bajo;

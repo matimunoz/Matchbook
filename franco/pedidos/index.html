@@ -17,26 +17,58 @@
 <meta name="apple-mobile-web-app-title" content="La Franquicia">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/franco/estilo.css">
+<style>
+  body { padding-top: 20px; }
+  #f { padding-bottom: 84px; }
+  .header { display: flex; align-items: center; gap: 16px; text-align: left; margin-bottom: 18px; }
+  .header .logo { width: 118px; margin: 0; flex-shrink: 0; }
+  .header p { font-size: .88rem; margin-top: 4px; }
+  .dias { display: grid; grid-template-columns: repeat(auto-fit, minmax(68px, 1fr)); gap: 8px; border: 0; }
+  .dias label { position: relative; margin: 0; text-align: center; background: #fff; border: 1.5px solid var(--r4); border-radius: 12px; padding: 9px 4px; color: var(--t1); cursor: pointer; }
+  .dias label b { display: block; font-size: 1.05rem; }
+  .dias input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+  .dias label:has(input:checked) { background: var(--r2); border-color: var(--r2); color: #fff; }
+  .dias label:has(input:focus-visible) { outline: 3px solid var(--naranjo); outline-offset: 2px; }
+  .barra { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #fff; border-top: 1.5px solid var(--r4); box-shadow: 0 -6px 24px rgba(110,60,20,.10); padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
+  .barra div { max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
+  .barra p { flex: 1; min-width: 0; font-size: .84rem; color: var(--t2); }
+  .barra p b { display: block; font-size: 1.15rem; color: var(--t1); }
+  .barra .principal { width: auto; margin: 0; padding: 13px 20px; }
+  .hecho { text-align: center; }
+  .hecho .tic { width: 58px; height: 58px; border-radius: 50%; background: var(--r5); border: 2px solid var(--naranjo); color: var(--r1); font-size: 1.7rem; line-height: 54px; margin: 4px auto 12px; }
+  .hecho h2::after { margin-left: auto; margin-right: auto; }
+  .hecho .detalle { text-align: left; background: var(--r5); border-radius: 12px; padding: 12px 16px; margin: 14px 0; }
+  .hecho a.principal { text-decoration: none; }
+  .hecho .suave { width: 100%; margin-top: 10px; }
+  .info p + p { margin-top: 8px; }
+</style>
 </head>
 <body>
 <div class="wrap">
-  <header class="header"><img class="logo" src="/franco/icons/logo.webp" width="520" height="427" alt="La Franquicia"><h1>Pide tu pan</h1><p id="bajada"></p></header>
+  <header class="header"><img class="logo" src="/franco/icons/logo.webp" width="520" height="427" alt="La Franquicia"><div><h1>Pide tu pan</h1><p id="bajada"></p></div></header>
   <p class="card" id="estado" role="status">Cargando los panes…</p>
-  <form id="f" hidden>
+  <section class="card hecho" id="hecho" hidden tabindex="-1">
+    <div class="tic" aria-hidden="true">✓</div><h2 id="hechoTit"></h2><p id="hechoTxt"></p>
+    <div class="detalle" id="hechoDet"></div>
+    <a class="principal" id="hechoWsp">Abrir WhatsApp de nuevo</a>
+    <button type="button" class="suave" id="otro">Hacer otro pedido</button>
+  </section>
+  <form id="f" novalidate hidden>
     <section class="card" id="repetir" hidden><h2>Tu último pedido</h2>
       <p id="repetirTxt"></p><button type="button" class="suave" id="repetirBtn" style="width:100%;margin-top:12px">Repetir este pedido</button>
       <p class="nota" id="repetirMsg" role="status" style="margin-top:8px"></p></section>
     <section class="card"><h2>¿Para cuándo?</h2>
-      <label for="fecha">Día</label><select id="fecha"></select></section>
+      <fieldset class="dias" id="dias" aria-label="Día"></fieldset><p class="error" id="errDia" role="alert"></p></section>
     <section class="card"><h2>¿Cuántas unidades quieres?</h2><div id="panes"></div>
       <p class="nota" id="ajuste" role="status"></p>
-      <div class="total"><span>Total</span><span id="total" aria-live="polite">$0</span></div></section>
+      <p class="error" id="errPanes" role="alert"></p></section>
     <section class="card"><h2>¿A nombre de quién?</h2>
       <label for="nombre">Nombre y apellido</label><input id="nombre" required maxlength="60" autocomplete="name">
+      <p class="error" id="errNombre" role="alert"></p>
     </section>
-    <p class="nota" id="error" role="alert"></p>
-    <button class="principal" id="enviar">Enviar pedido por WhatsApp</button>
-    <p class="nota" style="margin-top:10px;text-align:center">Se abre WhatsApp con el pedido escrito. Manda el mensaje para confirmarlo.</p>
+    <section class="card info" id="info" hidden><h2>Entrega y pago</h2><p id="infoEntrega"></p><p id="infoPago"></p></section>
+    <p class="nota" style="text-align:center">Se abre WhatsApp con el pedido escrito. Manda el mensaje para confirmarlo.</p>
+    <div class="barra"><div><p aria-live="polite"><span id="unidades">Elige tus panes</span><b id="total">$0</b></p><button class="principal" id="enviar">Enviar pedido</button></div></div>
   </form>
 </div>
 <script src="/franco/datos.js"></script>
@@ -44,10 +76,15 @@
 <script>
   const $ = id => document.getElementById(id);
   $('bajada').textContent = 'Los pedidos cierran a las ' + FRANCO.horaCierre + ':00 del día anterior';
+  $('infoEntrega').textContent = FRANCO.textoEntrega;
+  $('infoPago').textContent = FRANCO.textoPago;
+  $('info').hidden = !FRANCO.textoEntrega && !FRANCO.textoPago;
+
+  const elegida = () => ($('dias').querySelector('input:checked') || {}).value || '';
   let sel, tomados = {};
   // Cuánto queda de cada pan con tope para el día elegido
   function revisarCupo() {
-    const t = tomados[$('fecha').value] || {};
+    const t = tomados[elegida()] || {};
     const quedan = Object.fromEntries(FRANCO.panes.filter(p => p.maximo > 0).map(p => [p.nombre, Math.max(0, p.maximo - (t[p.nombre] || 0))]));
     $('ajuste').textContent = sel.limitar(quedan) ? 'Bajamos la cantidad a lo que queda para este día.' : '';
   }
@@ -56,15 +93,20 @@
     try { tomados = (await (await fetch(API_PEDIDOS + '?tomados=1')).json()).tomados || {}; } catch (e) {}
     if (sel) revisarCupo();
   }
-  $('fecha').onchange = revisarCupo;
+  $('dias').onchange = () => { $('errDia').textContent = ''; revisarCupo(); };
 
   Promise.all([cargarPanes(), cargarCupo()]).then(() => {
     if (!FRANCO.panes.length) { $('estado').textContent = 'Todavía no hay panes publicados. Vuelve pronto.'; return; }
-    sel = selectorPanes($('panes'), () => { $('total').textContent = plata(totalItems(sel.items())); });
+    sel = selectorPanes($('panes'), () => {
+      const items = sel.items(), n = items.reduce((s, x) => s + x.cant, 0);
+      $('total').textContent = plata(totalItems(items));
+      $('unidades').textContent = n ? n + (n === 1 ? ' pan' : ' panes') : 'Elige tus panes';
+      if (n) $('errPanes').textContent = '';
+    });
     revisarCupo();
     ofrecerRepetir();
     $('estado').hidden = true;
-    $('f').hidden = false;
+    if (!mostrarHecho()) $('f').hidden = false;
   }).catch(() => { $('estado').textContent = 'No se pudieron cargar los panes. Revisa tu conexión y recarga la página.'; });
 
   // ── Repetir el último pedido: queda solo en el teléfono del cliente ──
@@ -87,7 +129,11 @@
   const hoy = new Date();
   for (let i = 1; i <= 14; i++) {
     const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i), iso = aISO(d);
-    if (FRANCO.entregas[d.getDay()] && new Date() < cierra(iso)) $('fecha').add(new Option(fechaLarga(iso), iso));
+    if (FRANCO.entregas[d.getDay()] && new Date() < cierra(iso)) {
+      const corto = o => d.toLocaleDateString('es-CL', o).replace('.', '');
+      const sem = corto({ weekday: 'short' });
+      $('dias').insertAdjacentHTML('beforeend', `<label><input type="radio" name="dia" value="${iso}" aria-label="${fechaLarga(iso)}" ${$('dias').children.length ? '' : 'checked'}>${sem[0].toUpperCase() + sem.slice(1)}<b>${d.getDate()}</b>${corto({ month: 'short' })}</label>`);
+    }
   }
 
   // El pedido se anota solo en el orden interno. Se espera la respuesta para
@@ -95,15 +141,15 @@
   // igual y la anotación se reintenta al volver.
   const PENDIENTE = 'franco_pedido_pendiente';
   const leerPendiente = () => { try { return JSON.parse(localStorage.getItem(PENDIENTE)); } catch (e) { return null; } };
-  // Devuelve el motivo si el servidor lo rechazó, o '' si hay que seguir
+  // Devuelve { anotado } o, si el servidor lo rechazó, { motivo }
   async function anotar(p) {
     try { localStorage.setItem(PENDIENTE, JSON.stringify(p)); } catch (e) {}
     try {
       const r = await fetch(API_PEDIDOS, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
       const q = leerPendiente(), rechazado = r.status === 400 || r.status === 409;
       if ((r.ok || rechazado) && q && q.id === p.id) localStorage.removeItem(PENDIENTE);
-      return rechazado ? (await r.json()).error : '';
-    } catch (e) { return ''; }
+      return rechazado ? { motivo: (await r.json()).error } : { anotado: r.ok };
+    } catch (e) { return { anotado: false }; }
   }
   const reintentar = () => { const p = leerPendiente(); if (p) anotar(p); };
   reintentar();
@@ -111,14 +157,52 @@
   // Volver a tocar "Enviar" con lo mismo es el mismo pedido, no otro
   let ultimo = { firma: '', id: '' };
 
+  const fallar = (id, txt) => { $(id).textContent = txt; };
+  // Lleva la pantalla a lo primero que falta
+  function irAlError() {
+    const mal = ['errDia', 'errPanes', 'errNombre'].find(id => $(id).textContent);
+    if (!mal) return false;
+    $(mal).closest('.card').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    if (mal === 'errNombre') $('nombre').focus({ preventScroll: true });
+    return true;
+  }
+  $('nombre').oninput = () => { $('errNombre').textContent = ''; };
+
+  // ── Pedido listo: es lo que se ve al volver de WhatsApp ──
+  // En sessionStorage porque el teléfono puede recargar la página al volver
+  const HECHO = 'franco_hecho';
+  function mostrarHecho() {
+    let h = null;
+    try { h = JSON.parse(sessionStorage.getItem(HECHO)); } catch (e) {}
+    if (!h || Date.now() - h.hora > 6 * 3600000) return false;
+    $('hechoTit').textContent = h.anotado ? '¡Pedido anotado!' : 'Falta un paso';
+    $('hechoTxt').textContent = h.anotado ? 'Si todavía no mandaste el mensaje por WhatsApp, mándalo para confirmarlo.' : 'Manda el mensaje por WhatsApp para que recibamos tu pedido.';
+    $('hechoDet').innerHTML = `<b>${esc(h.dia)}</b><br>${esc(h.nombre)}<br>${h.items.map(x => x.cant + ' × ' + esc(x.nombre)).join('<br>')}<br><b>Total: ${plata(h.total)}</b>`;
+    $('hechoWsp').href = h.url;
+    $('f').hidden = true;
+    $('hecho').hidden = false;
+    return true;
+  }
+  $('otro').onclick = () => {
+    try { sessionStorage.removeItem(HECHO); } catch (e) {}
+    ultimo = { firma: '', id: '' };
+    sel.vaciar();
+    cargarCupo();
+    ofrecerRepetir();
+    $('repetirMsg').textContent = '';
+    $('hecho').hidden = true;
+    $('f').hidden = false;
+    scrollTo(0, 0);
+  };
+
   $('f').onsubmit = async e => {
     e.preventDefault();
-    const items = sel.items(), iso = $('fecha').value, nombre = $('nombre').value.trim().replace(/\s+/g, ' ');
+    const items = sel.items(), iso = elegida(), nombre = $('nombre').value.trim().replace(/\s+/g, ' ');
     // Se revisa de nuevo por si dejaron la página abierta hasta después del cierre
-    $('error').textContent = !items.length ? 'Elige al menos un pan.'
-      : !nombre.includes(' ') ? 'Escribe tu nombre y apellido.'
-      : new Date() >= cierra(iso) ? 'Los pedidos para ese día ya cerraron. Elige otro.' : '';
-    if ($('error').textContent) return;
+    fallar('errDia', !iso || new Date() >= cierra(iso) ? 'Los pedidos para ese día ya cerraron. Elige otro.' : '');
+    fallar('errPanes', items.length ? '' : 'Elige al menos un pan.');
+    fallar('errNombre', nombre.includes(' ') ? '' : 'Escribe tu nombre y apellido.');
+    if (irAlError()) return;
     const dia = fechaLarga(iso);
     const texto = ['🥖 *¡Hola Franco! Quiero pedir:*', '',
       nombre, dia[0].toUpperCase() + dia.slice(1), '',
@@ -130,12 +214,18 @@
     if (firma !== ultimo.firma) {
       ultimo = { firma, id: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') };
     }
-    $('enviar').disabled = true; $('enviar').textContent = 'Anotando tu pedido…';
-    const motivo = await Promise.race([anotar({ id: ultimo.id, ...pedido }), new Promise(ok => setTimeout(ok, 4000, ''))]);
-    $('enviar').disabled = false; $('enviar').textContent = 'Enviar pedido por WhatsApp';
-    if (motivo) { $('error').textContent = motivo; cargarCupo(); return; }
+    $('enviar').disabled = true; $('enviar').textContent = 'Anotando…';
+    const { motivo, anotado } = await Promise.race([anotar({ id: ultimo.id, ...pedido }), new Promise(ok => setTimeout(ok, 4000, {}))]);
+    $('enviar').disabled = false; $('enviar').textContent = 'Enviar pedido';
+    if (motivo) { await cargarCupo(); fallar('errPanes', motivo); irAlError(); return; }
     try { localStorage.setItem(ULTIMO, JSON.stringify({ nombre, items: pedido.items })); } catch (err) {}
-    location.href = 'https://wa.me/' + FRANCO.whatsapp + '?text=' + encodeURIComponent(texto);
+    const url = 'https://wa.me/' + FRANCO.whatsapp + '?text=' + encodeURIComponent(texto);
+    try {
+      sessionStorage.setItem(HECHO, JSON.stringify({ hora: Date.now(), anotado: !!anotado, url, nombre, dia: dia[0].toUpperCase() + dia.slice(1), items: pedido.items, total: totalItems(items) }));
+      mostrarHecho();
+      scrollTo(0, 0);
+    } catch (err) {}
+    location.href = url;
   };
 </script>
 </body>

@@ -37,14 +37,14 @@ label { display: block; font-size: .84rem; color: var(--t2); margin: 12px 0 5px;
 /* 16px: con menos, el iPhone hace zoom al tocar el campo */
 input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: var(--t1); background: #fff; border: 1.5px solid var(--r4); border-radius: 10px; padding: 10px 12px; }
 
-.pan { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--r5); }
+.pan { display: flex; align-items: center; gap: 6px; padding: 10px 0; border-top: 1px solid var(--r5); }
 .pan:first-child { border-top: 0; }
-.foto { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--r5); display: grid; place-items: center; font-size: 1.6rem; flex-shrink: 0; }
+.foto { width: 56px; height: 56px; border-radius: 12px; object-fit: cover; background: var(--r5); display: grid; place-items: center; font-size: 1.6rem; flex-shrink: 0; }
 .pan-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .precio { display: block; font-size: .92rem; font-weight: 600; color: var(--r2); }
 .precio i { font-style: normal; font-weight: 400; font-size: .78rem; white-space: nowrap; }
 .pan-txt small { display: block; color: var(--t2); }
-.pan button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--naranjo); background: var(--r5); color: var(--r1); font-size: 1.3rem; line-height: 1; flex-shrink: 0; }
+.pan button { width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--naranjo); background: var(--r5); color: var(--r1); font-size: 1.3rem; line-height: 1; flex-shrink: 0; }
 .pan output { width: 22px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pan-txt .queda { color: var(--r1); font-weight: 600; }
 .queda:empty { display: none; }
@@ -52,6 +52,8 @@ input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: va
 .pan .cant { width: 56px; padding: 8px 4px; text-align: center; flex-shrink: 0; }
 .total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 600; border-top: 1.5px solid var(--naranjo); padding-top: 12px; margin-top: 6px; }
 
+.error { background: #FDECEA; border: 1.5px solid #E3A29B; color: #8E1F16; border-radius: 12px; padding: 11px 14px; font-size: .92rem; font-weight: 600; margin-top: 12px; }
+.error:empty { display: none; }
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 0; font-size: .92rem; color: var(--t1); cursor: pointer; }
 .switch input { appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 50px; height: 30px; padding: 0; margin: 0; border: 0; border-radius: 30px; background: #B5A48F; position: relative; cursor: pointer; transition: background .2s; }
 .switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; }

@@ -13,6 +13,12 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/franco/estilo.css">
 <style>
+  .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--r5); border: 1.5px solid var(--r4); border-radius: 50px; padding: 4px; margin-bottom: 14px; }
+  .tabs button { border: 0; background: none; border-radius: 50px; padding: 11px; color: var(--r1); font-weight: 600; }
+  .tabs button[aria-selected="true"] { background: var(--r2); color: #fff; }
+  .mes-titulo { flex: 1; text-align: center; font-size: 1.1rem; }
+  .deuda input { width: 22px; height: 22px; accent-color: var(--r2); flex-shrink: 0; }
+  .deuda { margin: 0; color: var(--t1); font-size: .95rem; cursor: pointer; }
   .dia { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
   .dia button { width: 46px; height: 46px; padding: 0; font-size: 1.3rem; flex-shrink: 0; }
   .dia input { text-align: center; }
@@ -58,13 +64,19 @@
 <body>
 <div class="wrap">
   <header class="header"><img class="marca" src="/franco/icons/marca.webp" width="160" height="127" alt=""><h1>Orden interno</h1></header>
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabDia" aria-controls="vDia" aria-selected="true">Día</button>
+    <button role="tab" id="tabMes" aria-controls="vMes" aria-selected="false">Resumen</button>
+  </div>
   <div class="dia">
-    <button class="suave" id="antes" aria-label="Día anterior">‹</button>
+    <button class="suave" id="antes" aria-label="Anterior">‹</button>
     <input type="date" id="fecha" aria-label="Día">
-    <button class="suave" id="despues" aria-label="Día siguiente">›</button>
+    <p class="mes-titulo titular" id="mesTitulo" hidden></p>
+    <button class="suave" id="despues" aria-label="Siguiente">›</button>
   </div>
   <p class="dia-nombre" id="diaNombre"></p>
 
+  <div id="vDia" role="tabpanel" aria-labelledby="tabDia">
   <section class="card">
     <div class="cifras">
       <span>Vendido<b id="cVendido"></b></span><span>Costos<b id="cCostos"></b></span><span>Ganancia<b id="cGanancia"></b></span>
@@ -102,6 +114,11 @@
       <button class="principal">Anotar gasto</button></form>
   </section>
 
+  </div>
+
+  <div id="vMes" role="tabpanel" aria-labelledby="tabMes" hidden>
+  <section class="card"><h2>Por cobrar</h2><div id="deudas"></div></section>
+
   <section class="card"><h2 id="mesNombre"></h2><div id="mes"></div></section>
 
   <section class="card"><h2 id="rankingNombre"></h2><div id="ranking"></div></section>
@@ -111,6 +128,7 @@
     <div class="respaldo"><button class="suave" id="bajar">Descargar</button><button class="suave" id="subir">Recuperar</button></div>
     <input type="file" id="archivo" accept=".json,application/json" hidden>
   </section>
+  </div>
 </div>
 <script src="/franco/datos.js"></script>
 <script src="/franco/comun.js"></script>
@@ -122,7 +140,8 @@
   try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (vale(d)) datos = d; } catch (e) {}
   if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
 
-  let fecha = aISO(new Date());
+  // El inicio enlaza a un día con /franco/orden/#2026-12-29
+  let fecha = /^#\d{4}-\d{2}-\d{2}$/.test(location.hash) ? location.hash.slice(1) : aISO(new Date());
   const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
   // Costo por unidad de cada pan, desde Mis panes (solo llega con la clave).
@@ -308,6 +327,8 @@
 
     const delMes = x => mesActual.includes(x.fecha);
     $('mesNombre').textContent = 'Resumen de ' + d.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+    $('mesTitulo').textContent = d.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+    pintarDeudas();
     pintarFeria();
     pintarRanking(delMes, d.toLocaleDateString('es-CL', { month: 'long' }));
     const totalMes = cuentas(mesActual);
@@ -318,6 +339,17 @@
     $('mes').innerHTML = dias.length || resto.costos ? `<table><thead><tr><th>Día</th><th>Vendido</th><th>Costos</th><th>Ganancia</th></tr></thead>
       <tbody>${dias.map(f => `<tr><td><button data-ir="${f}">${deISO(f).toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric' })}</button></td>${celdas(cuentas([f]))}</tr>`).join('')}${resto.costos ? `<tr><td>Otros días</td>${celdas(resto)}</tr>` : ''}</tbody>
       <tfoot><tr><td>Total</td>${celdas(totalMes)}</tr></tfoot></table>${totalMes.faltan.length ? `<p class="nota" style="margin-top:10px">Falta el costo de ${totalMes.faltan.map(esc).join(', ')}, así que la ganancia real es menor.</p>` : ''}` : '<p class="vacio">Todavía no hay nada anotado este mes.</p>';
+  }
+
+  // ── Por cobrar: lo entregado o ya vencido que falta pagar, de todos los días ──
+  function pintarDeudas() {
+    const hoy = aISO(new Date()), debe = datos.pedidos.filter(p => !p.pagado);
+    const ya = debe.filter(p => p.entregado || p.fecha <= hoy).sort((a, b) => a.fecha.localeCompare(b.fecha));
+    const total = l => l.reduce((s, p) => s + totalItems(p.items), 0), despues = total(debe) - total(ya);
+    $('deudas').innerHTML = (ya.length ? `<div class="total" style="border:0;margin:0;padding:0 0 8px"><span>Total</span><span>${plata(total(ya))}</span></div>` + ya.map(p => `
+      <label class="fila deuda"><input type="checkbox" data-id="${esc(p.id)}" data-marca="pagado"><span class="t"><b>${esc(p.nombre)}</b><br><span class="nota">${deISO(p.fecha).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'short' })}</span></span><span class="m">${plata(totalItems(p.items))}</span></label>`).join('')
+      + '<p class="nota" style="margin-top:8px">Marca a quien ya te pagó.</p>' : '<p class="vacio">Nadie te debe.</p>')
+      + (despues ? `<p class="nota" style="margin-top:8px">Vienen ${plata(despues)} en pedidos por entregar.</p>` : '');
   }
 
   // ── Feria: sobras y cuánto llevar ──
@@ -383,7 +415,23 @@
   }
 
   function ir(f) { fecha = f; lugares(); pintar(); pintarSobras(); }
-  const mover = n => { const d = deISO(fecha); d.setDate(d.getDate() + n); ir(aISO(d)); };
+  let vista = 'dia';
+  function verVista(v) {
+    vista = v;
+    const mes = v === 'mes';
+    $('vDia').hidden = $('fecha').hidden = $('diaNombre').hidden = mes;
+    $('vMes').hidden = $('mesTitulo').hidden = !mes;
+    $('tabDia').setAttribute('aria-selected', !mes);
+    $('tabMes').setAttribute('aria-selected', mes);
+  }
+  $('tabDia').onclick = () => verVista('dia');
+  $('tabMes').onclick = () => verVista('mes');
+  // En el resumen las flechas cambian de mes
+  const mover = n => {
+    const d = deISO(fecha);
+    if (vista === 'mes') d.setMonth(d.getMonth() + n, 1); else d.setDate(d.getDate() + n);
+    ir(aISO(d));
+  };
   $('antes').onclick = () => mover(-1);
   $('despues').onclick = () => mover(1);
   $('fecha').onchange = e => ir(e.target.value || aISO(new Date()));
@@ -397,12 +445,13 @@
       guardar();
       if (borrado) borrarEnServidor();
     }
-    if (i) { ir(i.dataset.ir); scrollTo(0, 0); }
+    if (i) { verVista('dia'); ir(i.dataset.ir); scrollTo(0, 0); }
   });
-  $('pedidos').onchange = e => {
+  document.addEventListener('change', e => {
+    if (!e.target.dataset.marca) return;
     const p = datos.pedidos.find(x => x.id === e.target.dataset.id);
     if (p) { p[e.target.dataset.marca] = e.target.checked; guardar(); }
-  };
+  });
   $('fGasto').onsubmit = e => {
     e.preventDefault();
     const f = e.target, monto = Math.round(Number(f.monto.value));
