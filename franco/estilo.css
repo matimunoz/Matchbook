@@ -1,9 +1,12 @@
+/* Marca La Franquicia: café y naranjo del logo. El naranjo es solo para
+   detalles: en textos, o con letras blancas encima, no se alcanza a leer. */
 :root {
   color-scheme: only light;
-  --bg: #FCEFED; --card: #FFFFFF;
-  --r1: #7E1620; --r2: #B8252F; --r4: #EDC3C0; --r5: #FBE4E1;
-  --t1: #3B1216; --t2: #704548; --t3: #8F6466;
-  --shadow: 0 6px 28px rgba(126,22,32,.10); --r: 18px;
+  --naranjo: #EF9613;
+  --bg: #FFF8EC; --card: #FFFFFF;
+  --r1: #6E3C14; --r2: #8F5220; --r4: #EBD3AE; --r5: #FDF0DA;
+  --t1: #3D2410; --t2: #6F5238; --t3: #85684C;
+  --shadow: 0 6px 28px rgba(110,60,20,.10); --r: 18px;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 [hidden] { display: none !important; }
@@ -13,19 +16,22 @@ body {
   padding: 36px 16px calc(40px + env(safe-area-inset-bottom));
 }
 .wrap { max-width: 480px; margin: 0 auto; }
-h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: normal; color: var(--r1); }
-h1 { font-size: 1.95rem; }
-h2 { font-size: 1.2rem; margin-bottom: 12px; }
+h1, h2, .titular { font-family: 'Avenir Next', Futura, 'Century Gothic', 'Segoe UI', system-ui, sans-serif; font-weight: 700; color: var(--r1); }
+h1 { font-size: 1.6rem; letter-spacing: .01em; }
+a { color: var(--r2); }
+h2 { font-size: 1.1rem; margin-bottom: 12px; }
+h2::after { content: ''; display: block; width: 34px; height: 4px; border-radius: 4px; background: var(--naranjo); margin-top: 7px; }
+.logo { display: block; width: 210px; height: auto; margin: 0 auto 16px; }
+.marca { display: block; width: 72px; height: auto; margin: 0 auto 8px; }
 .header { text-align: center; margin-bottom: 24px; }
 .header p { color: var(--t2); font-size: .92rem; margin-top: 6px; }
 .card { background: var(--card); border: 1.5px solid var(--r4); border-radius: var(--r); box-shadow: var(--shadow); padding: 18px; margin-bottom: 14px; }
-.aviso { background: #FFF6DC; border: 1.5px solid #E8CF8A; border-radius: 12px; padding: 10px 14px; font-size: .85rem; margin-bottom: 14px; color: #5C4610; }
 .nota { font-size: .84rem; color: var(--t2); }
 .vacio { font-size: .9rem; color: var(--t3); padding: 4px 0; }
 
 button, .boton { font: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, summary:focus-visible { outline: 3px solid var(--r2); outline-offset: 2px; }
-.principal { display: block; width: 100%; background: var(--r2); color: #fff; border: 0; border-radius: 12px; padding: 13px; font-weight: 600; margin-top: 12px; }
+.principal { display: block; width: 100%; background: var(--r2); color: #fff; border: 0; border-radius: 50px; padding: 13px; font-weight: 600; margin-top: 12px; }
 .suave { background: var(--r5); color: var(--r1); border: 1.5px solid var(--r4); border-radius: 12px; padding: 10px 14px; }
 label { display: block; font-size: .84rem; color: var(--t2); margin: 12px 0 5px; }
 /* 16px: con menos, el iPhone hace zoom al tocar el campo */
@@ -38,16 +44,16 @@ input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: va
 .precio { display: block; font-size: .92rem; font-weight: 600; color: var(--r2); }
 .precio i { font-style: normal; font-weight: 400; font-size: .78rem; white-space: nowrap; }
 .pan-txt small { display: block; color: var(--t2); }
-.pan button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--r4); background: var(--r5); color: var(--r1); font-size: 1.3rem; line-height: 1; flex-shrink: 0; }
+.pan button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--naranjo); background: var(--r5); color: var(--r1); font-size: 1.3rem; line-height: 1; flex-shrink: 0; }
 .pan output { width: 22px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
 .pan-txt .queda { color: var(--r1); font-weight: 600; }
 .queda:empty { display: none; }
 .pan button:disabled { opacity: .35; }
 .pan .cant { width: 56px; padding: 8px 4px; text-align: center; flex-shrink: 0; }
-.total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 600; border-top: 1.5px solid var(--r4); padding-top: 12px; margin-top: 6px; }
+.total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 600; border-top: 1.5px solid var(--naranjo); padding-top: 12px; margin-top: 6px; }
 
 .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 10px 0; font-size: .92rem; color: var(--t1); cursor: pointer; }
-.switch input { appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 50px; height: 30px; padding: 0; margin: 0; border: 0; border-radius: 30px; background: #B9A3A3; position: relative; cursor: pointer; transition: background .2s; }
+.switch input { appearance: none; -webkit-appearance: none; flex-shrink: 0; width: 50px; height: 30px; padding: 0; margin: 0; border: 0; border-radius: 30px; background: #B5A48F; position: relative; cursor: pointer; transition: background .2s; }
 .switch input::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: #fff; transition: transform .2s; }
 .switch input:checked { background: var(--r2); }
 .switch input:checked::after { transform: translateX(20px); }

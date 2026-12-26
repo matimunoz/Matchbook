@@ -1,11 +1,11 @@
 {
-  "name": "Franco",
-  "short_name": "Franco",
+  "name": "La Franquicia",
+  "short_name": "La Franquicia",
   "start_url": "/franco/",
   "scope": "/franco/",
   "display": "standalone",
-  "background_color": "#FCEFED",
-  "theme_color": "#B8252F",
+  "background_color": "#FFF8EC",
+  "theme_color": "#FFF8EC",
   "icons": [
     { "src": "/franco/icons/icon-180.png", "sizes": "180x180", "type": "image/png" },
     { "src": "/franco/icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }

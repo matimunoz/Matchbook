@@ -3,24 +3,25 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>Franco</title>
+<title>La Franquicia</title>
 <meta name="robots" content="noindex">
 <link rel="manifest" href="/franco/manifest.json">
 <link rel="apple-touch-icon" href="/franco/icons/icon-180.png">
 <link rel="icon" href="/franco/icons/icon-180.png">
-<meta name="theme-color" content="#FCEFED">
-<meta name="apple-mobile-web-app-title" content="Franco">
+<meta name="theme-color" content="#FFF8EC">
+<meta name="apple-mobile-web-app-title" content="La Franquicia">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="stylesheet" href="/franco/estilo.css">
 <style>
-  .hoy { background: linear-gradient(145deg, var(--r1), var(--r2)); color: #fff; border-radius: var(--r); padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
-  .hoy b { display: block; font: 1.35rem Georgia, serif; }
+  .hoy { background: linear-gradient(145deg, var(--r1), var(--r2)); color: #fff; border-radius: var(--r); border-bottom: 5px solid var(--naranjo); padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .hoy b { display: block; font-size: 1.25rem; }
+  .hoy .titular { color: #fff; }
   .hoy b::first-letter { text-transform: uppercase; }
   .tile { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
   .tile:active { transform: scale(.985); }
   .tile .ico { font-size: 1.7rem; }
   .tile .txt { flex: 1; }
-  .tile .txt b { display: block; font: 1.12rem Georgia, serif; color: var(--r1); }
+  .tile .txt b { display: block; font-size: 1.05rem; color: var(--r1); }
   .tile .txt span { font-size: .86rem; color: var(--t2); }
   .tile .fl { color: var(--r2); font-size: 1.4rem; }
   .compartir { text-align: center; margin-top: 20px; }
@@ -28,19 +29,19 @@
 </head>
 <body>
 <div class="wrap">
-  <header class="header"><h1>Franco</h1><p>Pan de feria, vecinos y gimnasio</p></header>
-  <div class="hoy"><b id="hoy"></b><span id="toca"></span></div>
+  <header class="header"><h1><img class="logo" src="/franco/icons/logo.webp" width="520" height="427" alt="La Franquicia"></h1><p>Pan de feria, vecinos y gimnasio</p></header>
+  <div class="hoy"><b id="hoy" class="titular"></b><span id="toca"></span></div>
   <a class="card tile" href="/franco/pedidos/">
     <span class="ico" aria-hidden="true">🥖</span>
-    <span class="txt"><b>Pedidos</b><span>La página para que tus clientes pidan</span></span><span class="fl" aria-hidden="true">›</span>
+    <span class="txt"><b class="titular">Pedidos</b><span>La página para que tus clientes pidan</span></span><span class="fl" aria-hidden="true">›</span>
   </a>
   <a class="card tile" href="/franco/panes/">
     <span class="ico" aria-hidden="true">📷</span>
-    <span class="txt"><b>Mis panes</b><span>Agrega panes, precios y fotos</span></span><span class="fl" aria-hidden="true">›</span>
+    <span class="txt"><b class="titular">Mis panes</b><span>Agrega panes, precios y fotos</span></span><span class="fl" aria-hidden="true">›</span>
   </a>
   <a class="card tile" href="/franco/orden/">
     <span class="ico" aria-hidden="true">📒</span>
-    <span class="txt"><b>Orden interno</b><span>Pedidos, costos y ganancias por día</span></span><span class="fl" aria-hidden="true">›</span>
+    <span class="txt"><b class="titular">Orden interno</b><span>Pedidos, costos y ganancias por día</span></span><span class="fl" aria-hidden="true">›</span>
   </a>
   <p class="compartir"><button class="suave" id="compartir">Compartir link de pedidos</button></p>
 </div>
