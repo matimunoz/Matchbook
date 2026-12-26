@@ -47,6 +47,10 @@
   th:first-child, td:first-child { text-align: left; }
   td button { border: 0; background: none; color: var(--r2); text-decoration: underline; padding: 4px 0; }
   tfoot td { font-weight: 600; border-top: 1.5px solid var(--r4); }
+  .sobra { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0; padding: 7px 0; color: var(--t1); font-size: .95rem; }
+  .sobra input { width: 80px; text-align: center; }
+  .llevar { padding: 9px 0; border-top: 1px solid var(--r5); }
+  .llevar:first-child { border: 0; }
   .respaldo { display: flex; gap: 8px; margin-top: 12px; }
   .respaldo button { flex: 1; }
 </style>
@@ -82,6 +86,12 @@
       </form></details>
   </section>
 
+  <section class="card" id="feriaCaja" hidden><h2>Feria: cuánto llevar</h2><div id="sugerencia"></div>
+    <details><summary>Anotar lo que sobró</summary>
+      <form id="fSobras"><p class="nota">Al terminar la feria. Lo vendido se anota arriba, en Pedidos. Si se vendió todo, deja 0 y guarda igual.</p><div id="sobras"></div>
+        <p class="nota" id="sobrasMsg" role="status"></p><button class="principal">Guardar sobras</button></form></details>
+  </section>
+
   <section class="card" id="ventasCaja" hidden><h2>Otras ventas</h2><div id="ventas"></div></section>
 
   <section class="card"><h2>Otros gastos</h2>
@@ -93,6 +103,8 @@
   </section>
 
   <section class="card"><h2 id="mesNombre"></h2><div id="mes"></div></section>
+
+  <section class="card"><h2 id="rankingNombre"></h2><div id="ranking"></div></section>
 
   <section class="card"><h2>Respaldo</h2>
     <p class="nota">Todo queda guardado solo en este teléfono. Descarga un respaldo cada semana para no perderlo.</p>
@@ -135,6 +147,8 @@
       // Con la clave llegan todos, también los que son solo de feria
       FRANCO.panes = (await r.json()).panes;
       if (!sel.items().length) mostrarPanes();
+      if (!sobrasTocadas) pintarSobras();
+      pintarFeria();
       localStorage.setItem('franco_panes', JSON.stringify(FRANCO.panes));
       costoPan = Object.fromEntries(FRANCO.panes.map(p => [p.nombre, p.costo || 0]));
       localStorage.setItem('franco_costos', JSON.stringify(costoPan));
@@ -221,6 +235,8 @@
 
     const delMes = x => mesActual.includes(x.fecha);
     $('mesNombre').textContent = 'Resumen de ' + d.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+    pintarFeria();
+    pintarRanking(delMes, d.toLocaleDateString('es-CL', { month: 'long' }));
     const totalMes = cuentas(mesActual);
     const dias = [...new Set([...datos.pedidos, ...datos.ventas, ...datos.costos.filter(x => !x.freq || x.freq === 'dia')].filter(delMes).map(x => x.fecha))].sort();
     const celdas = q => `<td>${plata(q.vendido)}</td><td>${plata(q.costos)}</td><td>${plata(q.ganancia)}</td>`;
@@ -231,7 +247,69 @@
       <tfoot><tr><td>Total</td>${celdas(totalMes)}</tr></tfoot></table>${totalMes.faltan.length ? `<p class="nota" style="margin-top:10px">Falta el costo de ${totalMes.faltan.map(esc).join(', ')}, así que la ganancia real es menor.</p>` : ''}` : '<p class="vacio">Todavía no hay nada anotado este mes.</p>';
   }
 
-  function ir(f) { fecha = f; lugares(); pintar(); }
+  // ── Feria: sobras y cuánto llevar ──
+  // Una feria cuenta para sugerir solo si se guardaron sus sobras: sin eso no se
+  // sabe si lo vendido fue todo lo que había. Se comparan días iguales (sábados
+  // con sábados). Si un pan se agotó, pudo venderse más: se suma un 10%.
+  const esFeria = p => p.lugar === 'Feria' || (!p.lugar && p.nombre === 'Feria');
+  function vendidoEnFeria(f) {
+    const v = {};
+    datos.pedidos.filter(p => p.fecha === f && esFeria(p)).forEach(p => p.items.forEach(x => { v[x.nombre] = (v[x.nombre] || 0) + x.cant; }));
+    return v;
+  }
+  function pintarFeria() {
+    const dia = deISO(fecha).getDay();
+    $('feriaCaja').hidden = !FRANCO.feria.includes(dia);
+    if ($('feriaCaja').hidden) return;
+    const nombreDia = { 0: 'domingos', 6: 'sábados' }[dia] || deISO(fecha).toLocaleDateString('es-CL', { weekday: 'long' });
+    const ferias = (datos.sobras || []).filter(s => s.fecha < fecha && deISO(s.fecha).getDay() === dia)
+      .sort((a, b) => b.fecha.localeCompare(a.fecha)).slice(0, 4).map(s => ({ sobro: s.items, vendio: vendidoEnFeria(s.fecha) }));
+    if (ferias.length < 2) {
+      $('sugerencia').innerHTML = `<p class="nota">Con 2 ${nombreDia} anotados (lo vendido y lo que sobró) te voy a sugerir cuánto llevar. ${ferias.length ? 'Falta 1.' : 'Todavía no hay ninguno.'}</p>`;
+      return;
+    }
+    const media = l => l.reduce((s, n) => s + n, 0) / l.length;
+    const filas = FRANCO.panes.map(p => {
+      const f = ferias.map(x => ({ v: x.vendio[p.nombre] || 0, s: x.sobro[p.nombre] || 0 })).filter(x => x.v + x.s > 0);
+      if (!f.length) return '';
+      const lleva = Math.ceil(media(f.map(x => x.s ? x.v : x.v * 1.1)) - 1e-9), agotado = f.filter(x => !x.s).length;
+      const uno = n => n.toLocaleString('es-CL', { maximumFractionDigits: 1 });
+      return `<p class="llevar"><b>${lleva} × ${esc(p.nombre)}</b><br><span class="nota">En promedio vendiste ${uno(media(f.map(x => x.v)))} y sobraron ${uno(media(f.map(x => x.s)))}${agotado ? `. Se agotó ${agotado} de ${f.length} veces` : ''}</span></p>`;
+    }).join('');
+    $('sugerencia').innerHTML = (filas || '<p class="vacio">Sin datos de estos panes.</p>') + `<p class="nota">Según tus últimos ${ferias.length} ${nombreDia} anotados.</p>`;
+  }
+  let sobrasTocadas = false;
+  function pintarSobras() {
+    sobrasTocadas = false;
+    const s = (datos.sobras || []).find(x => x.fecha === fecha);
+    $('sobras').innerHTML = FRANCO.panes.map((p, i) => `<label class="sobra"><span>${esc(p.nombre)}</span><input type="number" inputmode="numeric" min="0" max="999" step="1" placeholder="0" data-pan="${i}" value="${s && s.items[p.nombre] || ''}"></label>`).join('');
+    $('sobrasMsg').textContent = s ? 'Sobras de este día guardadas.' : '';
+  }
+  $('sobras').oninput = () => { sobrasTocadas = true; };
+  $('fSobras').onsubmit = e => {
+    e.preventDefault();
+    const items = {};
+    $('sobras').querySelectorAll('input').forEach(c => { const n = Math.floor(Number(c.value)); if (n > 0) items[FRANCO.panes[c.dataset.pan].nombre] = n; });
+    datos.sobras = (datos.sobras || []).filter(x => x.fecha !== fecha).concat({ id: 'sobras-' + fecha, fecha, items });
+    guardar(); pintarSobras();
+  };
+
+  // ── Qué pan conviene más: por ganancia del mes ──
+  function pintarRanking(enMes, nombreMes) {
+    const r = new Map();
+    datos.pedidos.filter(enMes).forEach(p => p.items.forEach(x => {
+      const t = r.get(x.nombre) || { n: 0, v: 0, g: 0, falta: false };
+      t.n += x.cant; t.v += x.cant * x.precio; t.g += x.cant * (x.precio - (x.costo || 0)); t.falta = t.falta || !x.costo;
+      r.set(x.nombre, t);
+    }));
+    const filas = [...r].sort(([, a], [, b]) => a.falta - b.falta || b.g - a.g);
+    $('rankingNombre').textContent = 'Qué pan conviene más en ' + nombreMes;
+    $('ranking').innerHTML = filas.length ? `<table><thead><tr><th>Pan</th><th>Unidades</th><th>Vendido</th><th>Ganancia</th></tr></thead><tbody>${
+      filas.map(([n, t]) => `<tr><td>${esc(n)}</td><td>${t.n}</td><td>${plata(t.v)}</td><td>${t.falta ? 'Falta costo' : plata(t.g)}</td></tr>`).join('')
+    }</tbody></table><p class="nota" style="margin-top:10px">Ganancia de cada pan sin contar otros gastos.</p>` : '<p class="vacio">Todavía no hay ventas este mes.</p>';
+  }
+
+  function ir(f) { fecha = f; lugares(); pintar(); pintarSobras(); }
   const mover = n => { const d = deISO(fecha); d.setDate(d.getDate() + n); ir(aISO(d)); };
   $('antes').onclick = () => mover(-1);
   $('despues').onclick = () => mover(1);
@@ -239,9 +317,12 @@
 
   document.addEventListener('click', e => {
     const q = e.target.closest('.quitar'), i = e.target.closest('[data-ir]');
-    if (q && confirm('¿Borrar esto?')) {
+    const borrado = q && q.dataset.tipo === 'pedidos' && datos.pedidos.find(x => x.id === q.dataset.id && x.web);
+    if (q && confirm(borrado ? '¿Borrar este pedido? Su cupo queda libre para otro cliente.' : '¿Borrar esto?')) {
+      if (borrado) datos.porBorrar = [...(datos.porBorrar || []), { id: borrado.idWeb || borrado.id, fecha: borrado.fecha }];
       datos[q.dataset.tipo] = datos[q.dataset.tipo].filter(x => x.id !== q.dataset.id);
       guardar();
+      if (borrado) borrarEnServidor();
     }
     if (i) { ir(i.dataset.ir); scrollTo(0, 0); }
   });
@@ -266,7 +347,7 @@
   panesGuardados();
   mostrarPanes();
   // Si ya está anotando un pedido no se redibuja, para no borrarle las cantidades
-  if (!claveGuardada()) cargarPanes().then(() => { if (!sel.items().length) mostrarPanes(); }).catch(() => {});
+  if (!claveGuardada()) cargarPanes().then(() => { if (!sel.items().length) mostrarPanes(); if (!sobrasTocadas) pintarSobras(); pintarFeria(); }).catch(() => {});
   function lugares() {
     const ls = FRANCO.entregas[deISO(fecha).getDay()] || ['Feria', 'Otro'];
     $('lugar').replaceChildren(...ls.map(l => new Option(l, l)));
@@ -286,6 +367,17 @@
 
   const firma = p => JSON.stringify(p.items.map(x => [x.nombre, x.cant, x.precio]));
   const igual = (a, b) => ['fecha', 'nombre', 'lugar'].every(k => a[k] === b[k]) && firma(a) === firma(b);
+  // Al borrar un pedido de la página se borra también en el servidor, para
+  // liberar el cupo. Sin señal queda en "porBorrar" y se reintenta.
+  async function borrarEnServidor() {
+    const ps = datos.porBorrar || [], clave = claveGuardada();
+    if (!ps.length || !clave) return;
+    try {
+      const r = await fetch(API_PEDIDOS, { method: 'POST', headers: { 'X-Clave': clave, 'Content-Type': 'application/json' }, body: JSON.stringify({ accion: 'borrar', pedidos: ps }) });
+      if (r.ok) { datos.porBorrar = (datos.porBorrar || []).filter(p => !ps.includes(p)); guardar(); }
+    } catch (e) {}
+  }
+
   // ── Pedidos que llegan solos desde /franco/pedidos/ ──
   // "vistos" recuerda los que ya entraron, para que uno borrado no vuelva.
   let recibiendo = false;
@@ -298,6 +390,7 @@
     }
     if (recibiendo) return;
     recibiendo = true;
+    await borrarEnServidor();
     $('llegada').textContent = 'Buscando pedidos…';
     try {
       const [r] = await Promise.all([fetch(API_PEDIDOS, { headers: { 'X-Clave': clave } }), cargarCostos(clave)]);
@@ -309,7 +402,7 @@
         const pedido = { ...p, lugar: '', nota: '', web: true, entregado: false, pagado: false };
         // Si ya estaba anotado a mano igual, es el mismo: no se repite
         const pegado = datos.pedidos.find(q => !q.web && igual(q, pedido));
-        if (pegado) pegado.web = true; else datos.pedidos.push(pedido);
+        if (pegado) { pegado.web = true; pegado.idWeb = p.id; } else datos.pedidos.push(pedido);
         vistos.add(p.id);
       });
       if (nuevos.length) datos.vistos = [...vistos];
@@ -338,11 +431,12 @@
     try { d = JSON.parse(await archivo.text()); } catch (err) {}
     e.target.value = '';
     if (!vale(d)) { alert('Ese archivo no es un respaldo de esta página.'); return; }
-    if (confirm('Esto reemplaza todo lo anotado en este teléfono por el respaldo. ¿Seguir?')) { datos = d; guardar(); recibir(); }
+    if (confirm('Esto reemplaza todo lo anotado en este teléfono por el respaldo. ¿Seguir?')) { datos = d; guardar(); pintarSobras(); recibir(); }
   };
 
   lugares();
   pintar();
+  pintarSobras();
   recibir();
 </script>
 </body>

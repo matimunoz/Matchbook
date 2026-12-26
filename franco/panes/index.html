@@ -41,6 +41,7 @@
       <label for="precio">Precio por unidad</label><input id="precio" type="number" inputmode="numeric" min="1" max="999999" step="1" required>
       <label for="costo">Costo por unidad (opcional, solo lo ves tú)</label><input id="costo" type="number" inputmode="numeric" min="0" max="999999" step="1">
       <p class="nota margen" id="margen" aria-live="polite"></p>
+      <label for="maximo">Máximo por día en pedidos (opcional)</label><input id="maximo" type="number" inputmode="numeric" min="0" max="9999" step="1" placeholder="Sin máximo">
       <label for="detalle">Detalle (opcional)</label><input id="detalle" maxlength="80" placeholder="Hogaza de 800 g">
       <label class="switch" style="margin-top:12px"><span>Se puede pedir<br><span class="nota">Apagado: solo para la feria, tus clientes no lo ven</span></span><input type="checkbox" id="enPedidos" checked></label>
       <p class="nota" id="msg" role="status" style="margin-top:10px"></p>
@@ -99,7 +100,7 @@
     $('lista').innerHTML = FRANCO.panes.map(p => `<div class="item"><div class="pan">${fotoPan(p)}
       <span class="pan-txt"><b>${esc(p.nombre)}</b>${detallePan(p)}${p.costo ? `<small class="costo">${margen(p.precio, p.costo)}</small>` : ''}</span>
       <span class="acciones"><button data-editar="${p.id}" aria-label="Editar ${esc(p.nombre)}">Editar</button><button data-borrar="${p.id}" aria-label="Borrar ${esc(p.nombre)}">Borrar</button></span></div>
-      <label class="switch"><span>${p.enPedidos === false ? 'Solo feria' : 'Se puede pedir'}</span><input type="checkbox" data-mostrar="${p.id}" aria-label="${esc(p.nombre)}: se puede pedir" ${p.enPedidos === false ? '' : 'checked'}></label></div>`).join('')
+      <label class="switch"><span>${p.enPedidos === false ? 'Solo feria' : 'Se puede pedir' + (p.maximo ? `, hasta ${p.maximo} por día` : '')}</span><input type="checkbox" data-mostrar="${p.id}" aria-label="${esc(p.nombre)}: se puede pedir" ${p.enPedidos === false ? '' : 'checked'}></label></div>`).join('')
       || '<p class="vacio">Todavía no tienes panes. Agrega el primero arriba.</p>';
   }
   function ver(src) { $('vista').hidden = !src; if (src) $('vista').src = src; else $('vista').removeAttribute('src'); }
@@ -109,6 +110,7 @@
     $('titulo').textContent = p ? 'Editar ' + p.nombre : 'Agregar un pan';
     $('nombre').value = p ? p.nombre : ''; $('precio').value = p ? p.precio : ''; $('detalle').value = p ? p.detalle : '';
     $('costo').value = p && p.costo ? p.costo : ''; pintarMargen();
+    $('maximo').value = p && p.maximo ? p.maximo : '';
     $('enPedidos').checked = !p || p.enPedidos !== false;
     ver(p && p.foto ? urlFoto(p) : ''); $('cancelar').hidden = !p; $('msg').textContent = '';
   }
@@ -146,7 +148,7 @@
       const foto = fotoNueva ? (await enviar(null, fotoNueva)).foto : editando ? editando.foto : '';
       const enPedidos = $('enPedidos').checked;
       const nombre = $('nombre').value.trim();
-      FRANCO.panes = (await enviar({ accion: 'guardar', id: editando ? editando.id : '', nombre, precio: $('precio').value, costo: $('costo').value, enPedidos, detalle: $('detalle').value, foto })).panes;
+      FRANCO.panes = (await enviar({ accion: 'guardar', id: editando ? editando.id : '', nombre, precio: $('precio').value, costo: $('costo').value, maximo: $('maximo').value, enPedidos, detalle: $('detalle').value, foto })).panes;
       limpiar(); pintar(); $('msg').textContent = nombre + (enPedidos ? ' quedó publicado.' : ' quedó guardado solo para la feria.');
     } catch (err) { $('msg').textContent = err.message; }
     $('guardar').disabled = false;

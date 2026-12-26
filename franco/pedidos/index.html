@@ -18,14 +18,19 @@
   <header class="header"><h1>Pide tu pan</h1><p id="bajada"></p></header>
   <p class="card" id="estado" role="status">Cargando los panes…</p>
   <form id="f" hidden>
-    <section class="card"><h2>¿Cuántas unidades quieres?</h2><div id="panes"></div>
-      <div class="total"><span>Total</span><span id="total" aria-live="polite">$0</span></div></section>
+    <section class="card" id="repetir" hidden><h2>Tu último pedido</h2>
+      <p id="repetirTxt"></p><button type="button" class="suave" id="repetirBtn" style="width:100%;margin-top:12px">Repetir este pedido</button>
+      <p class="nota" id="repetirMsg" role="status" style="margin-top:8px"></p></section>
     <section class="card"><h2>¿Para cuándo?</h2>
-      <label for="fecha">Día</label><select id="fecha"></select>
+      <label for="fecha">Día</label><select id="fecha"></select></section>
+    <section class="card"><h2>¿Cuántas unidades quieres?</h2><div id="panes"></div>
+      <p class="nota" id="ajuste" role="status"></p>
+      <div class="total"><span>Total</span><span id="total" aria-live="polite">$0</span></div></section>
+    <section class="card"><h2>¿A nombre de quién?</h2>
       <label for="nombre">Nombre y apellido</label><input id="nombre" required maxlength="60" autocomplete="name">
     </section>
     <p class="nota" id="error" role="alert"></p>
-    <button class="principal">Enviar pedido por WhatsApp</button>
+    <button class="principal" id="enviar">Enviar pedido por WhatsApp</button>
     <p class="nota" style="margin-top:10px;text-align:center">Se abre WhatsApp con el pedido escrito. Manda el mensaje para confirmarlo.</p>
   </form>
 </div>
@@ -34,13 +39,44 @@
 <script>
   const $ = id => document.getElementById(id);
   $('bajada').textContent = 'Los pedidos cierran a las ' + FRANCO.horaCierre + ':00 del día anterior';
-  let sel;
-  cargarPanes().then(() => {
+  let sel, tomados = {};
+  // Cuánto queda de cada pan con tope para el día elegido
+  function revisarCupo() {
+    const t = tomados[$('fecha').value] || {};
+    const quedan = Object.fromEntries(FRANCO.panes.filter(p => p.maximo > 0).map(p => [p.nombre, Math.max(0, p.maximo - (t[p.nombre] || 0))]));
+    $('ajuste').textContent = sel.limitar(quedan) ? 'Bajamos la cantidad a lo que queda para este día.' : '';
+  }
+  // Si falla no importa: el servidor igual revisa el cupo al enviar
+  async function cargarCupo() {
+    try { tomados = (await (await fetch(API_PEDIDOS + '?tomados=1')).json()).tomados || {}; } catch (e) {}
+    if (sel) revisarCupo();
+  }
+  $('fecha').onchange = revisarCupo;
+
+  Promise.all([cargarPanes(), cargarCupo()]).then(() => {
     if (!FRANCO.panes.length) { $('estado').textContent = 'Todavía no hay panes publicados. Vuelve pronto.'; return; }
     sel = selectorPanes($('panes'), () => { $('total').textContent = plata(totalItems(sel.items())); });
+    revisarCupo();
+    ofrecerRepetir();
     $('estado').hidden = true;
     $('f').hidden = false;
   }).catch(() => { $('estado').textContent = 'No se pudieron cargar los panes. Revisa tu conexión y recarga la página.'; });
+
+  // ── Repetir el último pedido: queda solo en el teléfono del cliente ──
+  const ULTIMO = 'franco_ultimo_pedido';
+  function ofrecerRepetir() {
+    let u = null;
+    try { u = JSON.parse(localStorage.getItem(ULTIMO)); } catch (e) {}
+    const sirve = u && Array.isArray(u.items) && u.items.some(x => FRANCO.panes.some(p => p.nombre === x.nombre));
+    $('repetir').hidden = !sirve;
+    if (!sirve) return;
+    $('repetirTxt').textContent = u.items.map(x => x.cant + ' × ' + x.nombre).join(', ');
+    $('repetirBtn').onclick = () => {
+      const fuera = sel.poner(u.items);
+      $('nombre').value = u.nombre;
+      $('repetirMsg').textContent = fuera.length ? 'No alcanza o ya no está: ' + fuera.join(', ') + '. Revisa las cantidades.' : 'Listo. Revisa el día y envíalo.';
+    };
+  }
 
   const cierra = iso => { const d = deISO(iso); d.setDate(d.getDate() - 1); d.setHours(FRANCO.horaCierre); return d; };
   const hoy = new Date();
@@ -49,25 +85,28 @@
     if (FRANCO.entregas[d.getDay()] && new Date() < cierra(iso)) $('fecha').add(new Option(fechaLarga(iso), iso));
   }
 
-  // El pedido se anota solo en el orden interno. Se envía sin esperar respuesta
-  // para no demorar WhatsApp; si no alcanzó a llegar, se reintenta al volver.
+  // El pedido se anota solo en el orden interno. Se espera la respuesta para
+  // saber si alcanza el cupo, pero sin conexión con el servidor WhatsApp se abre
+  // igual y la anotación se reintenta al volver.
   const PENDIENTE = 'franco_pedido_pendiente';
   const leerPendiente = () => { try { return JSON.parse(localStorage.getItem(PENDIENTE)); } catch (e) { return null; } };
-  function anotar(p) {
+  // Devuelve el motivo si el servidor lo rechazó, o '' si hay que seguir
+  async function anotar(p) {
     try { localStorage.setItem(PENDIENTE, JSON.stringify(p)); } catch (e) {}
-    fetch(API_PEDIDOS, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) })
-      .then(r => {
-        const q = leerPendiente();
-        if ((r.ok || r.status === 400) && q && q.id === p.id) localStorage.removeItem(PENDIENTE);
-      }).catch(() => {});
+    try {
+      const r = await fetch(API_PEDIDOS, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) });
+      const q = leerPendiente(), rechazado = r.status === 400 || r.status === 409;
+      if ((r.ok || rechazado) && q && q.id === p.id) localStorage.removeItem(PENDIENTE);
+      return rechazado ? (await r.json()).error : '';
+    } catch (e) { return ''; }
   }
   const reintentar = () => { const p = leerPendiente(); if (p) anotar(p); };
   reintentar();
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) reintentar(); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) { reintentar(); cargarCupo(); } });
   // Volver a tocar "Enviar" con lo mismo es el mismo pedido, no otro
   let ultimo = { firma: '', id: '' };
 
-  $('f').onsubmit = e => {
+  $('f').onsubmit = async e => {
     e.preventDefault();
     const items = sel.items(), iso = $('fecha').value, nombre = $('nombre').value.trim().replace(/\s+/g, ' ');
     // Se revisa de nuevo por si dejaron la página abierta hasta después del cierre
@@ -75,7 +114,6 @@
       : !nombre.includes(' ') ? 'Escribe tu nombre y apellido.'
       : new Date() >= cierra(iso) ? 'Los pedidos para ese día ya cerraron. Elige otro.' : '';
     if ($('error').textContent) return;
-    // orden/index.html lee este formato al pegar: si cambia acá, cambiarlo allá
     const dia = fechaLarga(iso);
     const texto = ['🥖 *¡Hola Franco! Quiero pedir:*', '',
       nombre, dia[0].toUpperCase() + dia.slice(1), '',
@@ -87,7 +125,11 @@
     if (firma !== ultimo.firma) {
       ultimo = { firma, id: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') };
     }
-    anotar({ id: ultimo.id, ...pedido });
+    $('enviar').disabled = true; $('enviar').textContent = 'Anotando tu pedido…';
+    const motivo = await Promise.race([anotar({ id: ultimo.id, ...pedido }), new Promise(ok => setTimeout(ok, 4000, ''))]);
+    $('enviar').disabled = false; $('enviar').textContent = 'Enviar pedido por WhatsApp';
+    if (motivo) { $('error').textContent = motivo; cargarCupo(); return; }
+    try { localStorage.setItem(ULTIMO, JSON.stringify({ nombre, items: pedido.items })); } catch (err) {}
     location.href = 'https://wa.me/' + FRANCO.whatsapp + '?text=' + encodeURIComponent(texto);
   };
 </script>

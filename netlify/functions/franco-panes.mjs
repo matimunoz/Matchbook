@@ -57,10 +57,13 @@ export default async (req) => {
         precio: Math.round(Number(d.precio)), detalle: limpio(d.detalle, 80), foto: esId(d.foto) ? d.foto : "",
         // Opcional: 0 es "sin costo anotado"
         costo: d.costo === undefined ? (antes && antes.costo) || 0 : Math.round(Number(d.costo)),
+        // Tope por día sumando todos los pedidos de la página: 0 es "sin tope"
+        maximo: d.maximo === undefined ? (antes && antes.maximo) || 0 : Math.round(Number(d.maximo)),
         enPedidos: typeof d.enPedidos === "boolean" ? d.enPedidos : !antes || antes.enPedidos !== false
       };
       if (!pan.nombre || !(pan.precio > 0 && pan.precio < 1e6)) return json(400, { error: "Falta el nombre o el precio." });
       if (!(pan.costo >= 0 && pan.costo < 1e6)) return json(400, { error: "Revisa el costo." });
+      if (!(pan.maximo >= 0 && pan.maximo < 1e4)) return json(400, { error: "Revisa el máximo por día." });
       if (d.id && !antes) return json(404, { error: "Ese pan ya no existe. Recarga la página." });
       // El nombre identifica al pan en el mensaje de WhatsApp
       if (panes.some(p => p !== antes && p.nombre.toLowerCase() === pan.nombre.toLowerCase())) {

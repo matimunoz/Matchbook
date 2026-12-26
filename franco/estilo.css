@@ -40,6 +40,9 @@ input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: va
 .pan-txt small { display: block; color: var(--t2); }
 .pan button { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--r4); background: var(--r5); color: var(--r1); font-size: 1.3rem; line-height: 1; flex-shrink: 0; }
 .pan output { width: 22px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }
+.pan-txt .queda { color: var(--r1); font-weight: 600; }
+.queda:empty { display: none; }
+.pan button:disabled { opacity: .35; }
 .pan .cant { width: 56px; padding: 8px 4px; text-align: center; flex-shrink: 0; }
 .total { display: flex; justify-content: space-between; font-size: 1.15rem; font-weight: 600; border-top: 1.5px solid var(--r4); padding-top: 12px; margin-top: 6px; }
 
