@@ -34,7 +34,7 @@ export default async (req) => {
     // Los precios salen siempre de Mis panes, nunca de lo que manda el navegador
     const panes = (await almacen("franco").get("panes", { type: "json" })) || [];
     const items = d.items.map(x => {
-      const pan = x && panes.find(p => p.nombre === x.nombre), cant = Number(x && x.cant);
+      const pan = x && panes.find(p => p.nombre === x.nombre && p.enPedidos !== false), cant = Number(x && x.cant);
       return pan && Number.isInteger(cant) && cant > 0 && cant < 100 ? { nombre: pan.nombre, cant, precio: pan.precio } : null;
     });
     if (items.includes(null)) return json(400, { error: "Uno de los panes ya no está disponible." });

@@ -123,6 +123,7 @@
   // Costo por unidad de cada pan, desde Mis panes (solo llega con la clave).
   // Se copia en cada pedido: los de días pasados quedan fijos, y los de hoy en
   // adelante siguen el costo actual.
+  const claveGuardada = () => { try { return localStorage.getItem('franco_clave') || ''; } catch (e) { return ''; } };
   let costoPan = {};
   try { costoPan = JSON.parse(localStorage.getItem('franco_costos')) || {}; } catch (e) {}
   function ponerCostos() {
@@ -138,7 +139,11 @@
     try {
       const r = await fetch(API_PANES, { method: 'POST', headers: { 'X-Clave': clave, 'Content-Type': 'application/json' }, body: '{"accion":"probar"}' });
       if (!r.ok) return;
-      costoPan = Object.fromEntries((await r.json()).panes.map(p => [p.nombre, p.costo || 0]));
+      // Con la clave llegan todos, también los que son solo de feria
+      FRANCO.panes = (await r.json()).panes;
+      if (!sel.items().length) mostrarPanes();
+      localStorage.setItem('franco_panes', JSON.stringify(FRANCO.panes));
+      costoPan = Object.fromEntries(FRANCO.panes.map(p => [p.nombre, p.costo || 0]));
       localStorage.setItem('franco_costos', JSON.stringify(costoPan));
     } catch (e) {}
   }
@@ -243,7 +248,7 @@
   panesGuardados();
   mostrarPanes();
   // Si ya está anotando un pedido no se redibuja, para no borrarle las cantidades
-  cargarPanes().then(() => { if (!sel.items().length) mostrarPanes(); }).catch(() => {});
+  if (!claveGuardada()) cargarPanes().then(() => { if (!sel.items().length) mostrarPanes(); }).catch(() => {});
   function lugares() {
     const ls = FRANCO.entregas[deISO(fecha).getDay()] || ['Feria', 'Otro'];
     $('lugar').replaceChildren(...ls.map(l => new Option(l, l)));
@@ -311,8 +316,7 @@
   // "vistos" recuerda los que ya entraron, para que uno borrado no vuelva.
   let recibiendo = false;
   async function recibir() {
-    let clave = '';
-    try { clave = localStorage.getItem('franco_clave') || ''; } catch (e) {}
+    const clave = claveGuardada();
     if (!clave) {
       $('llegada').innerHTML = 'Para que los pedidos lleguen solos, escribe tu clave en <a href="/franco/panes/">Mis panes</a>.';
       $('actualizar').hidden = true;

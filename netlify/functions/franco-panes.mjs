@@ -2,10 +2,11 @@
 // Blobs (almacén "franco"), no en el repositorio.
 //
 //   GET             → { panes: [{ id, nombre, precio, detalle, foto }] }
+//                     (solo los que se pueden pedir; los de feria no salen)
 //                     (el costo no va: es público y solo le sirve a Franco)
 //   GET  ?foto=ID   → la imagen
 //   POST ?foto=1    (cuerpo: JPEG)  → { foto: ID }
-//   POST { accion: "probar" | "guardar" | "borrar", ... } → { panes }
+//   POST { accion: "probar" | "guardar" | "mostrar" | "borrar", ... } → { panes }
 //
 // Los POST piden la clave de Franco (ver netlify/lib/franco.mjs).
 import { almacen, autorizado, esId, json, limpio } from "../lib/franco.mjs";
@@ -22,7 +23,7 @@ export default async (req) => {
     const foto = new URL(req.url).searchParams.get("foto");
 
     if (req.method === "GET") {
-      if (foto === null) return json(200, { panes: (await leer()).map(({ costo, ...p }) => p) });
+      if (foto === null) return json(200, { panes: (await leer()).filter(p => p.enPedidos !== false).map(({ costo, enPedidos, ...p }) => p) });
       const img = esId(foto) && await store.get("foto-" + foto, { type: "arrayBuffer" });
       if (!img) return json(404, { error: "No existe esa foto." });
       // Cada foto nueva tiene otro ID, así que se puede guardar en caché siempre
@@ -55,7 +56,8 @@ export default async (req) => {
         id: antes ? antes.id : nuevoId(), nombre: limpio(d.nombre, 60),
         precio: Math.round(Number(d.precio)), detalle: limpio(d.detalle, 80), foto: esId(d.foto) ? d.foto : "",
         // Opcional: 0 es "sin costo anotado"
-        costo: d.costo === undefined ? (antes && antes.costo) || 0 : Math.round(Number(d.costo))
+        costo: d.costo === undefined ? (antes && antes.costo) || 0 : Math.round(Number(d.costo)),
+        enPedidos: typeof d.enPedidos === "boolean" ? d.enPedidos : !antes || antes.enPedidos !== false
       };
       if (!pan.nombre || !(pan.precio > 0 && pan.precio < 1e6)) return json(400, { error: "Falta el nombre o el precio." });
       if (!(pan.costo >= 0 && pan.costo < 1e6)) return json(400, { error: "Revisa el costo." });
@@ -68,6 +70,10 @@ export default async (req) => {
       panes = antes ? panes.map(p => p === antes ? pan : p) : [...panes, pan];
       await store.setJSON("panes", panes);
       if (antes && antes.foto && antes.foto !== pan.foto) await store.delete("foto-" + antes.foto);
+    } else if (d.accion === "mostrar") {
+      if (!antes) return json(404, { error: "Ese pan ya no existe. Recarga la página." });
+      panes = panes.map(p => p === antes ? { ...p, enPedidos: d.enPedidos === true } : p);
+      await store.setJSON("panes", panes);
     } else if (d.accion === "borrar") {
       panes = panes.filter(p => p !== antes);
       await store.setJSON("panes", panes);
