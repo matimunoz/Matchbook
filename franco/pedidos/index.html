@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Pide tu pan</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/franco/manifest.json">
+<link rel="apple-touch-icon" href="/franco/icons/icon-180.png">
+<link rel="icon" href="/franco/icons/icon-180.png">
+<meta name="theme-color" content="#FCEFED">
+<meta name="apple-mobile-web-app-title" content="Franco">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/franco/estilo.css">
+</head>
+<body>
+<div class="wrap">
+  <header class="header"><h1>Pide tu pan</h1><p id="bajada"></p></header>
+  <p class="aviso" id="ejemplo" hidden>Panes y precios de ejemplo: falta poner los reales.</p>
+  <form id="f">
+    <section class="card"><h2>¿Qué quieres?</h2><div id="panes"></div>
+      <div class="total"><span>Total</span><span id="total" aria-live="polite">$0</span></div></section>
+    <section class="card"><h2>¿Para cuándo?</h2>
+      <label for="fecha">Día</label><select id="fecha"></select>
+      <label for="lugar">Entrega</label><select id="lugar"></select>
+      <label for="nombre">Tu nombre</label><input id="nombre" required maxlength="60" autocomplete="name">
+      <label for="nota">Algo más (opcional)</label><input id="nota" maxlength="150">
+    </section>
+    <p class="nota" id="error" role="alert"></p>
+    <button class="principal">Enviar pedido por WhatsApp</button>
+    <p class="nota" style="margin-top:10px;text-align:center">Se abre WhatsApp con el pedido escrito. Queda hecho cuando mandas el mensaje.</p>
+  </form>
+</div>
+<script src="/franco/datos.js"></script>
+<script src="/franco/comun.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  $('ejemplo').hidden = !FRANCO.ejemplo;
+  $('bajada').textContent = 'Los pedidos cierran a las ' + FRANCO.horaCierre + ':00 del día anterior';
+  const sel = selectorPanes($('panes'), () => { $('total').textContent = plata(totalItems(sel.items())); });
+
+  const cierra = iso => { const d = deISO(iso); d.setDate(d.getDate() - 1); d.setHours(FRANCO.horaCierre); return d; };
+  const hoy = new Date();
+  for (let i = 1; i <= 14; i++) {
+    const d = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + i), iso = aISO(d);
+    if (FRANCO.entregas[d.getDay()] && new Date() < cierra(iso)) $('fecha').add(new Option(fechaLarga(iso), iso));
+  }
+  const lugares = () => {
+    const antes = $('lugar').value, ls = FRANCO.entregas[deISO($('fecha').value).getDay()];
+    $('lugar').replaceChildren(...ls.map(l => new Option(l, l, false, l === antes)));
+  };
+  $('fecha').onchange = lugares;
+  lugares();
+
+  $('f').onsubmit = e => {
+    e.preventDefault();
+    const items = sel.items(), iso = $('fecha').value, nombre = $('nombre').value.trim(), nota = $('nota').value.trim();
+    // Se revisa de nuevo por si dejaron la página abierta hasta después del cierre
+    $('error').textContent = !items.length ? 'Elige al menos un pan.'
+      : !nombre ? 'Falta tu nombre.'
+      : new Date() >= cierra(iso) ? 'Los pedidos para ese día ya cerraron. Elige otro.' : '';
+    if ($('error').textContent) return;
+    // orden/index.html lee este formato al pegar: si cambia acá, cambiarlo allá
+    const texto = ['PEDIDO DE PAN', 'Nombre: ' + nombre,
+      'Entrega: ' + fechaLarga(iso) + ' (' + iso + ')', 'Lugar: ' + $('lugar').value,
+      ...items.map(x => x.cant + ' x ' + x.nombre + ' a ' + plata(x.precio)),
+      ...(nota ? ['Nota: ' + nota] : []), 'Total: ' + plata(totalItems(items))].join('\n');
+    location.href = 'https://wa.me/' + FRANCO.whatsapp + '?text=' + encodeURIComponent(texto);
+  };
+</script>
+</body>
+</html>

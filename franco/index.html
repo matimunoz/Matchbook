@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Franco</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/franco/manifest.json">
+<link rel="apple-touch-icon" href="/franco/icons/icon-180.png">
+<link rel="icon" href="/franco/icons/icon-180.png">
+<meta name="theme-color" content="#FCEFED">
+<meta name="apple-mobile-web-app-title" content="Franco">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/franco/estilo.css">
+<style>
+  .hoy { background: linear-gradient(145deg, var(--r1), var(--r2)); color: #fff; border-radius: var(--r); padding: 20px 22px; margin-bottom: 18px; box-shadow: var(--shadow); }
+  .hoy b { display: block; font: 1.35rem Georgia, serif; }
+  .hoy b::first-letter { text-transform: uppercase; }
+  .tile { display: flex; align-items: center; gap: 14px; text-decoration: none; color: inherit; }
+  .tile:active { transform: scale(.985); }
+  .tile .ico { font-size: 1.7rem; }
+  .tile .txt { flex: 1; }
+  .tile .txt b { display: block; font: 1.12rem Georgia, serif; color: var(--r1); }
+  .tile .txt span { font-size: .86rem; color: var(--t2); }
+  .tile .fl { color: var(--r2); font-size: 1.4rem; }
+  .compartir { text-align: center; margin-top: 20px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header"><h1>Franco</h1><p>Pan de feria, vecinos y gimnasio</p></header>
+  <div class="hoy"><b id="hoy"></b><span id="toca"></span></div>
+  <a class="card tile" href="/franco/pedidos/">
+    <span class="ico" aria-hidden="true">🥖</span>
+    <span class="txt"><b>Pedidos</b><span>La página para que tus clientes pidan</span></span><span class="fl" aria-hidden="true">›</span>
+  </a>
+  <a class="card tile" href="/franco/orden/">
+    <span class="ico" aria-hidden="true">📒</span>
+    <span class="txt"><b>Orden interno</b><span>Pedidos, costos y ganancias por día</span></span><span class="fl" aria-hidden="true">›</span>
+  </a>
+  <p class="compartir"><button class="suave" id="compartir">Compartir link de pedidos</button></p>
+</div>
+<script src="/franco/datos.js"></script>
+<script src="/franco/comun.js"></script>
+<script>
+  try { localStorage.setItem('franco_hub', '1'); } catch (e) {}
+  const hoy = new Date();
+  const toca = d => FRANCO.feria.includes(d) ? 'feria' : (FRANCO.entregas[d] || []).join(' y ').toLowerCase();
+  document.getElementById('hoy').textContent = fechaLarga(aISO(hoy));
+  let n = 0;
+  while (n < 7 && !toca((hoy.getDay() + n) % 7)) n++;
+  const dia = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate() + n);
+  document.getElementById('toca').textContent = n === 0
+    ? 'Hoy toca ' + toca(dia.getDay())
+    : 'Próxima venta: ' + dia.toLocaleDateString('es-CL', { weekday: 'long' }) + ', ' + toca(dia.getDay());
+
+  const boton = document.getElementById('compartir');
+  boton.onclick = async () => {
+    const url = location.origin + '/franco/pedidos/';
+    if (navigator.share) { navigator.share({ title: 'Pide tu pan', url }).catch(() => {}); return; }
+    try { await navigator.clipboard.writeText(url); boton.textContent = 'Link copiado'; }
+    catch (e) { prompt('Copia el link:', url); }
+  };
+</script>
+</body>
+</html>

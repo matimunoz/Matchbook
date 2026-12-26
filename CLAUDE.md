@@ -24,6 +24,11 @@ Sitio de Matchbook (clubes de lectura en Santiago, Viña y Valparaíso), publica
 - `alyn/wrapped/`: resumen del año en formato historia. Calcula todo desde los archivos de datos de las demás páginas (y lee las razones desde `razones/index.html`); lo que se elige a mano está en `alyn/wrapped/wrapped.js`.
 - `fichas/`: fichas de compromiso para Global Shapers Valparaíso.
 
+### Hub de Franco (rojo, con `noindex`)
+- `franco/`: hub instalable del primo de Matías, que vende pan. Tiene su propio estilo (`franco/estilo.css`) y no usa nada de `alyn/`. Panes, precios, WhatsApp, días y hora de cierre se editan en `franco/datos.js`.
+- `franco/pedidos/`: página para los clientes. Arma el pedido como mensaje de WhatsApp; no guarda nada.
+- `franco/orden/`: pedidos, ventas, costos y ganancia por día. Lee el mensaje de WhatsApp al pegarlo, así que si cambia el formato en `pedidos/` hay que cambiarlo también ahí. Todo queda solo en el `localStorage` del teléfono de Franco, con respaldo a archivo: nunca poner clientes ni cuentas en el repositorio.
+
 ## Convenciones
 - Paleta verde suave (`#EBF5ED` de fondo); las páginas personales fuerzan modo claro.
 - Textos en español de Chile, tuteando (no voseando).

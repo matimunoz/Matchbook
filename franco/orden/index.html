@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Orden interno · Franco</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/franco/manifest.json">
+<link rel="apple-touch-icon" href="/franco/icons/icon-180.png">
+<link rel="icon" href="/franco/icons/icon-180.png">
+<meta name="theme-color" content="#FCEFED">
+<meta name="apple-mobile-web-app-title" content="Franco">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/franco/estilo.css">
+<style>
+  .dia { display: flex; gap: 8px; align-items: center; margin-bottom: 6px; }
+  .dia button { width: 46px; height: 46px; padding: 0; font-size: 1.3rem; flex-shrink: 0; }
+  .dia input { text-align: center; }
+  .dia-nombre { text-align: center; color: var(--t2); margin-bottom: 14px; font-size: .92rem; }
+  .cifras { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; text-align: center; }
+  .cifras span { font-size: .8rem; color: var(--t2); }
+  .cifras b { display: block; font-size: 1.12rem; color: var(--t1); font-variant-numeric: tabular-nums; }
+  .cobrar { text-align: center; margin-top: 10px; }
+  .fila { display: flex; gap: 10px; align-items: center; padding: 9px 0; border-top: 1px solid var(--r5); }
+  .fila .t { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+  .fila .m { font-variant-numeric: tabular-nums; }
+  .quitar { border: 0; background: none; color: var(--t3); font-size: 1.2rem; width: 40px; height: 40px; flex-shrink: 0; }
+  .pedido { padding: 11px 0; border-top: 1px solid var(--r5); }
+  .pedido .fila { border: 0; padding: 0; }
+  .marcas { display: flex; gap: 20px; }
+  .marcas label { display: flex; align-items: center; gap: 7px; margin: 0; padding: 7px 0; color: var(--t1); }
+  .marcas input { width: 20px; height: 20px; accent-color: var(--r2); }
+  .hornear { background: var(--r5); border-radius: 12px; padding: 11px 14px; margin-bottom: 10px; font-size: .92rem; }
+  details { border-top: 1.5px solid var(--r4); margin-top: 8px; padding-top: 4px; }
+  summary { color: var(--r2); font-weight: 600; padding: 9px 0; cursor: pointer; }
+  .anotar { display: grid; grid-template-columns: 1fr 110px; gap: 8px; margin-top: 10px; }
+  .anotar button { grid-column: 1 / -1; margin: 0; }
+  table { width: 100%; border-collapse: collapse; font-size: .88rem; font-variant-numeric: tabular-nums; }
+  th, td { text-align: right; padding: 9px 2px; border-top: 1px solid var(--r5); }
+  th { color: var(--t2); font-weight: 500; border: 0; }
+  th:first-child, td:first-child { text-align: left; }
+  td button { border: 0; background: none; color: var(--r2); text-decoration: underline; padding: 4px 0; }
+  tfoot td { font-weight: 600; border-top: 1.5px solid var(--r4); }
+  .respaldo { display: flex; gap: 8px; margin-top: 12px; }
+  .respaldo button { flex: 1; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header"><h1>Orden interno</h1></header>
+  <div class="dia">
+    <button class="suave" id="antes" aria-label="Día anterior">‹</button>
+    <input type="date" id="fecha" aria-label="Día">
+    <button class="suave" id="despues" aria-label="Día siguiente">›</button>
+  </div>
+  <p class="dia-nombre" id="diaNombre"></p>
+
+  <section class="card">
+    <div class="cifras">
+      <span>Vendido<b id="cVendido"></b></span><span>Costos<b id="cCostos"></b></span><span>Ganancia<b id="cGanancia"></b></span>
+    </div>
+    <p class="nota cobrar" id="cobrar"></p>
+  </section>
+
+  <section class="card"><h2>Pedidos</h2>
+    <div class="hornear" id="hornear"></div><div id="pedidos"></div>
+    <details><summary>Pegar pedido de WhatsApp</summary>
+      <form id="fPegar">
+        <label for="texto">Copia el mensaje del cliente y pégalo acá</label><textarea id="texto" rows="5"></textarea>
+        <p class="nota" id="pegarMsg" role="status"></p><button class="principal">Agregar pedido</button>
+      </form></details>
+    <details><summary>Anotar pedido a mano</summary>
+      <form id="fPedido"><div id="panes"></div>
+        <label for="nombre">Nombre</label><input id="nombre" required maxlength="60">
+        <label for="lugar">Lugar</label><select id="lugar"></select>
+        <p class="nota" id="pedidoMsg" role="alert"></p><button class="principal">Agregar pedido</button>
+      </form></details>
+  </section>
+
+  <section class="card"><h2>Otras ventas</h2>
+    <p class="nota">Lo vendido sin pedido, como el total de la feria.</p><div id="ventas"></div>
+    <form class="anotar" data-tipo="ventas"><input name="texto" placeholder="Feria" aria-label="Detalle de la venta" maxlength="80">
+      <input name="monto" type="number" inputmode="numeric" min="1" step="1" required placeholder="Monto" aria-label="Monto de la venta"><button class="principal">Anotar venta</button></form>
+  </section>
+
+  <section class="card"><h2>Costos</h2><div id="costos"></div>
+    <form class="anotar" data-tipo="costos"><input name="texto" required placeholder="Harina" aria-label="Detalle del costo" maxlength="80">
+      <input name="monto" type="number" inputmode="numeric" min="1" step="1" required placeholder="Monto" aria-label="Monto del costo"><button class="principal">Anotar costo</button></form>
+  </section>
+
+  <section class="card"><h2 id="mesNombre"></h2><div id="mes"></div></section>
+
+  <section class="card"><h2>Respaldo</h2>
+    <p class="nota">Todo queda guardado solo en este teléfono. Descarga un respaldo cada semana para no perderlo.</p>
+    <div class="respaldo"><button class="suave" id="bajar">Descargar</button><button class="suave" id="subir">Recuperar</button></div>
+    <input type="file" id="archivo" accept=".json,application/json" hidden>
+  </section>
+</div>
+<script src="/franco/datos.js"></script>
+<script src="/franco/comun.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  const CLAVE = 'franco_orden';
+  const vale = d => d && ['pedidos', 'ventas', 'costos'].every(k => Array.isArray(d[k]));
+  let datos = { pedidos: [], ventas: [], costos: [] };
+  try { const d = JSON.parse(localStorage.getItem(CLAVE)); if (vale(d)) datos = d; } catch (e) {}
+  if (navigator.storage && navigator.storage.persist) navigator.storage.persist();
+
+  let fecha = aISO(new Date());
+  const nuevoId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  const guardar = () => {
+    try { localStorage.setItem(CLAVE, JSON.stringify(datos)); }
+    catch (e) { alert('No se pudo guardar en este teléfono. Descarga un respaldo antes de cerrar.'); }
+    pintar();
+  };
+
+  // Un pedido cuenta como venta aunque falte pagarlo; lo pendiente va en "por cobrar"
+  function cuentas(filtro) {
+    const suma = (l, f) => l.filter(filtro).reduce((s, x) => s + f(x), 0);
+    const vendido = suma(datos.pedidos, p => totalItems(p.items)) + suma(datos.ventas, x => x.monto);
+    const costos = suma(datos.costos, x => x.monto);
+    return { vendido, costos, ganancia: vendido - costos, cobrar: suma(datos.pedidos, p => p.pagado ? 0 : totalItems(p.items)) };
+  }
+
+  function pintar() {
+    const d = deISO(fecha), dia = d.getDay(), delDia = x => x.fecha === fecha;
+    $('fecha').value = fecha;
+    const toca = FRANCO.feria.includes(dia) ? 'feria' : (FRANCO.entregas[dia] || []).join(' y ').toLowerCase();
+    $('diaNombre').textContent = (fecha === aISO(new Date()) ? 'Hoy, ' : '') + d.toLocaleDateString('es-CL', { weekday: 'long' }) + (toca ? ' · ' + toca : '');
+
+    const c = cuentas(delDia);
+    $('cVendido').textContent = plata(c.vendido);
+    $('cCostos').textContent = plata(c.costos);
+    $('cGanancia').textContent = plata(c.ganancia);
+    $('cobrar').textContent = c.cobrar ? 'Por cobrar: ' + plata(c.cobrar) : '';
+
+    const peds = datos.pedidos.filter(delDia), hornear = new Map();
+    peds.forEach(p => p.items.forEach(x => hornear.set(x.nombre, (hornear.get(x.nombre) || 0) + x.cant)));
+    $('hornear').hidden = !peds.length;
+    $('hornear').innerHTML = '<b>Para hornear:</b> ' + [...hornear].map(([n, k]) => k + ' × ' + esc(n)).join(', ');
+    $('pedidos').innerHTML = peds.map(p => `
+      <div class="pedido"><div class="fila">
+        <span class="t"><b>${esc(p.nombre)}</b> · ${esc(p.lugar)}<br><span class="nota">${p.items.map(x => x.cant + ' × ' + esc(x.nombre)).join(', ')}${p.nota ? '<br>' + esc(p.nota) : ''}</span></span>
+        <span class="m">${plata(totalItems(p.items))}</span>
+        <button class="quitar" data-tipo="pedidos" data-id="${esc(p.id)}" aria-label="Borrar pedido de ${esc(p.nombre)}">×</button></div>
+        <div class="marcas">${['entregado', 'pagado'].map(m => `<label><input type="checkbox" data-id="${esc(p.id)}" data-marca="${m}" ${p[m] ? 'checked' : ''}>${m[0].toUpperCase() + m.slice(1)}</label>`).join('')}</div>
+      </div>`).join('') || '<p class="vacio">Sin pedidos para este día.</p>';
+
+    ['ventas', 'costos'].forEach(t => {
+      $(t).innerHTML = datos[t].filter(delDia).map(x => `<div class="fila"><span class="t">${esc(x.texto)}</span><span class="m">${plata(x.monto)}</span>
+        <button class="quitar" data-tipo="${t}" data-id="${esc(x.id)}" aria-label="Borrar ${esc(x.texto)}">×</button></div>`).join('');
+    });
+
+    const mes = fecha.slice(0, 7), delMes = x => x.fecha.startsWith(mes);
+    $('mesNombre').textContent = 'Resumen de ' + d.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' });
+    const dias = [...new Set([...datos.pedidos, ...datos.ventas, ...datos.costos].filter(delMes).map(x => x.fecha))].sort();
+    const celdas = q => `<td>${plata(q.vendido)}</td><td>${plata(q.costos)}</td><td>${plata(q.ganancia)}</td>`;
+    $('mes').innerHTML = dias.length ? `<table><thead><tr><th>Día</th><th>Vendido</th><th>Costos</th><th>Ganancia</th></tr></thead>
+      <tbody>${dias.map(f => `<tr><td><button data-ir="${f}">${deISO(f).toLocaleDateString('es-CL', { weekday: 'short', day: 'numeric' })}</button></td>${celdas(cuentas(x => x.fecha === f))}</tr>`).join('')}</tbody>
+      <tfoot><tr><td>Total</td>${celdas(cuentas(delMes))}</tr></tfoot></table>` : '<p class="vacio">Todavía no hay nada anotado este mes.</p>';
+  }
+
+  function ir(f) { fecha = f; lugares(); pintar(); }
+  const mover = n => { const d = deISO(fecha); d.setDate(d.getDate() + n); ir(aISO(d)); };
+  $('antes').onclick = () => mover(-1);
+  $('despues').onclick = () => mover(1);
+  $('fecha').onchange = e => ir(e.target.value || aISO(new Date()));
+
+  document.addEventListener('click', e => {
+    const q = e.target.closest('.quitar'), i = e.target.closest('[data-ir]');
+    if (q && confirm('¿Borrar esto?')) {
+      datos[q.dataset.tipo] = datos[q.dataset.tipo].filter(x => x.id !== q.dataset.id);
+      guardar();
+    }
+    if (i) { ir(i.dataset.ir); scrollTo(0, 0); }
+  });
+  $('pedidos').onchange = e => {
+    const p = datos.pedidos.find(x => x.id === e.target.dataset.id);
+    if (p) { p[e.target.dataset.marca] = e.target.checked; guardar(); }
+  };
+  document.querySelectorAll('.anotar').forEach(f => {
+    f.onsubmit = e => {
+      e.preventDefault();
+      const monto = Math.round(Number(f.monto.value));
+      if (!(monto > 0)) return;
+      datos[f.dataset.tipo].push({ id: nuevoId(), fecha, texto: f.texto.value.trim() || 'Venta', monto });
+      f.reset(); guardar();
+    };
+  });
+
+  // ── Pedidos ──
+  const sel = selectorPanes($('panes'));
+  function lugares() {
+    const ls = FRANCO.entregas[deISO(fecha).getDay()] || ['Feria', 'Otro'];
+    $('lugar').replaceChildren(...ls.map(l => new Option(l, l)));
+  }
+  $('fPedido').onsubmit = e => {
+    e.preventDefault();
+    const items = sel.items(), nombre = $('nombre').value.trim();
+    $('pedidoMsg').textContent = !items.length ? 'Elige al menos un pan.' : !nombre ? 'Falta el nombre.' : '';
+    if ($('pedidoMsg').textContent) return;
+    datos.pedidos.push({ id: nuevoId(), fecha, nombre, lugar: $('lugar').value, items, nota: '', entregado: false, pagado: false });
+    $('nombre').value = ''; sel.vaciar(); guardar();
+  };
+
+  // Lee el mensaje que arma pedidos/index.html
+  function leer(texto) {
+    const campo = n => ((texto.match(new RegExp('^\\s*' + n + ':[ \\t]*(.+)$', 'm')) || [])[1] || '').trim();
+    const f = (campo('Entrega').match(/\((\d{4}-\d{2}-\d{2})\)/) || [])[1];
+    const items = [...texto.matchAll(/^\s*(\d{1,2}) x (.+) a \$([\d.]+)\s*$/gm)].map(m => {
+      const pan = FRANCO.panes.find(p => p.nombre === m[2]);
+      // Manda el precio de datos.js: el cliente podría haber editado el mensaje
+      return { nombre: m[2], cant: Number(m[1]), precio: pan ? pan.precio : Number(m[3].replace(/\./g, '')) };
+    }).filter(x => x.cant);
+    if (!f || !campo('Nombre') || !items.length) return null;
+    return { id: nuevoId(), fecha: f, nombre: campo('Nombre'), lugar: campo('Lugar') || 'Otro', items, nota: campo('Nota'), entregado: false, pagado: false };
+  }
+  $('fPegar').onsubmit = e => {
+    e.preventDefault();
+    const partes = $('texto').value.split('PEDIDO DE PAN').slice(1), leidos = partes.map(leer);
+    if (!partes.length || leidos.includes(null)) {
+      $('pegarMsg').textContent = 'No pude leer el pedido. Copia el mensaje completo, desde "PEDIDO DE PAN" hasta el total, o anótalo a mano.';
+      return;
+    }
+    const igual = (a, b) => ['fecha', 'nombre', 'lugar'].every(k => a[k] === b[k]) && JSON.stringify(a.items) === JSON.stringify(b.items);
+    const nuevos = leidos.filter(p => !datos.pedidos.some(q => igual(p, q)) || confirm('Ya hay un pedido igual de ' + p.nombre + '. ¿Agregarlo de nuevo?'));
+    if (!nuevos.length) return;
+    datos.pedidos.push(...nuevos);
+    $('texto').value = '';
+    fecha = nuevos[0].fecha; lugares(); guardar();
+    $('pegarMsg').textContent = 'Agregado: ' + nuevos.map(p => p.nombre + ', ' + fechaLarga(p.fecha)).join('; ') + '.';
+  };
+
+  // ── Respaldo ──
+  $('bajar').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(datos, null, 1)], { type: 'application/json' }));
+    a.download = 'franco-respaldo-' + aISO(new Date()) + '.json';
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+  };
+  $('subir').onclick = () => $('archivo').click();
+  $('archivo').onchange = async e => {
+    const archivo = e.target.files[0];
+    let d = null;
+    try { d = JSON.parse(await archivo.text()); } catch (err) {}
+    e.target.value = '';
+    if (!vale(d)) { alert('Ese archivo no es un respaldo de esta página.'); return; }
+    if (confirm('Esto reemplaza todo lo anotado en este teléfono por el respaldo. ¿Seguir?')) { datos = d; guardar(); }
+  };
+
+  lugares();
+  pintar();
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+// Lo que comparten las páginas de Franco
+const plata = n => (n < 0 ? '-$' : '$') + Math.abs(Math.round(n)).toLocaleString('es-CL');
+const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+const dos = n => String(n).padStart(2, '0');
+// Fechas siempre en hora local: toISOString() adelanta un día en la noche
+const aISO = d => d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.getDate());
+const deISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const fechaLarga = iso => deISO(iso).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
+
+// Lista de panes con botones − y +. Devuelve cómo leerla y vaciarla.
+function selectorPanes(caja, alCambiar = () => {}) {
+  const cant = FRANCO.panes.map(() => 0);
+  caja.innerHTML = FRANCO.panes.map((p, i) => `
+    <div class="pan">
+      <span class="pan-txt"><b>${esc(p.nombre)}</b><small>${esc(p.detalle)} · ${plata(p.precio)}</small></span>
+      <button type="button" data-i="${i}" data-d="-1" aria-label="Quitar ${esc(p.nombre)}">−</button>
+      <output>0</output>
+      <button type="button" data-i="${i}" data-d="1" aria-label="Agregar ${esc(p.nombre)}">+</button>
+    </div>`).join('');
+  const pintar = () => {
+    caja.querySelectorAll('output').forEach((o, i) => { o.textContent = cant[i]; });
+    alCambiar();
+  };
+  caja.addEventListener('click', e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    cant[b.dataset.i] = Math.min(99, Math.max(0, cant[b.dataset.i] + Number(b.dataset.d)));
+    pintar();
+  });
+  return {
+    items: () => FRANCO.panes.map((p, i) => ({ nombre: p.nombre, precio: p.precio, cant: cant[i] })).filter(x => x.cant),
+    vaciar: () => { cant.fill(0); pintar(); }
+  };
+}
+const totalItems = items => items.reduce((s, x) => s + x.precio * x.cant, 0);
+
+// Botón para volver al hub. Solo aparece en teléfonos que ya abrieron el
+// hub: los clientes que reciben el link de pedidos no lo ven.
+(function () {
+  let conoce = false;
+  try { conoce = localStorage.getItem('franco_hub') === '1'; } catch (e) {}
+  if (!conoce || !/^\/franco\/./.test(location.pathname)) return;
+  const a = document.createElement('a');
+  a.className = 'volver';
+  a.href = '/franco/';
+  a.textContent = '‹ Inicio';
+  document.body.appendChild(a);
+})();
