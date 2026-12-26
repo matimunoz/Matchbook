@@ -21,7 +21,9 @@ function detallePan(p) {
 async function cargarPanes() {
   const r = await fetch(API_PANES);
   if (!r.ok) throw new Error('Panes: ' + r.status);
-  FRANCO.panes = (await r.json()).panes;
+  const d = await r.json();
+  FRANCO.panes = d.panes;
+  FRANCO.transferencia = d.transferencia;
   try { localStorage.setItem('franco_panes', JSON.stringify(FRANCO.panes)); } catch (e) {}
 }
 // Lo último que se vio en este teléfono, para anotar pedidos sin señal

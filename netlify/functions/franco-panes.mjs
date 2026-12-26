@@ -1,12 +1,12 @@
 // Panes de Franco: nombre, precio, detalle y foto. Se guardan en Netlify
 // Blobs (almacén "franco"), no en el repositorio.
 //
-//   GET             → { panes: [{ id, nombre, precio, detalle, foto }] }
+//   GET             → { panes: [{ id, nombre, precio, detalle, foto }], transferencia }
 //                     (solo los que se pueden pedir; los de feria no salen)
 //                     (el costo no va: es público y solo le sirve a Franco)
 //   GET  ?foto=ID   → la imagen
-//   POST { accion: "transferencia", datos }  datos para pagar: se entregan con la
-//        clave o al terminar un pedido, nunca en el GET ni en el repositorio
+//   POST { accion: "transferencia", datos }  datos para pagar: los ve cualquiera
+//        en la página de pedidos (van en el GET), pero nunca en el repositorio
 //   POST ?foto=1    (cuerpo: JPEG)  → { foto: ID }
 //   POST { accion: "probar" | "guardar" | "mostrar" | "borrar", ... } → { panes }
 //
@@ -25,7 +25,7 @@ export default async (req) => {
     const foto = new URL(req.url).searchParams.get("foto");
 
     if (req.method === "GET") {
-      if (foto === null) return json(200, { panes: (await leer()).filter(p => p.enPedidos !== false).map(({ costo, enPedidos, ...p }) => p) });
+      if (foto === null) return json(200, { panes: (await leer()).filter(p => p.enPedidos !== false).map(({ costo, enPedidos, ...p }) => p), transferencia: await store.get("transferencia", { type: "json" }) });
       const img = esId(foto) && await store.get("foto-" + foto, { type: "arrayBuffer" });
       if (!img) return json(404, { error: "No existe esa foto." });
       // Cada foto nueva tiene otro ID, así que se puede guardar en caché siempre

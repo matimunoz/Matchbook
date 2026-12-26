@@ -20,7 +20,7 @@ const FRANCO = {
   // Los datos de la cuenta no van acá: Franco los edita en /franco/panes/.
   // Lo que ve el cliente en "Entrega y pago". Lo que quede vacío no se muestra.
   textoEntrega: '',
-  textoPago: 'Puedes pagar por transferencia. Los datos aparecen al terminar tu pedido.',
+  textoPago: '',
 
   // Los pedidos cierran a esta hora del día anterior (20 = 8 de la tarde)
   horaCierre: 20,

@@ -48,6 +48,8 @@
   .cuenta .monto dd { font-size: 1.3rem; font-weight: 700; }
   .cuenta button { grid-column: 2; grid-row: 1 / 3; min-width: 78px; min-height: 44px; border: 1.5px solid var(--naranjo); background: var(--r5); color: var(--r1); border-radius: 50px; padding: 6px 12px; font-size: .84rem; font-weight: 600; }
   .oculto { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .info details { margin-top: 10px; }
+  .info summary { color: var(--r2); font-weight: 600; font-size: .92rem; padding: 10px 0 4px; cursor: pointer; text-align: center; }
   .info p + p { margin-top: 8px; }
 </style>
 </head>
@@ -64,8 +66,8 @@
     <p class="nota">Copia los datos, pégalos en la app de tu banco y después manda el comprobante por el mismo chat de WhatsApp.</p>
     <button type="button" class="principal" id="copiarTodo">Copiar datos</button>
     <dl class="cuenta" id="pagoDatos"></dl>
-    <p class="oculto" id="copiado" role="status"></p>
   </section>
+  <p class="oculto" id="copiado" role="status"></p>
   <button type="button" class="suave" id="otro" hidden>Hacer otro pedido</button>
   <form id="f" novalidate hidden>
     <section class="card" id="repetir" hidden><h2>Tu último pedido</h2>
@@ -80,7 +82,10 @@
       <label for="nombre">Nombre y apellido</label><input id="nombre" required maxlength="60" autocomplete="name">
       <p class="error" id="errNombre" role="alert"></p>
     </section>
-    <section class="card info" id="info" hidden><h2 id="infoTit">Entrega y pago</h2><p id="infoEntrega"></p><p id="infoPago"></p></section>
+    <section class="card info" id="info" hidden><h2 id="infoTit">Entrega y pago</h2><p id="infoEntrega"></p><p id="infoPago"></p>
+      <div id="infoTransf" hidden><p>Paga por transferencia y manda el comprobante por WhatsApp.</p>
+        <button type="button" class="principal" id="copiarForm">Copiar datos de transferencia</button>
+        <details><summary>Ver los datos</summary><dl class="cuenta" id="formDatos"></dl></details></div></section>
     <p class="nota" style="text-align:center">Se abre WhatsApp con el pedido escrito. Manda el mensaje para confirmarlo.</p>
     <div class="barra"><div><p aria-live="polite"><span id="unidades">Elige tus panes</span><b id="total">$0</b></p><button class="principal" id="enviar">Enviar pedido</button></div></div>
   </form>
@@ -120,6 +125,10 @@
     });
     revisarCupo();
     ofrecerRepetir();
+    if (FRANCO.transferencia) {
+      llenarCuenta(FRANCO.transferencia, $('formDatos'), $('copiarForm'));
+      $('infoTransf').hidden = $('info').hidden = false;
+    }
     $('estado').hidden = true;
     if (!mostrarHecho()) $('f').hidden = false;
   }).catch(() => { $('estado').textContent = 'No se pudieron cargar los panes. Revisa tu conexión y recarga la página.'; });
@@ -216,12 +225,14 @@
   function pintarPago(h) {
     const t = h.transferencia;
     $('pago').hidden = !t;
-    if (!t) return;
+    if (t) llenarCuenta(t, $('pagoDatos'), $('copiarTodo'), h.total);
+  }
+  function llenarCuenta(t, lista, boton, total) {
     // Lo que se escribe a mano en el banco se puede copiar por separado
-    const filas = [['Monto', plata(h.total), String(h.total)], ['Nombre', t.nombre], ['RUT', t.rut, t.rut], ['Banco', t.banco], ['Tipo', t.tipo], ['N° cuenta', t.cuenta, t.cuenta], ['Correo', t.correo, t.correo]].filter(f => f[1]);
-    $('pagoDatos').innerHTML = filas.map(([k, v, c]) => `<div${k === 'Monto' ? ' class="monto"' : ''}><dt>${k}</dt><dd>${esc(v)}</dd>${c ? `<button type="button" data-copiar="${esc(c)}" aria-label="Copiar ${k}">Copiar</button>` : ''}</div>`).join('');
+    const filas = [['Monto', total ? plata(total) : '', String(total)], ['Nombre', t.nombre], ['RUT', t.rut, t.rut], ['Banco', t.banco], ['Tipo', t.tipo], ['N° cuenta', t.cuenta, t.cuenta], ['Correo', t.correo, t.correo]].filter(f => f[1]);
+    lista.innerHTML = filas.map(([k, v, c]) => `<div${k === 'Monto' ? ' class="monto"' : ''}><dt>${k}</dt><dd>${esc(v)}</dd>${c ? `<button type="button" data-copiar="${esc(c)}" aria-label="Copiar ${k}">Copiar</button>` : ''}</div>`).join('');
     // Un dato por línea y sin títulos: así lo reconocen las apps de los bancos
-    $('copiarTodo').dataset.copiar = [t.nombre, t.rut, t.banco, t.tipo, t.cuenta, t.correo].filter(Boolean).join('\n');
+    boton.dataset.copiar = [t.nombre, t.rut, t.banco, t.tipo, t.cuenta, t.correo].filter(Boolean).join('\n');
   }
   async function copiar(txt) {
     try { await navigator.clipboard.writeText(txt); return true; } catch (e) {}
@@ -234,7 +245,7 @@
     a.remove();
     return ok;
   }
-  $('pago').onclick = async e => {
+  document.addEventListener('click', async e => {
     const b = e.target.closest('[data-copiar]');
     if (!b) return;
     const ok = await copiar(b.dataset.copiar);
@@ -243,7 +254,7 @@
     $('copiado').textContent = ok ? 'Copiado' : 'No se pudo copiar. Mantén apretado el texto para copiarlo.';
     clearTimeout(b.reloj);
     b.reloj = setTimeout(() => { b.textContent = b.dataset.texto; $('copiado').textContent = ''; }, 2000);
-  };
+  });
 
   $('otro').onclick = () => {
     try { sessionStorage.removeItem(HECHO); } catch (e) {}
