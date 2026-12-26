@@ -78,13 +78,14 @@
     cursor: pointer; padding: 10px 0; font-size: .92rem; line-height: 1.35; color: var(--t1);
   }
   .item-meta { display: block; font-size: .76rem; color: var(--t2); }
-  /* Cada quien con su color: Alyn rosado, Matías azul, los dos verde */
+  /* Cada quien con su verde: Alyn claro, Matías oscuro, los dos solo con borde */
   .persona {
     display: inline-block; border-radius: 50px; padding: 2px 10px; margin: 3px 4px 0 0;
-    font-size: .76rem; font-weight: 600; line-height: 1.45; background: var(--g5); color: var(--g1);
+    font-size: .76rem; font-weight: 600; line-height: 1.45;
+    border: 1.5px solid var(--g3); color: var(--g1);
   }
-  .persona.alyn { background: #FBE3EA; color: #97345A; }
-  .persona.matias { background: #DFEBFA; color: #28558F; }
+  .persona.alyn { background: var(--g4); border-color: var(--g4); }
+  .persona.matias { background: var(--g1); border-color: var(--g1); color: #fff; }
   .item-meta .tarde { color: #8A3A3A; font-weight: 600; }
   .item.listo .item-nombre { color: var(--t2); text-decoration: line-through; }
   .lapiz { flex-shrink: 0; background: none; border: none; cursor: pointer; padding: 6px 0 6px 10px; }
