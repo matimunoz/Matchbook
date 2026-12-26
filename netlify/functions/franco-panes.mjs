@@ -2,6 +2,7 @@
 // Blobs (almacén "franco"), no en el repositorio.
 //
 //   GET             → { panes: [{ id, nombre, precio, detalle, foto }] }
+//                     (el costo no va: es público y solo le sirve a Franco)
 //   GET  ?foto=ID   → la imagen
 //   POST ?foto=1    (cuerpo: JPEG)  → { foto: ID }
 //   POST { accion: "probar" | "guardar" | "borrar", ... } → { panes }
@@ -21,7 +22,7 @@ export default async (req) => {
     const foto = new URL(req.url).searchParams.get("foto");
 
     if (req.method === "GET") {
-      if (foto === null) return json(200, { panes: await leer() });
+      if (foto === null) return json(200, { panes: (await leer()).map(({ costo, ...p }) => p) });
       const img = esId(foto) && await store.get("foto-" + foto, { type: "arrayBuffer" });
       if (!img) return json(404, { error: "No existe esa foto." });
       // Cada foto nueva tiene otro ID, así que se puede guardar en caché siempre
@@ -52,9 +53,12 @@ export default async (req) => {
     if (d.accion === "guardar") {
       const pan = {
         id: antes ? antes.id : nuevoId(), nombre: limpio(d.nombre, 60),
-        precio: Math.round(Number(d.precio)), detalle: limpio(d.detalle, 80), foto: esId(d.foto) ? d.foto : ""
+        precio: Math.round(Number(d.precio)), detalle: limpio(d.detalle, 80), foto: esId(d.foto) ? d.foto : "",
+        // Opcional: 0 es "sin costo anotado"
+        costo: d.costo === undefined ? (antes && antes.costo) || 0 : Math.round(Number(d.costo))
       };
       if (!pan.nombre || !(pan.precio > 0 && pan.precio < 1e6)) return json(400, { error: "Falta el nombre o el precio." });
+      if (!(pan.costo >= 0 && pan.costo < 1e6)) return json(400, { error: "Revisa el costo." });
       if (d.id && !antes) return json(404, { error: "Ese pan ya no existe. Recarga la página." });
       // El nombre identifica al pan en el mensaje de WhatsApp
       if (panes.some(p => p !== antes && p.nombre.toLowerCase() === pan.nombre.toLowerCase())) {
