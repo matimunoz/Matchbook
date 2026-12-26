@@ -91,6 +91,9 @@ function selectorPanes(caja, alCambiar = () => {}, escribir = false) {
 }
 const totalItems = items => items.reduce((s, x) => s + x.precio * x.cant, 0);
 
+// Zoom con dos dedos en Safari (lo demás lo bloquea touch-action en estilo.css)
+document.addEventListener('gesturestart', e => e.preventDefault());
+
 // Botón para volver al hub. Solo aparece en teléfonos que ya abrieron el
 // hub: los clientes que reciben el link de pedidos no lo ven.
 (function () {

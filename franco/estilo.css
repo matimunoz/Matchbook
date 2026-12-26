@@ -9,6 +9,8 @@
   --shadow: 0 6px 28px rgba(110,60,20,.10); --r: 18px;
 }
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+/* Sin zoom: solo se puede desplazar. El iPhone ignora user-scalable=no. */
+html, body { touch-action: pan-x pan-y; }
 [hidden] { display: none !important; }
 body {
   background: var(--bg); color: var(--t1); min-height: 100vh;
