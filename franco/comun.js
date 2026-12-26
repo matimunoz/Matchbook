@@ -7,12 +7,28 @@ const aISO = d => d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.ge
 const deISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const fechaLarga = iso => deISO(iso).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
 
+// ── Panes: los guarda netlify/functions/franco-panes.mjs ──
+const API_PANES = '/.netlify/functions/franco-panes';
+const urlFoto = p => API_PANES + '?foto=' + encodeURIComponent(p.foto);
+const fotoPan = p => p.foto ? `<img class="foto" src="${urlFoto(p)}" alt="" loading="lazy">` : '<span class="foto" aria-hidden="true">🥖</span>';
+async function cargarPanes() {
+  const r = await fetch(API_PANES);
+  if (!r.ok) throw new Error('Panes: ' + r.status);
+  FRANCO.panes = (await r.json()).panes;
+  try { localStorage.setItem('franco_panes', JSON.stringify(FRANCO.panes)); } catch (e) {}
+}
+// Lo último que se vio en este teléfono, para anotar pedidos sin señal
+function panesGuardados() {
+  try { FRANCO.panes = JSON.parse(localStorage.getItem('franco_panes')) || []; } catch (e) {}
+}
+
 // Lista de panes con botones − y +. Devuelve cómo leerla y vaciarla.
 function selectorPanes(caja, alCambiar = () => {}) {
   const cant = FRANCO.panes.map(() => 0);
   caja.innerHTML = FRANCO.panes.map((p, i) => `
     <div class="pan">
-      <span class="pan-txt"><b>${esc(p.nombre)}</b><small>${esc(p.detalle)} · ${plata(p.precio)}</small></span>
+      ${fotoPan(p)}
+      <span class="pan-txt"><b>${esc(p.nombre)}</b><small>${p.detalle ? esc(p.detalle) + ' · ' : ''}${plata(p.precio)}</small></span>
       <button type="button" data-i="${i}" data-d="-1" aria-label="Quitar ${esc(p.nombre)}">−</button>
       <output>0</output>
       <button type="button" data-i="${i}" data-d="1" aria-label="Agregar ${esc(p.nombre)}">+</button>
@@ -21,12 +37,12 @@ function selectorPanes(caja, alCambiar = () => {}) {
     caja.querySelectorAll('output').forEach((o, i) => { o.textContent = cant[i]; });
     alCambiar();
   };
-  caja.addEventListener('click', e => {
+  caja.onclick = e => {
     const b = e.target.closest('button');
     if (!b) return;
     cant[b.dataset.i] = Math.min(99, Math.max(0, cant[b.dataset.i] + Number(b.dataset.d)));
     pintar();
-  });
+  };
   return {
     items: () => FRANCO.panes.map((p, i) => ({ nombre: p.nombre, precio: p.precio, cant: cant[i] })).filter(x => x.cant),
     vaciar: () => { cant.fill(0); pintar(); }

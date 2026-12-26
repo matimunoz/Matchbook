@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mis panes · Franco</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="/franco/manifest.json">
+<link rel="apple-touch-icon" href="/franco/icons/icon-180.png">
+<link rel="icon" href="/franco/icons/icon-180.png">
+<meta name="theme-color" content="#FCEFED">
+<meta name="apple-mobile-web-app-title" content="Franco">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="stylesheet" href="/franco/estilo.css">
+<style>
+  .acciones { display: flex; gap: 6px; flex-shrink: 0; }
+  .pan .acciones button { width: auto; height: auto; border-radius: 10px; font-size: .86rem; padding: 10px; }
+  .vista { width: 100%; max-height: 260px; object-fit: cover; border-radius: 12px; margin-top: 10px; }
+  button:disabled { opacity: .6; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="header"><h1>Mis panes</h1><p>Lo que guardes acá lo ven tus clientes al tiro</p></header>
+  <form class="card" id="fClave" hidden>
+    <h2>Tu clave</h2><p class="nota">Se escribe una sola vez en este teléfono.</p>
+    <label for="clave">Clave</label><input id="clave" required autocomplete="off" autocapitalize="none" spellcheck="false">
+    <p class="nota" id="claveMsg" role="alert"></p><button class="principal">Entrar</button>
+  </form>
+  <div id="panel" hidden>
+    <form class="card" id="fPan">
+      <h2 id="titulo">Agregar un pan</h2>
+      <label for="archivo">Foto (opcional)</label><input type="file" id="archivo" accept="image/jpeg,image/png,image/webp">
+      <img class="vista" id="vista" alt="Foto del pan" hidden>
+      <label for="nombre">Nombre</label><input id="nombre" required maxlength="60">
+      <label for="precio">Precio</label><input id="precio" type="number" inputmode="numeric" min="1" max="999999" step="1" required>
+      <label for="detalle">Detalle (opcional)</label><input id="detalle" maxlength="80" placeholder="Unidad, molde, 500 g…">
+      <p class="nota" id="msg" role="status" style="margin-top:10px"></p>
+      <button class="principal" id="guardar">Guardar pan</button>
+      <button type="button" class="suave" id="cancelar" style="width:100%;margin-top:8px" hidden>Cancelar</button>
+    </form>
+    <section class="card"><h2>Publicados</h2><div id="lista"></div></section>
+  </div>
+</div>
+<script src="/franco/datos.js"></script>
+<script src="/franco/comun.js"></script>
+<script>
+  const $ = id => document.getElementById(id);
+  let clave = '', editando = null, fotoNueva = null;
+  try { clave = localStorage.getItem('franco_clave') || ''; } catch (e) {}
+  // El link con #clave=... deja el teléfono listo; se borra de la barra enseguida
+  if (location.hash.startsWith('#clave=')) {
+    clave = decodeURIComponent(location.hash.slice(7));
+    history.replaceState(null, '', location.pathname);
+  }
+
+  async function enviar(cuerpo, foto) {
+    let r;
+    try {
+      r = await fetch(API_PANES + (foto ? '?foto=1' : ''), {
+        method: 'POST', headers: { 'X-Clave': clave, 'Content-Type': foto ? 'image/jpeg' : 'application/json' },
+        body: foto || JSON.stringify(cuerpo)
+      });
+    } catch (e) { throw new Error('No hay conexión. Prueba de nuevo.'); }
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw Object.assign(new Error(d.error || 'No se pudo completar. Prueba de nuevo.'), { estado: r.status });
+    return d;
+  }
+
+  async function entrar() {
+    try {
+      FRANCO.panes = (await enviar({ accion: 'probar' })).panes;
+      try { localStorage.setItem('franco_clave', clave); } catch (e) {}
+      $('fClave').hidden = true; $('panel').hidden = false;
+      pintar();
+    } catch (e) { $('fClave').hidden = false; $('clave').value = clave; $('claveMsg').textContent = e.message; }
+  }
+  $('fClave').onsubmit = e => { e.preventDefault(); clave = $('clave').value.trim().toLowerCase(); entrar(); };
+
+  function pintar() {
+    $('lista').innerHTML = FRANCO.panes.map(p => `<div class="pan">${fotoPan(p)}
+      <span class="pan-txt"><b>${esc(p.nombre)}</b><small>${p.detalle ? esc(p.detalle) + ' · ' : ''}${plata(p.precio)}</small></span>
+      <span class="acciones"><button data-editar="${p.id}" aria-label="Editar ${esc(p.nombre)}">Editar</button><button data-borrar="${p.id}" aria-label="Borrar ${esc(p.nombre)}">Borrar</button></span></div>`).join('')
+      || '<p class="vacio">Todavía no tienes panes. Agrega el primero arriba.</p>';
+  }
+  function ver(src) { $('vista').hidden = !src; if (src) $('vista').src = src; else $('vista').removeAttribute('src'); }
+  function limpiar(p) {
+    editando = p || null; fotoNueva = null;
+    $('fPan').reset();
+    $('titulo').textContent = p ? 'Editar ' + p.nombre : 'Agregar un pan';
+    $('nombre').value = p ? p.nombre : ''; $('precio').value = p ? p.precio : ''; $('detalle').value = p ? p.detalle : '';
+    ver(p && p.foto ? urlFoto(p) : ''); $('cancelar').hidden = !p; $('msg').textContent = '';
+  }
+  $('cancelar').onclick = () => limpiar();
+
+  // Las fotos del teléfono pesan varios MB: se achican antes de subirlas
+  async function achicar(archivo) {
+    const url = URL.createObjectURL(archivo);
+    try {
+      const img = new Image(); img.src = url; await img.decode();
+      const k = Math.min(1, 900 / Math.max(img.naturalWidth, img.naturalHeight));
+      const c = document.createElement('canvas');
+      c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+      const x = c.getContext('2d');
+      x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+      const b = await new Promise(ok => c.toBlob(ok, 'image/jpeg', .8));
+      if (!b) throw new Error('sin imagen');
+      return b;
+    } finally { URL.revokeObjectURL(url); }
+  }
+  $('archivo').onchange = async () => {
+    const a = $('archivo').files[0];
+    fotoNueva = null; $('msg').textContent = '';
+    if (!a) { ver(editando && editando.foto ? urlFoto(editando) : ''); return; }
+    $('guardar').disabled = true;
+    try { fotoNueva = await achicar(a); ver(URL.createObjectURL(fotoNueva)); }
+    catch (e) { $('archivo').value = ''; ver(''); $('msg').textContent = 'No se pudo leer esa foto. Prueba con otra.'; }
+    $('guardar').disabled = false;
+  };
+
+  $('fPan').onsubmit = async e => {
+    e.preventDefault();
+    $('guardar').disabled = true; $('msg').textContent = 'Guardando…';
+    try {
+      const foto = fotoNueva ? (await enviar(null, fotoNueva)).foto : editando ? editando.foto : '';
+      const nombre = $('nombre').value.trim();
+      FRANCO.panes = (await enviar({ accion: 'guardar', id: editando ? editando.id : '', nombre, precio: $('precio').value, detalle: $('detalle').value, foto })).panes;
+      limpiar(); pintar(); $('msg').textContent = nombre + ' quedó publicado.';
+    } catch (err) { $('msg').textContent = err.message; }
+    $('guardar').disabled = false;
+  };
+  $('lista').onclick = async e => {
+    const b = e.target.closest('button'); if (!b) return;
+    const p = FRANCO.panes.find(x => x.id === (b.dataset.editar || b.dataset.borrar));
+    if (b.dataset.editar) { limpiar(p); $('fPan').scrollIntoView(); return; }
+    if (!confirm('¿Borrar ' + p.nombre + '? Tus clientes ya no podrán pedirlo.')) return;
+    b.disabled = true;
+    try { FRANCO.panes = (await enviar({ accion: 'borrar', id: p.id })).panes; if (editando && editando.id === p.id) limpiar(); pintar(); }
+    catch (err) { b.disabled = false; alert(err.message); }
+  };
+  entrar();
+</script>
+</body>
+</html>

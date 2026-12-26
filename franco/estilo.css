@@ -33,7 +33,8 @@ input, select, textarea { width: 100%; font: inherit; font-size: 16px; color: va
 
 .pan { display: flex; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--r5); }
 .pan:first-child { border-top: 0; }
-.pan-txt { flex: 1; min-width: 0; }
+.foto { width: 64px; height: 64px; border-radius: 12px; object-fit: cover; background: var(--r5); display: grid; place-items: center; font-size: 1.6rem; flex-shrink: 0; }
+.pan-txt { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .pan-txt small { display: block; color: var(--t2); }
 .pan button { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid var(--r4); background: var(--r5); color: var(--r1); font-size: 1.3rem; line-height: 1; flex-shrink: 0; }
 .pan output { width: 26px; text-align: center; font-weight: 600; font-variant-numeric: tabular-nums; }

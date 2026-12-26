@@ -189,7 +189,15 @@
   });
 
   // ── Pedidos ──
-  const sel = selectorPanes($('panes'));
+  let sel;
+  const mostrarPanes = () => {
+    sel = selectorPanes($('panes'));
+    if (!FRANCO.panes.length) $('panes').innerHTML = '<p class="vacio">Primero agrega tus panes en <a href="/franco/panes/">Mis panes</a>.</p>';
+  };
+  panesGuardados();
+  mostrarPanes();
+  // Si ya está anotando un pedido no se redibuja, para no borrarle las cantidades
+  cargarPanes().then(() => { if (!sel.items().length) mostrarPanes(); }).catch(() => {});
   function lugares() {
     const ls = FRANCO.entregas[deISO(fecha).getDay()] || ['Feria', 'Otro'];
     $('lugar').replaceChildren(...ls.map(l => new Option(l, l)));
@@ -204,19 +212,23 @@
   };
 
   // Lee el mensaje que arma pedidos/index.html
+  let avisos = [];
   function leer(texto) {
     const campo = n => ((texto.match(new RegExp('^\\s*' + n + ':[ \\t]*(.+)$', 'm')) || [])[1] || '').trim();
     const f = (campo('Entrega').match(/\((\d{4}-\d{2}-\d{2})\)/) || [])[1];
     const items = [...texto.matchAll(/^\s*(\d{1,2}) x (.+) a \$([\d.]+)\s*$/gm)].map(m => {
       const pan = FRANCO.panes.find(p => p.nombre === m[2]);
-      // Manda el precio de datos.js: el cliente podría haber editado el mensaje
-      return { nombre: m[2], cant: Number(m[1]), precio: pan ? pan.precio : Number(m[3].replace(/\./g, '')) };
+      // Manda el precio de Mis panes: el cliente podría haber editado el mensaje
+      const pedido = Number(m[3].replace(/\./g, ''));
+      if (!pan || pan.precio !== pedido) avisos.push(m[2]);
+      return { nombre: m[2], cant: Number(m[1]), precio: pan ? pan.precio : pedido };
     }).filter(x => x.cant);
     if (!f || !campo('Nombre') || !items.length) return null;
     return { id: nuevoId(), fecha: f, nombre: campo('Nombre'), lugar: campo('Lugar') || 'Otro', items, nota: campo('Nota'), entregado: false, pagado: false };
   }
   $('fPegar').onsubmit = e => {
     e.preventDefault();
+    avisos = [];
     const partes = $('texto').value.split('PEDIDO DE PAN').slice(1), leidos = partes.map(leer);
     if (!partes.length || leidos.includes(null)) {
       $('pegarMsg').textContent = 'No pude leer el pedido. Copia el mensaje completo, desde "PEDIDO DE PAN" hasta el total, o anótalo a mano.';
@@ -228,7 +240,8 @@
     datos.pedidos.push(...nuevos);
     $('texto').value = '';
     fecha = nuevos[0].fecha; lugares(); guardar();
-    $('pegarMsg').textContent = 'Agregado: ' + nuevos.map(p => p.nombre + ', ' + fechaLarga(p.fecha)).join('; ') + '.';
+    $('pegarMsg').textContent = 'Agregado: ' + nuevos.map(p => p.nombre + ', ' + fechaLarga(p.fecha)).join('; ') + '.'
+      + (avisos.length ? ' Revisa el precio: no coincide con Mis panes en ' + [...new Set(avisos)].join(', ') + '.' : '');
   };
 
   // ── Respaldo ──

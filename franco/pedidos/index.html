@@ -16,8 +16,8 @@
 <body>
 <div class="wrap">
   <header class="header"><h1>Pide tu pan</h1><p id="bajada"></p></header>
-  <p class="aviso" id="ejemplo" hidden>Panes y precios de ejemplo: falta poner los reales.</p>
-  <form id="f">
+  <p class="card" id="estado" role="status">Cargando los panes…</p>
+  <form id="f" hidden>
     <section class="card"><h2>¿Qué quieres?</h2><div id="panes"></div>
       <div class="total"><span>Total</span><span id="total" aria-live="polite">$0</span></div></section>
     <section class="card"><h2>¿Para cuándo?</h2>
@@ -35,9 +35,14 @@
 <script src="/franco/comun.js"></script>
 <script>
   const $ = id => document.getElementById(id);
-  $('ejemplo').hidden = !FRANCO.ejemplo;
   $('bajada').textContent = 'Los pedidos cierran a las ' + FRANCO.horaCierre + ':00 del día anterior';
-  const sel = selectorPanes($('panes'), () => { $('total').textContent = plata(totalItems(sel.items())); });
+  let sel;
+  cargarPanes().then(() => {
+    if (!FRANCO.panes.length) { $('estado').textContent = 'Todavía no hay panes publicados. Vuelve pronto.'; return; }
+    sel = selectorPanes($('panes'), () => { $('total').textContent = plata(totalItems(sel.items())); });
+    $('estado').hidden = true;
+    $('f').hidden = false;
+  }).catch(() => { $('estado').textContent = 'No se pudieron cargar los panes. Revisa tu conexión y recarga la página.'; });
 
   const cierra = iso => { const d = deISO(iso); d.setDate(d.getDate() - 1); d.setHours(FRANCO.horaCierre); return d; };
   const hoy = new Date();

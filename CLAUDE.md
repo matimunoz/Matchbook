@@ -25,7 +25,8 @@ Sitio de Matchbook (clubes de lectura en Santiago, Viña y Valparaíso), publica
 - `fichas/`: fichas de compromiso para Global Shapers Valparaíso.
 
 ### Hub de Franco (rojo, con `noindex`)
-- `franco/`: hub instalable del primo de Matías, que vende pan. Tiene su propio estilo (`franco/estilo.css`) y no usa nada de `alyn/`. Panes, precios, WhatsApp, días y hora de cierre se editan en `franco/datos.js`.
+- `franco/`: hub instalable del primo de Matías, que vende pan. Tiene su propio estilo (`franco/estilo.css`) y no usa nada de `alyn/`. WhatsApp, días de entrega y hora de cierre se editan en `franco/datos.js`.
+- `franco/panes/`: donde Franco agrega sus panes con precio y foto. Los guarda `netlify/functions/franco-panes.mjs` en Netlify Blobs (almacén "franco"), no en el repositorio. Pide una clave; la función solo tiene su huella y explica cómo cambiarla. `netlify/lib/blobs.mjs` es la librería ya empaquetada, para no depender de `npm install`.
 - `franco/pedidos/`: página para los clientes. Arma el pedido como mensaje de WhatsApp; no guarda nada.
 - `franco/orden/`: pedidos, ventas, costos y ganancia por día. Lee el mensaje de WhatsApp al pegarlo, así que si cambia el formato en `pedidos/` hay que cambiarlo también ahí. Todo queda solo en el `localStorage` del teléfono de Franco, con respaldo a archivo: nunca poner clientes ni cuentas en el repositorio.
 
