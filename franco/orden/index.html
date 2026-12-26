@@ -140,7 +140,7 @@
     $('hornear').innerHTML = '<b>Para hornear:</b> ' + [...hornear].map(([n, k]) => k + ' × ' + esc(n)).join(', ');
     $('pedidos').innerHTML = peds.map(p => `
       <div class="pedido"><div class="fila">
-        <span class="t"><b>${esc(p.nombre)}</b> · ${esc(p.lugar)}<br><span class="nota">${p.items.map(x => x.cant + ' × ' + esc(x.nombre)).join(', ')}${p.nota ? '<br>' + esc(p.nota) : ''}</span></span>
+        <span class="t"><b>${esc(p.nombre)}</b>${p.lugar ? ' · ' + esc(p.lugar) : ''}<br><span class="nota">${p.items.map(x => x.cant + ' × ' + esc(x.nombre)).join(', ')}${p.nota ? '<br>' + esc(p.nota) : ''}</span></span>
         <span class="m">${plata(totalItems(p.items))}</span>
         <button class="quitar" data-tipo="pedidos" data-id="${esc(p.id)}" aria-label="Borrar pedido de ${esc(p.nombre)}">×</button></div>
         <div class="marcas">${['entregado', 'pagado'].map(m => `<label><input type="checkbox" data-id="${esc(p.id)}" data-marca="${m}" ${p[m] ? 'checked' : ''}>${m[0].toUpperCase() + m.slice(1)}</label>`).join('')}</div>
@@ -224,7 +224,7 @@
       return { nombre: m[2], cant: Number(m[1]), precio: pan ? pan.precio : pedido };
     }).filter(x => x.cant);
     if (!f || !campo('Nombre') || !items.length) return null;
-    return { id: nuevoId(), fecha: f, nombre: campo('Nombre'), lugar: campo('Lugar') || 'Otro', items, nota: campo('Nota'), entregado: false, pagado: false };
+    return { id: nuevoId(), fecha: f, nombre: campo('Nombre'), lugar: campo('Lugar'), items, nota: campo('Nota'), entregado: false, pagado: false };
   }
   $('fPegar').onsubmit = e => {
     e.preventDefault();

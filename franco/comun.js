@@ -60,5 +60,5 @@ const totalItems = items => items.reduce((s, x) => s + x.precio * x.cant, 0);
   a.className = 'volver';
   a.href = '/franco/';
   a.textContent = '‹ Inicio';
-  document.body.appendChild(a);
+  document.querySelector('.wrap').prepend(a);
 })();
