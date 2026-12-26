@@ -27,6 +27,11 @@
   .quitar { border: 0; background: none; color: var(--t3); font-size: 1.2rem; width: 40px; height: 40px; flex-shrink: 0; }
   .pedido { padding: 11px 0; border-top: 1px solid var(--r5); }
   .pedido .fila { border: 0; padding: 0; }
+  .llegada { margin-bottom: 10px; }
+  .enlace { border: 0; background: none; color: var(--r2); text-decoration: underline; padding: 4px; }
+  .proximos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+  .proximos:empty { display: none; }
+  .proximos button { padding: 8px 12px; font-size: .88rem; }
   .marcas { display: flex; gap: 20px; }
   .marcas label { display: flex; align-items: center; gap: 7px; margin: 0; padding: 7px 0; color: var(--t1); }
   .marcas input { width: 20px; height: 20px; accent-color: var(--r2); }
@@ -63,6 +68,8 @@
   </section>
 
   <section class="card"><h2>Pedidos</h2>
+    <p class="nota llegada"><span id="llegada" role="status"></span> <button class="enlace" id="actualizar">Actualizar</button></p>
+    <div class="proximos" id="proximos"></div>
     <div class="hornear" id="hornear"></div><div id="pedidos"></div>
     <details><summary>Pegar pedido de WhatsApp</summary>
       <form id="fPegar">
@@ -133,6 +140,10 @@
     $('cCostos').textContent = plata(c.costos);
     $('cGanancia').textContent = plata(c.ganancia);
     $('cobrar').textContent = c.cobrar ? 'Por cobrar: ' + plata(c.cobrar) : '';
+
+    const hoy = aISO(new Date()), porDia = new Map();
+    datos.pedidos.forEach(p => { if (p.fecha >= hoy && p.fecha !== fecha) porDia.set(p.fecha, (porDia.get(p.fecha) || 0) + 1); });
+    $('proximos').innerHTML = [...porDia].sort().map(([f, n]) => `<button class="suave" data-ir="${f}">${deISO(f).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric' })}: ${n} ${n === 1 ? 'pedido' : 'pedidos'}</button>`).join('');
 
     const peds = datos.pedidos.filter(delDia), hornear = new Map();
     peds.forEach(p => p.items.forEach(x => hornear.set(x.nombre, (hornear.get(x.nombre) || 0) + x.cant)));
@@ -242,6 +253,7 @@
     if (!f || !nombre || !items.length) return null;
     return { id: nuevoId(), fecha: f, nombre, lugar: campo('Lugar:'), items, nota: campo('Nota:'), entregado: false, pagado: false };
   }
+  const igual = (a, b) => ['fecha', 'nombre', 'lugar'].every(k => a[k] === b[k]) && JSON.stringify(a.items) === JSON.stringify(b.items);
   $('fPegar').onsubmit = e => {
     e.preventDefault();
     avisos = [];
@@ -250,7 +262,6 @@
       $('pegarMsg').textContent = 'No pude leer el pedido. Copia el mensaje completo, desde el saludo hasta el total, o anótalo a mano.';
       return;
     }
-    const igual = (a, b) => ['fecha', 'nombre', 'lugar'].every(k => a[k] === b[k]) && JSON.stringify(a.items) === JSON.stringify(b.items);
     const nuevos = leidos.filter(p => !datos.pedidos.some(q => igual(p, q)) || confirm('Ya hay un pedido igual de ' + p.nombre + '. ¿Agregarlo de nuevo?'));
     if (!nuevos.length) return;
     datos.pedidos.push(...nuevos);
@@ -259,6 +270,43 @@
     $('pegarMsg').textContent = 'Agregado: ' + nuevos.map(p => p.nombre + ', ' + fechaLarga(p.fecha)).join('; ') + '.'
       + (avisos.length ? ' Revisa el precio: no coincide con Mis panes en ' + [...new Set(avisos)].join(', ') + '.' : '');
   };
+
+  // ── Pedidos que llegan solos desde /franco/pedidos/ ──
+  // "vistos" recuerda los que ya entraron, para que uno borrado no vuelva.
+  let recibiendo = false;
+  async function recibir() {
+    let clave = '';
+    try { clave = localStorage.getItem('franco_clave') || ''; } catch (e) {}
+    if (!clave) {
+      $('llegada').innerHTML = 'Para que los pedidos lleguen solos, escribe tu clave en <a href="/franco/panes/">Mis panes</a>.';
+      $('actualizar').hidden = true;
+      return;
+    }
+    if (recibiendo) return;
+    recibiendo = true;
+    $('llegada').textContent = 'Buscando pedidos…';
+    try {
+      const r = await fetch(API_PEDIDOS, { headers: { 'X-Clave': clave } });
+      if (r.status === 401) throw new Error('La clave guardada no sirve. Escríbela de nuevo en Mis panes.');
+      if (!r.ok) throw new Error();
+      const vistos = new Set(datos.vistos || []);
+      const nuevos = (await r.json()).pedidos.filter(p => !vistos.has(p.id));
+      nuevos.forEach(p => {
+        const pedido = { ...p, lugar: '', nota: '', web: true, entregado: false, pagado: false };
+        // Si ya lo había pegado desde WhatsApp, es el mismo: no se repite
+        const pegado = datos.pedidos.find(q => !q.web && igual(q, pedido));
+        if (pegado) pegado.web = true; else datos.pedidos.push(pedido);
+        vistos.add(p.id);
+      });
+      if (nuevos.length) { datos.vistos = [...vistos]; guardar(); }
+      $('llegada').textContent = 'Al día a las ' + new Date().toLocaleTimeString('es-CL', { hour: '2-digit', minute: '2-digit', hour12: false }) + '.';
+    } catch (e) {
+      $('llegada').textContent = /clave/.test(e.message) ? e.message : 'No se pudo revisar si hay pedidos nuevos.';
+    }
+    recibiendo = false;
+  }
+  $('actualizar').onclick = recibir;
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) recibir(); });
 
   // ── Respaldo ──
   $('bajar').onclick = () => {
@@ -275,11 +323,12 @@
     try { d = JSON.parse(await archivo.text()); } catch (err) {}
     e.target.value = '';
     if (!vale(d)) { alert('Ese archivo no es un respaldo de esta página.'); return; }
-    if (confirm('Esto reemplaza todo lo anotado en este teléfono por el respaldo. ¿Seguir?')) { datos = d; guardar(); }
+    if (confirm('Esto reemplaza todo lo anotado en este teléfono por el respaldo. ¿Seguir?')) { datos = d; guardar(); recibir(); }
   };
 
   lugares();
   pintar();
+  recibir();
 </script>
 </body>
 </html>

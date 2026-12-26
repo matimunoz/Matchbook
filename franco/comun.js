@@ -8,6 +8,7 @@ const deISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date
 const fechaLarga = iso => deISO(iso).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
 
 // ── Panes: los guarda netlify/functions/franco-panes.mjs ──
+const API_PEDIDOS = '/.netlify/functions/franco-pedidos';
 const API_PANES = '/.netlify/functions/franco-panes';
 const urlFoto = p => API_PANES + '?foto=' + encodeURIComponent(p.foto);
 const fotoPan = p => p.foto ? `<img class="foto" src="${urlFoto(p)}" alt="" loading="lazy">` : '<span class="foto" aria-hidden="true">🥖</span>';

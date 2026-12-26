@@ -26,7 +26,7 @@
     </section>
     <p class="nota" id="error" role="alert"></p>
     <button class="principal">Enviar pedido por WhatsApp</button>
-    <p class="nota" style="margin-top:10px;text-align:center">Se abre WhatsApp con el pedido escrito. Queda hecho cuando mandas el mensaje.</p>
+    <p class="nota" style="margin-top:10px;text-align:center">Se abre WhatsApp con el pedido escrito. Manda el mensaje para confirmarlo.</p>
   </form>
 </div>
 <script src="/franco/datos.js"></script>
@@ -49,6 +49,24 @@
     if (FRANCO.entregas[d.getDay()] && new Date() < cierra(iso)) $('fecha').add(new Option(fechaLarga(iso), iso));
   }
 
+  // El pedido se anota solo en el orden interno. Se envía sin esperar respuesta
+  // para no demorar WhatsApp; si no alcanzó a llegar, se reintenta al volver.
+  const PENDIENTE = 'franco_pedido_pendiente';
+  const leerPendiente = () => { try { return JSON.parse(localStorage.getItem(PENDIENTE)); } catch (e) { return null; } };
+  function anotar(p) {
+    try { localStorage.setItem(PENDIENTE, JSON.stringify(p)); } catch (e) {}
+    fetch(API_PEDIDOS, { method: 'POST', keepalive: true, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) })
+      .then(r => {
+        const q = leerPendiente();
+        if ((r.ok || r.status === 400) && q && q.id === p.id) localStorage.removeItem(PENDIENTE);
+      }).catch(() => {});
+  }
+  const reintentar = () => { const p = leerPendiente(); if (p) anotar(p); };
+  reintentar();
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) reintentar(); });
+  // Volver a tocar "Enviar" con lo mismo es el mismo pedido, no otro
+  let ultimo = { firma: '', id: '' };
+
   $('f').onsubmit = e => {
     e.preventDefault();
     const items = sel.items(), iso = $('fecha').value, nombre = $('nombre').value.trim().replace(/\s+/g, ' ');
@@ -64,6 +82,12 @@
       '🛒 *Mi pedido*',
       ...items.map(x => '• ' + x.cant + ' × ' + x.nombre + ': ' + plata(x.precio * x.cant)), '',
       '💰 *Total: ' + plata(totalItems(items)) + '*'].join('\n');
+    const pedido = { nombre, fecha: iso, items: items.map(x => ({ nombre: x.nombre, cant: x.cant })) };
+    const firma = JSON.stringify(pedido);
+    if (firma !== ultimo.firma) {
+      ultimo = { firma, id: [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('') };
+    }
+    anotar({ id: ultimo.id, ...pedido });
     location.href = 'https://wa.me/' + FRANCO.whatsapp + '?text=' + encodeURIComponent(texto);
   };
 </script>
