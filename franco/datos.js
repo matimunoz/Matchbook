@@ -22,8 +22,8 @@ const FRANCO = {
   textoEntrega: '',
   textoPago: '',
 
-  // Los pedidos cierran a esta hora del día anterior (20 = 8 de la tarde)
-  horaCierre: 20,
+  // Los pedidos cierran a esta hora del día anterior (22 = 10 de la noche)
+  horaCierre: 22,
 
   // Días de feria: solo para el orden interno
   feria: [3, 6]
