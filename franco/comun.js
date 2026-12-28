@@ -7,6 +7,15 @@ const aISO = d => d.getFullYear() + '-' + dos(d.getMonth() + 1) + '-' + dos(d.ge
 const deISO = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
 const fechaLarga = iso => deISO(iso).toLocaleDateString('es-CL', { weekday: 'long', day: 'numeric', month: 'long' });
 
+// En el dominio propio, pedidos está en la raíz y el hub en /admin (ver
+// netlify.toml). Los enlaces se escriben siempre como /franco/… y se traducen.
+const DOMINIO = location.hostname === 'lafranquiciapan.cl';
+const ruta = p => !DOMINIO ? p : p.replace(/^\/franco\/pedidos\//, '/').replace(/^\/franco\//, '/admin/');
+if (DOMINIO) document.addEventListener('click', e => {
+  const a = e.target.closest('a[href^="/franco/"]');
+  if (a) a.setAttribute('href', ruta(a.getAttribute('href')));
+}, true);
+
 // ── Panes: los guarda netlify/functions/franco-panes.mjs ──
 const API_PEDIDOS = '/.netlify/functions/franco-pedidos';
 const API_CUENTAS = '/.netlify/functions/franco-cuentas';
@@ -102,12 +111,13 @@ document.addEventListener('gesturestart', e => e.preventDefault());
 (function () {
   let conoce = false;
   try { conoce = localStorage.getItem('franco_hub') === '1'; } catch (e) {}
-  if (!conoce || !/^\/franco\/./.test(location.pathname)) return;
+  const aqui = location.pathname.replace(/index\.html$/, '').replace(/\/?$/, '/');
+  if (!conoce || aqui === ruta('/franco/')) return;
   const app = navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
-  if (location.pathname.startsWith('/franco/pedidos') && !app) return;
+  if (aqui === ruta('/franco/pedidos/') && !app) return;
   const a = document.createElement('a');
   a.className = 'volver';
-  a.href = '/franco/';
+  a.href = ruta('/franco/');
   a.textContent = '‹ Inicio';
   document.querySelector('.wrap').prepend(a);
 })();

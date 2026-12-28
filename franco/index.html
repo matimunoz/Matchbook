@@ -90,7 +90,7 @@
 
   const boton = document.getElementById('compartir');
   boton.onclick = async () => {
-    const url = location.origin + '/franco/pedidos/';
+    const url = location.origin + ruta('/franco/pedidos/');
     if (navigator.share) { navigator.share({ title: 'Pide tu pan', url }).catch(() => {}); return; }
     try { await navigator.clipboard.writeText(url); boton.textContent = 'Link copiado'; }
     catch (e) { prompt('Copia el link:', url); }

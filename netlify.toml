@@ -5,3 +5,56 @@
 [functions]
   directory = "netlify/functions"
   node_bundler = "esbuild"
+
+# ── lafranquiciapan.cl: el dominio de Franco, alias de este mismo sitio ──
+# Pedidos en la raíz y el hub en /admin. El orden importa: gana la primera que
+# calza. La última evita que el resto de Matchbook se vea con su dominio.
+# Los enlaces de las páginas los traduce ruta() en franco/comun.js.
+
+[[redirects]]
+  from = "https://www.lafranquiciapan.cl/*"
+  to = "https://lafranquiciapan.cl/:splat"
+  status = 301
+  force = true
+
+[[redirects]]
+  from = "https://lafranquiciapan.cl/"
+  to = "/franco/pedidos/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://lafranquiciapan.cl/admin"
+  to = "/franco/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://lafranquiciapan.cl/admin/panes"
+  to = "/franco/panes/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://lafranquiciapan.cl/admin/orden"
+  to = "/franco/orden/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://lafranquiciapan.cl/franco/manifest.json"
+  to = "/franco/manifest-dominio.json"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://lafranquiciapan.cl/franco/*"
+  to = "/franco/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://lafranquiciapan.cl/*"
+  to = "https://lafranquiciapan.cl/"
+  status = 302
+  force = true
