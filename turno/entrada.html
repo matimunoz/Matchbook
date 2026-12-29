@@ -31,6 +31,13 @@ const abre=async(t,recuerda)=>{
     try{localStorage.removeItem(K)}catch(_){}
     $('b').disabled=false;$('b').textContent='Entrar';$('m').textContent='Esa clave no abre. Revísala e inténtalo de nuevo.';$('c').focus();return;
   }
+  // Identificador y llave del respaldo: salen de la clave; el servidor solo recibe el identificador
+  try{
+    const te=new TextEncoder(),h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode('avance-id:'+clave)));
+    const hk=await crypto.subtle.importKey('raw',te.encode(clave),'HKDF',false,['deriveKey']);
+    window.__nube={id:[...h].map(x=>x.toString(16).padStart(2,'0')).join(''),
+      llave:await crypto.subtle.deriveKey({name:'HKDF',hash:'SHA-256',salt:te.encode('turno'),info:te.encode('avance')},hk,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])};
+  }catch(e){}
   if(recuerda)try{localStorage.setItem(K,clave)}catch(e){}
   document.open();document.write(html);document.close();
 };
