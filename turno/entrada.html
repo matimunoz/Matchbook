@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Entrar</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#a8502f;color:#10302f;font:17px/1.5 system-ui,sans-serif}
+form{width:100%;max-width:380px;background:#fff;border-radius:10px;padding:26px;display:grid;gap:14px}
+h1{font-size:28px;margin:0}
+input[type=password]{width:100%;min-height:50px;font:inherit;padding:10px 14px;border:1px solid #6d918a;border-radius:8px}
+button{min-height:50px;font:inherit;font-weight:600;background:#c9501c;color:#fff;border:0;border-radius:8px;cursor:pointer}
+button:disabled{opacity:.6}
+.r{display:flex;gap:10px;align-items:center;min-height:44px}.r input{width:22px;height:22px}
+p{margin:0;color:#a82a1a}p:empty{display:none}
+</style></head><body>
+<form id="f"><h1>Entrar</h1><label for="c">Clave</label><input id="c" type="password" autocomplete="current-password" required>
+<label class="r"><input id="r" type="checkbox">Recordar en este equipo</label><button id="b">Entrar</button><p id="m" role="alert"></p></form>
+<script>
+{
+const D=/*DATOS*/null,K='turno-clave',$=i=>document.getElementById(i),un=s=>Uint8Array.from(atob(s),x=>x.charCodeAt(0));
+const lee=()=>{try{return localStorage.getItem(K)}catch(e){return null}};
+const abre=async(t,recuerda)=>{
+  $('b').disabled=true;$('b').textContent='Abriendo…';$('m').textContent='';
+  const clave=t.toLowerCase().replace(/[^a-z0-9]/g,'');let html;
+  try{
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(clave),'PBKDF2',false,['deriveKey']);
+    const llave=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',salt:un(D.s),iterations:D.v},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    html=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:un(D.i)},llave,un(D.d)));
+  }catch(e){
+    try{localStorage.removeItem(K)}catch(_){}
+    $('b').disabled=false;$('b').textContent='Entrar';$('m').textContent='Esa clave no abre. Revísala e inténtalo de nuevo.';$('c').focus();return;
+  }
+  if(recuerda)try{localStorage.setItem(K,clave)}catch(e){}
+  document.open();document.write(html);document.close();
+};
+$('f').onsubmit=e=>{e.preventDefault();abre($('c').value,$('r').checked)};
+const g=lee();if(g)abre(g,false);
+}
+</script></body></html>
