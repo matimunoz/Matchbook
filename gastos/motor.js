@@ -41,14 +41,35 @@ const Motor = (() => {
     return mejor;
   }
 
-  function clasificar(comercios, reglas) {
-    const ks = comercios.map(clave);
+  /* El banco corta los nombres a distinto largo según el mes: CAFEELPUE,
+     CAFEELPUERTO. Une cada clave con la más larga que la continúa, siempre
+     que haya una sola continuación posible. */
+  function familias(claves) {
+    const todas = [...new Set(claves)].sort(), de = {};
+    for (const k of todas) {
+      const largas = todas.filter(o => o !== k && o.startsWith(k) && k.length >= 7 && (o[k.length] !== ' ' || k.length >= 18));
+      const mayor = largas.sort((a, b) => b.length - a.length)[0];
+      de[k] = mayor && largas.every(o => mayor.startsWith(o)) ? mayor : k;
+    }
+    return de;
+  }
+
+  function clasificar(comercios, reglas, de = {}) {
+    const propias = comercios.map(clave);
+    /* Primero la clave larga de la familia; las demás, por si la regla se
+       guardó cuando esa todavía no aparecía. */
+    const familia = de[propias[0]] || propias[0];
+    const ks = [...new Set([familia, ...propias, ...Object.keys(de).filter(k => de[k] === familia)])];
+    for (const k of ks) {
+      const r = reglas.find(r => r.clave === k);
+      if (r) return { clave: k, nombre: r.nombre, categoria: r.categoria, origen: 'regla' };
+    }
     for (const k of ks) {
       const r = buscarRegla(k, reglas);
       if (r) return { clave: k, nombre: r.nombre, categoria: r.categoria, origen: 'regla' };
     }
     for (let i = 0; i < ks.length; i++) {
-      const crudo = plano(comercios[i]).replace(/[^A-Z0-9]+/g, ' ').trim();
+      const crudo = plano(comercios[i] || ks[i]).replace(/[^A-Z0-9]+/g, ' ').trim();
       const c = D.COMERCIOS.find(([re]) => re.test(ks[i]) || re.test(crudo));
       if (c) return { clave: ks[i], nombre: c[1], categoria: c[2], origen: 'conocido' };
     }
@@ -63,22 +84,26 @@ const Motor = (() => {
   const FILA = /^(.*?)\s*(\d{2})\/(\d{2})\/(\d{2})\s+(\d{12})\s+(.+?)\s+\$\s*(-?[\d.]+)\s*\$\s*(-?[\d.]+)\s+(\d{2})\/(\d{2})\s+\$\s*(-?[\d.]+)$/;
   const num = s => Number(String(s).replace(/\./g, ''));
 
+  /* La ciudad viene pegada al final de la descripción y a veces cortada, igual
+     que la columna de lugar (10 letras), que además abrevia algunas. */
   function sinCiudad(desc, lugar) {
-    const L = plano(lugar).trim();
-    const ciudades = [L, L.replace('V. DEL MAR', 'VINA DEL MAR').replace('I. PASCUA', 'ISLA DE PASCU')];
-    const d = plano(desc);
+    const L = plano(lugar).trim(), d = plano(desc);
+    const ciudades = [L, L.replace('V. DEL MAR', 'VINA DEL MAR').replace('I. PASCUA', 'ISLA DE PASCU')
+      .replace('V. ALEMANA', 'VILLA ALEMAN').replace('P. HURTADO', 'PADRE HURTADO')];
     for (const c of ciudades) {
-      if (c.length > 3 && d.endsWith(c) && d.length - c.length >= 3) {
-        return desc.slice(0, desc.length - c.length).trim();
-      }
+      const i = c.length > 3 ? d.lastIndexOf(c) : -1;
+      if (i >= 3 && d.length - i <= 14) return desc.slice(0, i).trim();
     }
     return desc.trim();
   }
 
+  /* Pagar la tarjeta no es un gasto. El nombre cambia de un mes a otro. */
+  const esPago = comercio => /^(MONTO CANCELADO|PAGO PESOS|PAGO TEF|PAGO EN LINEA)/.test(plano(comercio));
+
   function leerEstado(lineas) {
     const res = { fecha: '', tarjeta: '', movs: [], pagos: 0, totales: [] };
     const vistos = {};
-    let suma = 0;
+    let suma = 0, seccion = 0;
     for (const cruda of lineas) {
       const l = cruda.replace(/\s+/g, ' ').trim();
       let m;
@@ -88,14 +113,15 @@ const Motor = (() => {
       /* Los subtotales del banco sirven para comprobar que no faltó nada. */
       if ((m = l.match(/^(TOTAL (?:PAGOS A LA CUENTA|PAT A LA CUENTA|TRANSACCIONES EN UNA CUOTA|TRANSACCIONES EN CUOTAS|PRODUCTOS .*CONTRATADOS|CARGOS, COMISIONES, IMPUESTOS Y ABONOS)) [A-G] \$ (-?[\d.]+)$/))) {
         res.totales.push({ nombre: m[1], banco: num(m[2]), leido: suma });
-        suma = 0;
+        /* Todo lo que va antes de este subtotal son pagos de la tarjeta. */
+        if (/PAGOS A LA CUENTA/.test(m[1])) { res.pagos += -suma; res.movs.splice(seccion); }
+        suma = 0; seccion = res.movs.length;
         continue;
       }
       if (!(m = l.match(FILA))) continue;
 
       const [, lugar, dd, mm, aa, ref, descCruda, op, total, n, de, valor] = m;
       if (n !== '00') suma += num(valor);                      // 00/xx: comprada, aún sin cobrar
-      if (/^MONTO CANCELADO/.test(descCruda)) { res.pagos += -num(total); continue; }
 
       const comercio = sinCiudad(descCruda.replace(/\s*TASA INT\.?\s*[\d,]+\s*%/, ''), lugar);
       const fecha = `20${aa}-${mm}-${dd}`;
@@ -158,9 +184,11 @@ const Motor = (() => {
      gasto y le ganan a la regla del comercio. */
   function armar(movs, reglas, cambios) {
     const porId = Object.fromEntries(cambios.map(c => [c.id, c]));
-    return conciliar(movs).map(m => {
+    const vivos = movs.filter(m => !(m.fuente === 'estado' && esPago(m.comercio)));
+    const de = familias(vivos.map(m => clave(m.comercio)));
+    return conciliar(vivos).map(m => {
       const c = m.ids.map(i => porId[i]).find(Boolean);
-      const q = clasificar(m.comercios, reglas);
+      const q = clasificar(m.comercios, reglas, de);
       const propio = c && (c.nombre || c.categoria);
       return { ...m, ...q,
         nombre: (c && c.nombre) || q.nombre, categoria: (c && c.categoria) || q.categoria,

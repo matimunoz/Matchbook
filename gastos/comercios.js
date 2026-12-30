@@ -19,7 +19,7 @@ const CATEGORIAS = [
    "MERPAGO*CGE" es CGE, "PAYU *UBER TRIP" es UBER TRIP. */
 const PASARELAS = ['MERPAGO', 'MERCADOPAGO', 'MERCADO PAGO', 'MP', 'PAYU', 'DL', 'DLOCAL', 'TUU',
   'HAULMER', 'FUDO', 'FLOW', 'DP', 'SUMUP', 'GETNET', 'KLAP', 'KHIPU', 'YA GANA', 'PAYPAL', 'SQ',
-  'WEBPAY', 'TRANSBANK', 'COMPRAQUI', 'VENTIPAY', 'TOKU', 'RECURRENTE', 'EBANX', 'STRIPE'];
+  'WEBPAY', 'RAPYD', 'FINTOC', 'TRANSBANK', 'COMPRAQUI', 'VENTIPAY', 'TOKU', 'RECURRENTE', 'EBANX', 'STRIPE'];
 
 /* [patrón, nombre, categoría]. Gana el primero que calza, así que lo
    específico va antes que lo general (Uber Eats antes que Uber).
@@ -32,6 +32,8 @@ const COMERCIOS = [
   [/^IMPUESTO DECRETO LEY/, 'Impuesto al crédito', 'Banco y comisiones'],
   [/^(COMISION|IMPUESTO|INTERES|SEGURO DESGRAVAMEN)/, 'Cargo del banco', 'Banco y comisiones'],
 
+  [/CASHBACK|^DCTO /, 'Descuentos y cashback', 'Otros'],
+
   // Delivery y transporte
   [/UBER ?EATS/, 'Uber Eats', 'Delivery'],
   [/(\b|APP)UBER/, 'Uber', 'Transporte'],
@@ -42,9 +44,9 @@ const COMERCIOS = [
   [/\bCABIFY/, 'Cabify', 'Transporte'],
   [/\bINDRIVE/, 'inDrive', 'Transporte'],
   [/RED MOVILIDAD/, 'Red Movilidad (metro y micro)', 'Transporte'],
-  [/METRO ?DE ?SANTIAGO|METRO S ?A|CARGA BIP/, 'Metro de Santiago', 'Transporte'],
+  [/METRO ?DE ?SANTIAGO|^METRO |CARGA BIP|^BIP ?QR/, 'Metro de Santiago', 'Transporte'],
   [/\bEFE /, 'EFE Trenes', 'Transporte'],
-  [/\bCOPEC/, 'Copec', 'Transporte'],
+  [/\bCOPEC|^PRONTO /, 'Copec', 'Transporte'],
   [/\bSHELL\b/, 'Shell', 'Transporte'],
   [/PETROBRAS|\bARAMCO/, 'Aramco', 'Transporte'],
   [/AUTOPASE|COSTANERA NORTE|VESPUCIO (NORTE|SUR)|AUTOPISTA/, 'Autopista', 'Transporte'],
@@ -52,13 +54,15 @@ const COMERCIOS = [
   // Farmacias (antes de los buses: hay locales dentro de los terminales)
   [/CRUZ ?VERDE|\bC VERDE\b|^CV /, 'Cruz Verde', 'Salud y farmacia'],
   [/SALCOBRAND|^SB \d+/, 'Salcobrand', 'Salud y farmacia'],
-  [/FARMACIAS? AHUMADA|\bFASA\b/, 'Farmacias Ahumada', 'Salud y farmacia'],
+  [/FARMACIAS? AHUMADA|^AHUM |\bFASA\b/, 'Farmacias Ahumada', 'Salud y farmacia'],
   [/DR ?SIMI|FARMACIAS? SIMILARES/, 'Dr. Simi', 'Salud y farmacia'],
 
   // Viajes
   [/TUR ?BUS|^(\d+ )?(TERMINAL )?TB /, 'Turbus', 'Viajes'],
+  [/FLIXBUS/, 'FlixBus', 'Viajes'],
+  [/PASAJE ?BUS/, 'PasajeBus', 'Viajes'],
   [/PULLMAN/, 'Pullman Bus', 'Viajes'],
-  [/^\d+ CONDOR /, 'Cóndor Bus', 'Viajes'],
+  [/^(\d+ )?CONDOR VINA/, 'Cóndor Bus', 'Viajes'],
   [/\bLATAM/, 'LATAM Airlines', 'Viajes'],
   [/SKY ?AIRLINE/, 'SKY Airline', 'Viajes'],
   [/JET ?SMART/, 'JetSMART', 'Viajes'],
@@ -68,6 +72,7 @@ const COMERCIOS = [
 
   // Supermercados
   [/\bJUMBO/, 'Jumbo', 'Supermercado'],
+  [/^EXPRESS (?!DEL?\b)/, 'Express de Lider', 'Supermercado'],
   [/\bLIDER\b|\bWALMART/, 'Lider', 'Supermercado'],
   [/(SANTA|STA) ?ISABEL/, 'Santa Isabel', 'Supermercado'],
   [/\bUNIMARC/, 'Unimarc', 'Supermercado'],
@@ -106,16 +111,18 @@ const COMERCIOS = [
   [/GOOGLE/, 'Google', 'Suscripciones'],
   [/MICROSOFT/, 'Microsoft', 'Suscripciones'],
   [/\bCANVA\b/, 'Canva', 'Suscripciones'],
+  [/\bMUBI\b/, 'MUBI', 'Suscripciones'],
   [/NOTION/, 'Notion', 'Suscripciones'],
   [/NETLIFY/, 'Netlify', 'Suscripciones'],
 
   // Tiendas
-  [/MERCADO ?LIB/, 'Mercado Libre', 'Compras'],
+  [/MERCADO ?LIB|^MERCADO$/, 'Mercado Libre', 'Compras'],
   [/FALABELLA/, 'Falabella', 'Compras'],
   [/RIPLEY/, 'Ripley', 'Compras'],
   [/^PARIS\b/, 'Paris', 'Compras'],
   [/\bZARA\b/, 'Zara', 'Compras'],
-  [/^H M\b/, 'H&M', 'Compras'],
+  [/^H ?[MY] ?M\b|^H&M/, 'H&M', 'Compras'],
+  [/^PANDORA/, 'Pandora', 'Compras'],
   [/MINISO/, 'Miniso', 'Compras'],
   [/^MONARCH/, 'Monarch', 'Compras'],
   [/APPLE COM/, 'Apple', 'Compras'],
@@ -127,7 +134,7 @@ const COMERCIOS = [
   [/AMAZON|AMZN/, 'Amazon', 'Compras'],
 
   // Comida
-  [/STARBUCKS|\bSBX\b/, 'Starbucks', 'Comida y cafés'],
+  [/STARBUCKS|(\b|\d)SBX\b/, 'Starbucks', 'Comida y cafés'],
   [/JUAN VALDEZ/, 'Juan Valdez', 'Comida y cafés'],
   [/MC ?DONALD/, "McDonald's", 'Comida y cafés'],
   [/BURGER KING/, 'Burger King', 'Comida y cafés'],
@@ -135,6 +142,8 @@ const COMERCIOS = [
   [/DUNKIN/, "Dunkin'", 'Comida y cafés'],
   [/PAPA JOHN/, "Papa John's", 'Comida y cafés'],
   [/CASTANO/, 'Castaño', 'Comida y cafés'],
+  [/NIU SUSHI/, 'Niu Sushi', 'Comida y cafés'],
+  [/KIOSCLUB/, 'Kiosclub', 'Comida y cafés'],
   [/VARSOVIENNE/, 'Varsovienne', 'Comida y cafés'],
   [/VENDOMATICA/, 'Vendomática (máquina)', 'Comida y cafés'],
 
@@ -142,7 +151,7 @@ const COMERCIOS = [
   [/PUNTO ?TICKET/, 'PuntoTicket', 'Entretenimiento'],
   [/TICKET ?MASTER/, 'Ticketmaster', 'Entretenimiento'],
   [/TICKET ?PLUS/, 'Ticketplus', 'Entretenimiento'],
-  [/PASSLINE/, 'Passline', 'Entretenimiento'],
+  [/PASS ?LINE/, 'Passline', 'Entretenimiento'],
   [/PORTAL ?DISC/, 'Portaldisc', 'Entretenimiento'],
   [/CINEMARK/, 'Cinemark', 'Entretenimiento'],
   [/CINEPOLIS|HOYTS/, 'Cinépolis', 'Entretenimiento'],
@@ -162,12 +171,13 @@ const PISTAS = [
   [/PELUQUER|BARBER|\bSPA DE|DERMO|COSMETIC|SKIN|BEAUTY|BELLEZA/, 'Cuidado personal'],
   [/VETERINARI|PET ?SHOP|MASCOTA/, 'Mascotas'],
   [/LIBRERIA|LIBRO|UNIVERSIDAD|U CATOLICA|COLEGIO|INSTITUTO/, 'Libros y educación'],
-  [/CULTURAL|TEATRO|MUSEO|\bCINE\b|\bPUB\b|DISCO/, 'Entretenimiento'],
-  [/MINIMARKET|SUPERMERC|ALMACEN|LICORES|BOTILLERIA|FRUTER|VERDUL/, 'Supermercado'],
-  [/CAFE|COFFEE|RESTO|RESTAU|SUSHI|PIZZ|BURGER|BAKERY|PANADER|PASTELER|EMPANAD|SODA |FOOD|COCINA|PICADA|SANDW|HELAD|GELAT|DULCE|CHOCOLAT|CHURR|XURRO|CATERING|\bBAR\b|SABOR|MEDIALUNA/, 'Comida y cafés'],
+  [/CULTURAL|TEATRO|MUSEO|\bCINE\b|\bPUB\b|DISCO|JAZZ|VINYL|RECORDS|JUEGOS/, 'Entretenimiento'],
+  [/MINIMARKET|\bMARKET|SUPERMERC|ALMACEN|LICORES|BOTILLERIA|FRUTER|VERDUL/, 'Supermercado'],
+  [/CAFE(?!N)|GASTRONOM|GOURMET|MASITAS|FUENTE DE SOD|CANTINER|\bBEER\b|COFFEE|RESTO|RESTAU|SUSHI|PIZZ|BURGER|BAKERY|PANADER|PASTELER|EMPANAD|SODA |FOOD|COCINA|PICADA|SANDW|HELAD|GELAT|DULCE|CHOCOLAT|CHURR|XURRO|CATERING|\bBAR\b|SABOR|MEDIALUNA/, 'Comida y cafés'],
   [/GIMNASIO|\bGYM\b|FITNESS|CROSSFIT|DEPORT/, 'Deporte'],
   [/HOTEL|HOSTAL|HOSTEL|CABANA|TRAVEL|TURISMO/, 'Viajes'],
   [/ESTACIONAMIENTO|PARKING|TAXI|\bBUSES\b/, 'Transporte'],
+  [/FLORER/, 'Regalos'],
   [/TIENDA|STORE|BOUTIQUE|ZAPAT|\bMODA\b/, 'Compras']
 ];
 
