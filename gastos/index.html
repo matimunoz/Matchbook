@@ -389,7 +389,7 @@ function abrirEntrada(e) {
     <p class="det" ${e.comparte ? 'hidden' : ''}>Si te devolvieron una parte de algo que pagaste, abre ese gasto y toca "Me devolvieron una parte". Si no, dime qué es:</p>
     ${e.comparte?.saldo ? `<p class="det">No cuenta como ingreso porque con ${esc(e.comparte.regla.nombre)} se prestan plata.</p><p class="det"><b>${saldoTxt(e.comparte)}</b><br>Según tus cartolas y sin contar lo que marcaste como gasto.</p>
       <button class="btn sec" data-comparte="${esc(e.comparte.regla.clave)}" data-quitar>Ya no son préstamos con ${esc(e.comparte.regla.nombre)}</button>`
-      : e.comparte ? `<p class="det"><b>${e.comparte.parte ? `${pesos(e.comparte.parte)} se descuentan de ${esc(e.comparte.regla.categoria)}.` : ''}${e.comparte.prestamo ? ` ${pesos(e.comparte.prestamo)} devuelven lo que le prestaste.` : ''}</b></p>
+      : e.comparte ? `<p class="det"><b>${e.comparte.parte ? `${pesos(e.comparte.parte)} se descuentan de ${esc(e.comparte.regla.categoria)}${e.fecha.slice(8) >= '25' ? ` en ${nombreMes(Motor.masMeses(e.fecha.slice(0, 7), 1))}, porque pagó desde el 25` : ''}.` : ''}${e.comparte.prestamo ? ` ${pesos(e.comparte.prestamo)} devuelven lo que le prestaste.` : ''}</b></p>
       <button class="btn" data-contar="${esc(e.id)}">Todo esto es préstamo, nada del depa</button>
       <button class="btn sec" data-comparte="${esc(e.comparte.regla.clave)}" data-quitar>Dejar de descontar lo de ${esc(e.comparte.regla.nombre)}</button>`
       : e.tipo === 'Transferencias recibidas' && !e.oculto ? `<button class="btn" data-comparte="PRESTAMOS ${esc(Motor.plano(e.comercio))}">Con esta persona nos prestamos plata</button>
@@ -404,7 +404,7 @@ function resumen() {
   const l = meses[mes] || [], total = suma(l), usd = suma(l, 'USD');
   const previo = meses[Motor.masMeses(mes, -1)] || [], enCurso = mes === hoy().slice(0, 7);
   /* El mes en curso se compara con el anterior a la misma altura. */
-  const base = suma(enCurso ? previo.filter(x => x.g.fecha.slice(8) <= hoy().slice(8)) : previo);
+  const base = suma(enCurso ? previo.filter(x => x.g.mes || x.g.fecha.slice(8) <= hoy().slice(8)) : previo);
   const dif = total - base;
   /* Comparar con un mes al que le falta un PDF engaña. */
   const roto = Motor.huecos(datos.movs).some(([a, b]) => a.slice(0, 7) <= mes && b.slice(0, 7) >= Motor.masMeses(mes, -1))
@@ -428,7 +428,7 @@ function resumen() {
 function fila(x, conFecha) {
   const g = x.g, dia = conFecha === true ? fechaTxt(g.fecha, { day: 'numeric', month: 'short', year: 'numeric' }) + ' · ' : '';
   return `<button class="fila ${g.oculto ? 'oculto' : ''}" data-gasto="${esc(g.id)}"><span class="emo" aria-hidden="true">${EMOJI[g.categoria] || '❔'}</span>
-    <span class="txt"><b>${esc(g.nombre)}</b><span class="${g.revisar ? 'duda' : ''}">${dia}${g.revisar ? 'Por revisar' : esc(g.categoria || SIN)}${x.cuota ? ` · cuota ${x.cuota} de ${g.cuotas}` : g.cuotas > 1 ? ` · en ${g.cuotas} cuotas` : ''}${g.devuelto ? ' · tu parte' : ''}</span></span>
+    <span class="txt"><b>${esc(g.nombre)}</b><span class="${g.revisar ? 'duda' : ''}">${dia}${g.mes ? `Para ${nombreMes(g.mes)} · ` : ''}${g.revisar ? 'Por revisar' : esc(g.categoria || SIN)}${x.cuota ? ` · cuota ${x.cuota} de ${g.cuotas}` : g.cuotas > 1 ? ` · en ${g.cuotas} cuotas` : ''}${g.devuelto ? ' · tu parte' : ''}</span></span>
     <span class="num">${plata(x.monto, g.moneda)}</span></button>`;
 }
 

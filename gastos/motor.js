@@ -386,7 +386,10 @@ const Motor = (() => {
         revisar: !propio && (q.origen === 'nada' || q.origen === 'pista') };
     }).concat(movs.filter(m => m.fuente === 'abono' && comparte[m.id] && comparte[m.id].parte).map(m => {
       const { regla, parte } = comparte[m.id];
-      return { ...m, ids: [m.id], comercios: [m.comercio], clave: regla.clave, nombre: 'Parte de ' + regla.nombre, categoria: regla.categoria,
+      /* Lo que paga desde el 25 es su parte del mes que viene: sin esto, un mes
+         recibe dos pagos y el siguiente ninguno. */
+      const mes = m.fecha.slice(8) >= '25' ? masMeses(m.fecha.slice(0, 7), 1) : '';
+      return { ...m, mes, ids: [m.id], comercios: [m.comercio], clave: regla.clave, nombre: 'Parte de ' + regla.nombre, categoria: regla.categoria,
         origen: 'comparte', tienda: '', abonos: [], devuelto: 0, montoTotal: -parte, monto: -parte, idCambio: m.id, oculto: false, revisar: false };
     })).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
   }
@@ -424,7 +427,7 @@ const Motor = (() => {
     const sumar = (mes, g, monto, cuota) => (res[mes] = res[mes] || []).push({ g, monto, cuota });
     for (const g of gastos) {
       if (g.oculto) continue;
-      const mes = g.fecha.slice(0, 7);
+      const mes = g.mes || g.fecha.slice(0, 7);
       if (!repartir || !(g.cuotas > 1)) { sumar(mes, g, g.monto, 0); continue; }
       const parte = Math.floor(g.monto / g.cuotas);
       for (let i = 0; i < g.cuotas; i++) {
