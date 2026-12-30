@@ -327,7 +327,7 @@ function teQueda() {
     <details><summary>Cómo se calcula</summary><dl><dt>Sueldo ${numRegla('AJUSTE SUELDO') ? 'que anotaste' : 'habitual'}</dt><dd>${pesos(sueldo)}</dd>
       <dt>Hogar y cuentas, tu parte</dt><dd>${pesos(-hogar)}</dd><dt>Cuotas de compras anteriores</dt><dd>${pesos(-cuotas)}</dd>
       <dt>Transferencias y giros${conCartola(m) ? '' : ', lo habitual'}</dt><dd>${pesos(-transf)}</dd><dt>Lo demás que llevas gastado</dt><dd>${pesos(-gastado)}</dd></dl>
-      <p class="nota">Es una estimación: lo habitual sale de tus últimos seis meses con cartola. No incluye una meta de ahorro.</p><button class="editar" data-monto="AJUSTE SUELDO">Cambiar el sueldo</button></details></section>`;
+      <p class="nota">Es una estimación: lo habitual sale de tus últimos seis meses con cartola. No incluye una meta de ahorro ni otra plata que te haya entrado, como devoluciones.</p><button class="editar" data-monto="AJUSTE SUELDO">Cambiar el sueldo</button></details></section>`;
 }
 function abrirMonto(k) {
   const c = k.startsWith('TOPE ') ? k.slice(5) : '', v = numRegla(k);
@@ -417,8 +417,8 @@ function resumen() {
   l.filter(x => x.g.moneda === 'CLP').forEach(x => { const c = x.g.categoria || SIN; (cats[c] = cats[c] || { t: 0, n: 0 }).t += x.monto; cats[c].n++; });
   const orden = Object.entries(cats).sort((a, b) => b[1].t - a[1].t), top = Math.max(...orden.map(c => c[1].t), 1);
 
-  return navMes() + (enCurso ? teQueda() : '') + `<section class="card total">${enCurso ? '<p>Llevas gastado</p>' : ''}<div class="monto">${pesos(total)}</div>${comp}
-      ${usd ? `<p>Además ${plata(usd, 'USD')} en dólares, que el banco cobra después en pesos</p>` : ''}</section>${entroYSalio(total)}${!enCurso && mes < hoy().slice(0, 7) && l.length ? `<button class="btn sec" style="margin:0 0 14px" data-cierre>Ver el cierre de ${nombreMes(mes)}</button>` : ''}
+  return navMes() + (enCurso ? teQueda() : '') + `<section class="card total">${enCurso ? `<p>${conCartola(mes) || !datos.movs.some(x => x.fuente === 'cuenta') ? 'Llevas gastado' : 'Con tarjeta llevas'}</p>` : ''}<div class="monto">${pesos(total)}</div>${comp}
+      ${usd ? `<p>Además ${plata(usd, 'USD')} en dólares, que el banco cobra después en pesos</p>` : ''}${enCurso && !conCartola(mes) && datos.movs.some(x => x.fuente === 'cuenta') ? '<p>Incluye cuotas. El arriendo y las transferencias se suman cuando subas la cartola.</p>' : ''}</section>${entroYSalio(total)}${!enCurso && mes < hoy().slice(0, 7) && l.length ? `<button class="btn sec" style="margin:0 0 14px" data-cierre>Ver el cierre de ${nombreMes(mes)}</button>` : ''}
     <section class="card"><h2>Mes a mes</h2>${barras(tira, tot, mes)}</section>
     <section class="card"><h2>En qué se fue</h2>${orden.length ? orden.map(([c, v]) => `<button class="cat" data-cat="${esc(c)}">
       <span class="cat-l"><span>${EMOJI[c] || '❔'} ${esc(c)}</span><small>${total > 0 ? Math.round(v.t / total * 100) + '%' : ''}</small><b>${pesos(v.t)}</b></span>
