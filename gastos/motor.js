@@ -1,0 +1,197 @@
+/* ══════════════════════════════════════════════════════════════════════
+   La lógica de Mis gastos, sin nada de pantalla: leer el estado de cuenta,
+   limpiar nombres, proponer comercio y categoría, y juntar el correo de una
+   compra con su línea en el estado de cuenta.
+   ══════════════════════════════════════════════════════════════════════ */
+
+const Motor = (() => {
+  const D = typeof module !== 'undefined' ? require('./comercios.js')
+    : { PASARELAS, COMERCIOS, PISTAS };
+
+  /* ── Nombres ── */
+  const plano = s => String(s || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase();
+  const RE_PASARELA = new RegExp('^(' + D.PASARELAS.join('|') + ')\\s*\\*\\s*');
+
+  /* La clave agrupa los gastos de un mismo comercio, y a ella se pegan las
+     reglas. Si cambia esta función, las reglas ya guardadas dejan de calzar. */
+  function clave(comercio) {
+    let t = plano(comercio).trim();
+    const sin = t.replace(RE_PASARELA, '');
+    if (/[A-Z]{2}/.test(sin)) t = sin;
+    t = t.replace(/\*\s*(?=[A-Z0-9]*\d)[A-Z0-9]+$/, ' ')      // código al final: TREN*X123Y456
+         .replace(/[^A-Z0-9&]+/g, ' ').trim();
+    const sinNum = t.replace(/^\d{2,}\s+(?=.*[A-Z]{3})/, '');  // "12345 CAFE TAL"
+    if (sinNum.length >= 4) t = sinNum;
+    const mitad = t.match(/^(.{4,}) \1$/);                     // nombre repetido
+    return mitad ? mitad[1] : t;
+  }
+
+  const bonito = k => (k.replace(/ (SPA|LTDA|LTD|SA|EIRL)$/, '') || k).toLowerCase().replace(/(^|\s)(\S)/g, (_, a, b) => a + b.toUpperCase());
+
+  /* origen: 'regla' (la puso Matías), 'conocido', 'pista' o 'nada'. */
+  function buscarRegla(k, reglas) {
+    let mejor = null;
+    for (const r of reglas) {
+      const calza = r.clave === k
+        || (r.clave.length >= 8 && k.startsWith(r.clave + ' '))
+        || (k.length >= 10 && r.clave.startsWith(k));          // el banco corta los nombres largos
+      if (r.clave === k) return r;
+      if (calza && (!mejor || r.clave.length > mejor.clave.length)) mejor = r;
+    }
+    return mejor;
+  }
+
+  function clasificar(comercios, reglas) {
+    const ks = comercios.map(clave);
+    for (const k of ks) {
+      const r = buscarRegla(k, reglas);
+      if (r) return { clave: k, nombre: r.nombre, categoria: r.categoria, origen: 'regla' };
+    }
+    for (let i = 0; i < ks.length; i++) {
+      const crudo = plano(comercios[i]).replace(/[^A-Z0-9]+/g, ' ').trim();
+      const c = D.COMERCIOS.find(([re]) => re.test(ks[i]) || re.test(crudo));
+      if (c) return { clave: ks[i], nombre: c[1], categoria: c[2], origen: 'conocido' };
+    }
+    const p = D.PISTAS.find(([re]) => re.test(ks[0]));
+    return { clave: ks[0], nombre: bonito(ks[0]), categoria: p ? p[1] : '', origen: p ? 'pista' : 'nada' };
+  }
+
+  /* ── Estado de cuenta (Banco Edwards / Banco de Chile, nacional) ──
+     Recibe las líneas de texto del PDF. Cada operación trae:
+     lugar, fecha, código de 12 dígitos, descripción+ciudad, monto de la
+     operación, total a pagar (con interés), n° de cuota y valor cuota. */
+  const FILA = /^(.*?)\s*(\d{2})\/(\d{2})\/(\d{2})\s+(\d{12})\s+(.+?)\s+\$\s*(-?[\d.]+)\s*\$\s*(-?[\d.]+)\s+(\d{2})\/(\d{2})\s+\$\s*(-?[\d.]+)$/;
+  const num = s => Number(String(s).replace(/\./g, ''));
+
+  function sinCiudad(desc, lugar) {
+    const L = plano(lugar).trim();
+    const ciudades = [L, L.replace('V. DEL MAR', 'VINA DEL MAR').replace('I. PASCUA', 'ISLA DE PASCU')];
+    const d = plano(desc);
+    for (const c of ciudades) {
+      if (c.length > 3 && d.endsWith(c) && d.length - c.length >= 3) {
+        return desc.slice(0, desc.length - c.length).trim();
+      }
+    }
+    return desc.trim();
+  }
+
+  function leerEstado(lineas) {
+    const res = { fecha: '', tarjeta: '', movs: [], pagos: 0, totales: [] };
+    const vistos = {};
+    let suma = 0;
+    for (const cruda of lineas) {
+      const l = cruda.replace(/\s+/g, ' ').trim();
+      let m;
+      if (!res.fecha && (m = l.match(/FECHA ESTADO DE CUENTA (\d{2})\/(\d{2})\/(\d{4})/))) res.fecha = `${m[3]}-${m[2]}-${m[1]}`;
+      if (!res.tarjeta && (m = l.match(/TARJETA DE CR.DITO .*?(\d{4})$/))) res.tarjeta = m[1];
+
+      /* Los subtotales del banco sirven para comprobar que no faltó nada. */
+      if ((m = l.match(/^(TOTAL (?:PAGOS A LA CUENTA|PAT A LA CUENTA|TRANSACCIONES EN UNA CUOTA|TRANSACCIONES EN CUOTAS|PRODUCTOS .*CONTRATADOS|CARGOS, COMISIONES, IMPUESTOS Y ABONOS)) [A-G] \$ (-?[\d.]+)$/))) {
+        res.totales.push({ nombre: m[1], banco: num(m[2]), leido: suma });
+        suma = 0;
+        continue;
+      }
+      if (!(m = l.match(FILA))) continue;
+
+      const [, lugar, dd, mm, aa, ref, descCruda, op, total, n, de, valor] = m;
+      if (n !== '00') suma += num(valor);                      // 00/xx: comprada, aún sin cobrar
+      if (/^MONTO CANCELADO/.test(descCruda)) { res.pagos += -num(total); continue; }
+
+      const comercio = sinCiudad(descCruda.replace(/\s*TASA INT\.?\s*[\d,]+\s*%/, ''), lugar);
+      const fecha = `20${aa}-${mm}-${dd}`;
+      /* Los 4 primeros dígitos del código son la fecha de proceso y cambian
+         en cada cuota; el resto identifica la compra. Así las cuotas 1/3,
+         2/3 y 3/3, de tres estados distintos, son una sola compra. */
+      let id = `e-${fecha}-${ref.slice(4)}-${num(op)}`;
+      if (/^0+$/.test(ref.slice(4))) id += '-' + clave(comercio).replace(/ /g, '');
+      vistos[id] = (vistos[id] || 0) + 1;
+      if (vistos[id] > 1) id += '-' + vistos[id];
+
+      res.movs.push({
+        id, fecha, hora: '', comercio, monto: num(total), moneda: 'CLP', tarjeta: res.tarjeta,
+        fuente: 'estado', cuotas: Number(de) > 1 ? Number(de) : 1,
+        valorCuota: num(valor), montoCompra: num(op), lugar: lugar.length > 2 ? lugar : ''
+      });
+    }
+    res.cuadra = res.totales.length > 0 && res.totales.every(t => t.banco === t.leido) && suma === 0;
+    return res;
+  }
+
+  /* ── Juntar correo y estado de cuenta ── */
+  const dias = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
+
+  function parecidos(a, b) {
+    const x = clave(a), y = clave(b), cx = x.replace(/ /g, ''), cy = y.replace(/ /g, '');
+    if (cx.startsWith(cy.slice(0, 6)) || cy.startsWith(cx.slice(0, 6))) return true;
+    if (x.split(' ').some(p => p.length >= 4 && y.split(' ').includes(p))) return true;
+    const p = clasificar([a], []), q = clasificar([b], []);
+    return p.origen === 'conocido' && q.origen === 'conocido' && p.nombre === q.nombre;
+  }
+
+  /* Cada correo se une a lo más con una línea del estado, y al revés: dos
+     compras iguales el mismo día siguen siendo dos. */
+  function conciliar(movs) {
+    const correos = movs.filter(m => m.fuente === 'correo');
+    const estados = movs.filter(m => m.fuente !== 'correo');
+    const porMonto = {};
+    estados.forEach((e, i) => new Set([e.monto, e.montoCompra]).forEach(v => {
+      (porMonto[e.moneda + v] = porMonto[e.moneda + v] || []).push(i);
+    }));
+    const pares = [];
+    correos.forEach((c, i) => (porMonto[c.moneda + c.monto] || []).forEach(j => {
+      const e = estados[j], d = dias(c.fecha, e.fecha);
+      if (d <= 3 && (!c.tarjeta || !e.tarjeta || c.tarjeta === e.tarjeta) && parecidos(c.comercio, e.comercio)) pares.push([d, i, j]);
+    }));
+    pares.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
+    const deCorreo = {}, deEstado = {};
+    for (const [, i, j] of pares) if (deCorreo[i] === undefined && deEstado[j] === undefined) { deCorreo[i] = j; deEstado[j] = i; }
+
+    return estados.map((e, j) => {
+      const c = deEstado[j] === undefined ? null : correos[deEstado[j]];
+      return c ? { ...e, fecha: c.fecha, hora: c.hora, ids: [e.id, c.id], comercios: [e.comercio, c.comercio] }
+               : { ...e, ids: [e.id], comercios: [e.comercio] };
+    }).concat(correos.filter((_, i) => deCorreo[i] === undefined)
+      .map(c => ({ ...c, ids: [c.id], comercios: [c.comercio] })));
+  }
+
+  /* Todo junto: lo que muestra la app. "cambios" son correcciones a un solo
+     gasto y le ganan a la regla del comercio. */
+  function armar(movs, reglas, cambios) {
+    const porId = Object.fromEntries(cambios.map(c => [c.id, c]));
+    return conciliar(movs).map(m => {
+      const c = m.ids.map(i => porId[i]).find(Boolean);
+      const q = clasificar(m.comercios, reglas);
+      const propio = c && (c.nombre || c.categoria);
+      return { ...m, ...q,
+        nombre: (c && c.nombre) || q.nombre, categoria: (c && c.categoria) || q.categoria,
+        origen: propio ? 'cambio' : q.origen, idCambio: c ? c.id : m.id, oculto: !!(c && c.oculto),
+        revisar: !propio && (q.origen === 'nada' || q.origen === 'pista') };
+    }).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+  }
+
+  const masMeses = (mes, n) => {
+    const [a, m] = mes.split('-').map(Number);
+    return new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7);
+  };
+
+  /* En qué mes pesa cada gasto. Con "repartir", una compra en 3 cuotas pesa
+     un tercio en el mes de la compra y en cada uno de los dos siguientes. */
+  function porMes(gastos, repartir) {
+    const res = {};
+    const sumar = (mes, g, monto, cuota) => (res[mes] = res[mes] || []).push({ g, monto, cuota });
+    for (const g of gastos) {
+      if (g.oculto) continue;
+      const mes = g.fecha.slice(0, 7);
+      if (!repartir || !(g.cuotas > 1)) { sumar(mes, g, g.monto, 0); continue; }
+      const parte = Math.floor(g.monto / g.cuotas);
+      for (let i = 0; i < g.cuotas; i++) {
+        sumar(masMeses(mes, i), g, i === g.cuotas - 1 ? g.monto - parte * (g.cuotas - 1) : parte, i + 1);
+      }
+    }
+    return res;
+  }
+
+  return { clave, clasificar, leerEstado, conciliar, armar, porMes, masMeses, plano };
+})();
+
+if (typeof module !== 'undefined') module.exports = Motor;
