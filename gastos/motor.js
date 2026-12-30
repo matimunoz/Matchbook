@@ -147,12 +147,12 @@ const Motor = (() => {
      Recibe filas de celdas [x inicial, x final, texto]: si un monto es cargo o
      abono solo se sabe por la columna en que está. Guarda los cargos que son
      gasto. Deja fuera, sumando cuánto fue, lo que no lo es: pagar la tarjeta
-     (sus compras ya están), mover plata a otra cuenta propia, invertir y
-     devolver la línea de crédito. */
+     (sus compras ya están), invertir y devolver la línea de crédito. Lo que va a
+     otra cuenta propia se guarda aparte (fuente "propia"): ver traspasos(). */
   const esCartola = filas => filas.some(f => f.some(c => /DETALLE DE TRANSACCION/.test(c[2])));
 
   function leerCartola(filas) {
-    const res = { fecha: '', movs: [], fuera: { tarjeta: 0, propias: 0, inversiones: 0, linea: 0 }, cuadra: false };
+    const res = { fecha: '', movs: [], fuera: { tarjeta: 0, inversiones: 0, linea: 0 }, propias: 0, cuadra: false };
     const texto = filas.map(f => f.map(c => c[2]).join(' ')).join('\n');
     const p = texto.match(/DESDE\s*:\s*\d{2}\/(\d{2})\/(\d{4}).*?HASTA\s*:\s*(\d{2})\/(\d{2})\/(\d{4})/);
     if (!p) return res;
@@ -189,14 +189,16 @@ const Motor = (() => {
 
       const a = desc.match(/^TRASPASO A:\s*(.+)$/), comercio = desc.replace(/^(TRASPASO A|PAGO):\s*/, ''), t = plano(desc);
       const fuera = /PAGO TC\b|TARJ\w* (DE )?CREDITO/.test(t) ? 'tarjeta' : /^AMORTIZACION A LINEA/.test(t) ? 'linea'
-        : a && propia(comercio) ? 'propias' : a && /\bAGF\b|FINTUAL|FONDOS? MUTUOS?|CORREDORES? DE BOLSA/.test(t) ? 'inversiones' : '';
+        : a && /\bAGF\b|FINTUAL|FONDOS? MUTUOS?|CORREDORES? DE BOLSA/.test(t) ? 'inversiones' : '';
       if (fuera) { res.fuera[fuera] += v[0]; continue; }
 
+      const mia = !!a && propia(comercio);
+      if (mia) res.propias += v[0];
       const fecha = `${dia[2] > p[4] ? p[2] : p[5]}-${dia[2]}-${dia[1]}`;
       let id = `b-${cuenta}-${p[5]}-${nro}-${fecha}-${clave(comercio).replace(/ /g, '')}-${v[0]}`;
       vistos[id] = (vistos[id] || 0) + 1;
       if (vistos[id] > 1) id += '-' + vistos[id];
-      res.movs.push({ id, fecha, hora: '', comercio, monto: v[0], moneda: 'CLP', tarjeta: '', fuente: 'cuenta',
+      res.movs.push({ id, fecha, hora: '', comercio, monto: v[0], moneda: 'CLP', tarjeta: '', fuente: mia ? 'propia' : 'cuenta',
         cuotas: 1, valorCuota: v[0], montoCompra: v[0], lugar: '' });
     }
     res.cuadra = bien && final !== null;
@@ -269,23 +271,50 @@ const Motor = (() => {
       categoria: !q.categoria || q.categoria === 'Comida y cafés' ? 'Delivery' : q.categoria, origen: 'recibo' };
   }
 
+  /* Traspasos a otra cuenta propia. En general no son un gasto, pero si se
+     repite un monto parecido (15% de diferencia) una vez al mes, lo más
+     probable es que desde allá se pague el arriendo. Cada grupo se llama por
+     su monto más repetido, y una regla vale también para los que vengan. */
+  function traspasos(movs, reglas) {
+    const cerca = (a, b) => Math.abs(a - b) <= b * .15, res = {};
+    const propias = reglas.map(r => [r, Number((r.clave.match(/^MIS CUENTAS (\d+)$/) || [])[1])]).filter(x => x[1]);
+    let quedan = movs.filter(m => m.fuente === 'propia').filter(m => {
+      const r = propias.filter(x => cerca(m.monto, x[1])).sort((a, b) => Math.abs(m.monto - a[1]) - Math.abs(m.monto - b[1]))[0];
+      if (r) res[m.id] = { clave: r[0].clave, nombre: r[0].nombre, categoria: r[0].categoria, origen: 'regla' };
+      return !r;
+    });
+    while (quedan.length) {
+      const veces = {};
+      quedan.forEach(m => { veces[m.monto] = (veces[m.monto] || 0) + 1; });
+      const centro = Number(Object.keys(veces).sort((a, b) => veces[b] - veces[a] || b - a)[0]);
+      const grupo = quedan.filter(m => cerca(m.monto, centro)), nMeses = new Set(grupo.map(m => m.fecha.slice(0, 7))).size;
+      const arriendo = centro >= 150000 && nMeses >= 3 && grupo.length <= nMeses + 1;
+      grupo.forEach(m => {
+        res[m.id] = { clave: 'MIS CUENTAS ' + centro, nombre: arriendo ? 'Arriendo' : 'Traspaso entre mis cuentas',
+          categoria: arriendo ? 'Hogar y cuentas' : 'Transferencias', origen: arriendo ? 'pista' : 'propia' };
+      });
+      quedan = quedan.filter(m => !grupo.includes(m));
+    }
+    return res;
+  }
+
   /* Todo junto: lo que muestra la app. "cambios" son correcciones a un solo
      gasto y le ganan a la regla del comercio. */
   function armar(movs, reglas, cambios, recibos = []) {
     const porId = Object.fromEntries(cambios.map(c => [c.id, c]));
     const vivos = movs.filter(m => !(m.fuente === 'estado' && esPago(m.comercio)));
-    const de = familias(vivos.map(m => clave(m.comercio)));
-    const juntos = conciliar(vivos), recibo = conRecibo(juntos, recibos);
+    const de = familias(vivos.filter(m => m.fuente !== 'propia').map(m => clave(m.comercio)));
+    const juntos = conciliar(vivos), recibo = conRecibo(juntos, recibos), mios = traspasos(vivos, reglas);
     return juntos.map((m, i) => {
       const c = m.ids.map(i => porId[i]).find(Boolean);
       const tienda = recibo[i] ? recibo[i].tienda : '';
-      const q = tienda ? clasificarTienda(tienda, reglas) : clasificar(m.comercios, reglas, de);
+      const q = mios[m.id] ? { ...mios[m.id] } : tienda ? clasificarTienda(tienda, reglas) : clasificar(m.comercios, reglas, de);
       /* Una transferencia a alguien que no se reconoce: al menos se sabe qué es. */
       if (m.fuente === 'cuenta' && q.origen === 'nada') Object.assign(q, { categoria: 'Transferencias', origen: 'pista' });
       const propio = c && (c.nombre || c.categoria);
       return { ...m, ...q, tienda,
         nombre: (c && c.nombre) || q.nombre, categoria: (c && c.categoria) || q.categoria,
-        origen: propio ? 'cambio' : q.origen, idCambio: c ? c.id : m.id, oculto: !!(c && c.oculto),
+        origen: propio ? 'cambio' : q.origen, idCambio: c ? c.id : m.id, oculto: c ? !!c.oculto : q.origen === 'propia',
         revisar: !propio && (q.origen === 'nada' || q.origen === 'pista') };
     }).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
   }
