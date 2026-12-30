@@ -1,8 +1,9 @@
 /* ══════════════════════════════════════════════════════════════════════
    MIS GASTOS — backend en Google Apps Script
 
-   Lee los correos "Compra con Tarjeta de Crédito" del banco, los anota en
-   una hoja privada y se los entrega a lafranquiciapan.cl/gastos/ con una clave.
+   Lee los correos "Compra con Tarjeta de Crédito" del banco y los recibos de
+   Uber Eats (para saber en qué tienda fue cada pedido), los anota en una
+   hoja privada y se los entrega a lafranquiciapan.cl/gastos/ con una clave.
 
    CÓMO MONTARLO (una sola vez)
    1. En script.google.com, con la misma cuenta donde llegan los correos:
@@ -31,6 +32,7 @@ const HOJAS = {
                 'cuotas', 'valorCuota', 'montoCompra', 'lugar', 'creado'],
   Reglas:  ['clave', 'nombre', 'categoria', 'cambiado'],
   Cambios: ['id', 'nombre', 'categoria', 'oculto', 'cambiado'],
+  Recibos: ['id', 'fecha', 'hora', 'tienda', 'monto', 'tarjeta'],
   'Sin leer': ['id', 'fecha', 'remitente', 'asunto', 'texto']
 };
 const NUMEROS = ['monto', 'cuotas', 'valorCuota', 'montoCompra'];
@@ -44,7 +46,7 @@ function instalar() {
   if (!p.getProperty('HOJA_ID')) p.setProperty('HOJA_ID', SpreadsheetApp.create('Mis gastos').getId());
   if (!p.getProperty('CLAVE')) p.setProperty('CLAVE', (Utilities.getUuid() + Utilities.getUuid()).replace(/-/g, ''));
   Object.keys(HOJAS).forEach(hoja_);
-  ['DESDE', 'INICIO', 'PARTIO'].forEach(k => p.deleteProperty(k));
+  BUSQUEDAS.forEach(b => ['DESDE', 'INICIO', 'PARTIO'].forEach(k => p.deleteProperty(b.pre + k)));
   const raros = hoja_('Sin leer');
   if (raros.getLastRow() > 1) raros.getRange(2, 1, raros.getLastRow() - 1, HOJAS['Sin leer'].length).clearContent();
   ScriptApp.getProjectTriggers()
@@ -134,52 +136,94 @@ function leerCompra_(texto) {
   };
 }
 
-/* Recorre los correos por tandas y recuerda dónde quedó, porque Google
-   corta a los 6 minutos y la primera vez puede haber muchos. */
+/* Recibo de Uber Eats: el banco dice solo "UBER EATS"; acá está la tienda.
+   Devuelve una fila por cada cobro, porque un pedido puede tener más de uno
+   (la propina va aparte). No guarda la dirección ni qué se pidió. */
+function leerRecibo_(texto) {
+  const t = String(texto).replace(/[\s\u00a0\u200b-\u200d\ufeff]+/g, ' ');
+  const m = t.match(/este es el recibo de (.{2,90}?)\.? Total:? (?:CLP ?)?\$ ?([\d.]+)/i);
+  if (!m) return null;
+  const f = t.match(/(\d{2})-(\d{2})-(\d{4}) ?, ?(\d{1,2}:\d{2})/);
+  const pagos = (t.match(/ Pagos (.*?)(?:Detalles del pedido|Cambiar|$)/) || [])[1] || '';
+  const montos = (pagos.match(/\$ ?\d[\d.]*/g) || []).map(numero_).filter(n => n > 0);
+  return {
+    tienda: m[1].trim(), fecha: f ? f[3] + '-' + f[2] + '-' + f[1] : '', hora: f ? f[4] : '',
+    tarjeta: (pagos.match(/[•*·]{2,} ?(\d{4})/) || [])[1] || '',
+    montos: montos.length ? montos : [numero_(m[2])]
+  };
+}
+const numero_ = s => Number(String(s).replace(/\D/g, ''));
+
+const sinHtml_ = h => String(h).replace(/<(style|script|head)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;|&#160;/gi, ' ').replace(/&amp;/gi, '&').replace(/&#36;/g, '$').replace(/&bull;|&#8226;/gi, '•')
+  .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Number(n)))
+  .replace(/&([aeiou])acute;/gi, (_, v) => v + '\u0301').replace(/&(n)tilde;/gi, (_, v) => v + '\u0303').normalize('NFC');
+
+const viene_ = (msg, dominios) => {
+  const dominio = (msg.getFrom().match(/@([\w.-]+)>?\s*$/) || [])[1] || '';
+  return dominios.some(r => dominio === r || dominio.slice(-r.length - 1) === '.' + r);
+};
+
+/* Cada búsqueda lleva su propia cuenta de hasta dónde leyó. "leer" devuelve
+   { hoja, filas }, o null si el correo no es de los que interesan. */
+const BUSQUEDAS = [
+  { pre: '', q: 'subject:(compra con tarjeta de credito)', leer: msg => {
+    if (!ASUNTO.test(msg.getSubject())) return null;
+    const c = viene_(msg, REMITENTES) ? leerCompra_(msg.getPlainBody()) : null;
+    if (!c) return raro_(msg);
+    return { hoja: 'Movimientos', filas: [Object.assign(c, { id: 'c-' + msg.getId(), creado: new Date().toISOString() })] };
+  } },
+  { pre: 'UBER_', q: 'from:uber.com "este es el recibo de"', leer: msg => {
+    if (!viene_(msg, ['uber.com'])) return null;
+    const r = leerRecibo_(msg.getPlainBody()) || leerRecibo_(sinHtml_(msg.getBody()));
+    if (!r) return raro_(msg);
+    const fecha = r.fecha || Utilities.formatDate(msg.getDate(), 'America/Santiago', 'yyyy-MM-dd');
+    return { hoja: 'Recibos', filas: r.montos.map((monto, i) => ({
+      id: 'u-' + msg.getId() + '-' + i, fecha: fecha, hora: r.hora, tienda: r.tienda, monto: monto, tarjeta: r.tarjeta })) };
+  } }
+];
+
+const raro_ = msg => ({ hoja: 'Sin leer', filas: [{
+  id: 'c-' + msg.getId(), fecha: msg.getDate().toISOString().slice(0, 10), remitente: msg.getFrom(),
+  asunto: msg.getSubject(), texto: msg.getPlainBody().replace(/\s+/g, ' ').slice(0, 300) }] });
+
+/* Google corta a los 6 minutos y la primera vez puede haber muchos correos:
+   va por tandas y recuerda dónde quedó. */
 function revisarCorreos(e, presupuesto) {
-  const p = props_(), tope = Date.now() + (presupuesto || 270000);
+  const tope = Date.now() + (presupuesto || 270000);
   const solo = LockService.getUserLock();
   if (!solo.tryLock(500)) return;
   try {
-    let desde = Number(p.getProperty('DESDE')) || Math.floor(Date.now() / 1000) - HISTORIA_DIAS * 86400;
-    let inicio = Number(p.getProperty('INICIO')) || 0;
-    if (!inicio) p.setProperties({ DESDE: String(desde), PARTIO: String(Math.floor(Date.now() / 1000)) });
-
-    while (Date.now() < tope) {
-      const hilos = GmailApp.search('subject:(compra con tarjeta de credito) after:' + desde, inicio, 20);
-      const compras = [], raros = [];
-      GmailApp.getMessagesForThreads(hilos).forEach(ms => ms.forEach(msg => {
-        const cuando = msg.getDate();
-        if (cuando.getTime() / 1000 < desde || !ASUNTO.test(msg.getSubject())) return;
-        const quien = msg.getFrom(), dominio = (quien.match(/@([\w.-]+)>?\s*$/) || [])[1] || '';
-        const delBanco = REMITENTES.some(r => dominio === r || dominio.slice(-r.length - 1) === '.' + r);
-        const compra = delBanco ? leerCompra_(msg.getPlainBody()) : null;
-        if (compra) {
-          compra.id = 'c-' + msg.getId();
-          compra.creado = new Date().toISOString();
-          compras.push(compra);
-        } else {
-          raros.push({
-            id: 'c-' + msg.getId(), fecha: cuando.toISOString().slice(0, 10), remitente: quien,
-            asunto: msg.getSubject(), texto: msg.getPlainBody().replace(/\s+/g, ' ').slice(0, 300)
-          });
-        }
-      }));
-      if (compras.length) agregar_('Movimientos', compras);
-      if (raros.length) agregar_('Sin leer', raros);
-
-      if (hilos.length < 20) {
-        /* Terminó. La próxima vez mira desde dos días antes de esta partida. */
-        p.setProperties({ DESDE: String(Number(p.getProperty('PARTIO')) - 2 * 86400), INICIO: '0',
-                          REVISADO: new Date().toISOString() });
-        return;
-      }
-      inicio += 20;
-      p.setProperty('INICIO', String(inicio));
-    }
+    if (BUSQUEDAS.map(b => recorrer_(b, tope)).every(Boolean)) props_().setProperty('REVISADO', new Date().toISOString());
   } finally {
     solo.releaseLock();
   }
+}
+
+/* Devuelve true si alcanzó a terminar. */
+function recorrer_(b, tope) {
+  const p = props_(), k = n => b.pre + n;
+  const desde = Number(p.getProperty(k('DESDE'))) || Math.floor(Date.now() / 1000) - HISTORIA_DIAS * 86400;
+  let inicio = Number(p.getProperty(k('INICIO'))) || 0;
+  if (!inicio) p.setProperties({ [k('DESDE')]: String(desde), [k('PARTIO')]: String(Math.floor(Date.now() / 1000)) });
+
+  while (Date.now() < tope) {
+    const hilos = GmailApp.search(b.q + ' after:' + desde, inicio, 20), porHoja = {};
+    GmailApp.getMessagesForThreads(hilos).forEach(ms => ms.forEach(msg => {
+      const r = msg.getDate().getTime() / 1000 < desde ? null : b.leer(msg);
+      if (r) porHoja[r.hoja] = (porHoja[r.hoja] || []).concat(r.filas);
+    }));
+    Object.keys(porHoja).forEach(h => agregar_(h, porHoja[h]));
+
+    if (hilos.length < 20) {
+      /* Terminó. La próxima vez mira desde dos días antes de esta partida. */
+      p.setProperties({ [k('DESDE')]: String(Number(p.getProperty(k('PARTIO'))) - 2 * 86400), [k('INICIO')]: '0' });
+      return true;
+    }
+    inicio += 20;
+    p.setProperty(k('INICIO'), String(inicio));
+  }
+  return false;
 }
 
 /* ── Lo que usa la app ── */
@@ -209,8 +253,8 @@ function doPost(e) {
 
     salida = {
       ok: true, movs: leer_('Movimientos'), reglas: leer_('Reglas'), cambios: leer_('Cambios'),
-      sinLeer: leer_('Sin leer'), revisado: props_().getProperty('REVISADO') || '',
-      pendiente: Number(props_().getProperty('INICIO')) > 0
+      recibos: leer_('Recibos'), sinLeer: leer_('Sin leer'), revisado: props_().getProperty('REVISADO') || '',
+      pendiente: BUSQUEDAS.some(b => Number(props_().getProperty(b.pre + 'INICIO')) > 0)
     };
   } catch (err) {
     salida = { ok: false, error: String((err && err.message) || err) };

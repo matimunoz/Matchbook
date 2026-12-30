@@ -128,7 +128,7 @@ const SIN = 'Sin categoría';
 const guardado = (k, d) => { try { return JSON.parse(localStorage.getItem('gastos-' + k)) ?? d; } catch { return d; } };
 const guardar = (k, v) => { if (!EJEMPLO) try { localStorage.setItem('gastos-' + k, JSON.stringify(v)); } catch {} };
 
-const VACIO = { movs: [], reglas: [], cambios: [], sinLeer: [], revisado: '', pendiente: false };
+const VACIO = { movs: [], reglas: [], cambios: [], recibos: [], sinLeer: [], revisado: '', pendiente: false };
 let conexion = guardado('conexion', null);
 let datos = EJEMPLO ? datosDeEjemplo() : { ...VACIO, ...guardado('datos', {}) };
 let repartir = guardado('repartir', false);
@@ -144,7 +144,7 @@ const suma = (l, moneda = 'CLP') => l.reduce((s, x) => s + (x.g.moneda === moned
 
 /* ── Datos ── */
 function recalcular() {
-  gastos = Motor.armar(datos.movs, datos.reglas, datos.cambios);
+  gastos = Motor.armar(datos.movs, datos.reglas, datos.cambios, datos.recibos || []);
   meses = Motor.porMes(gastos, repartir);
   if (!mes) mes = gastos.length ? gastos[0].fecha.slice(0, 7) : hoy().slice(0, 7);
 }
@@ -265,7 +265,7 @@ function filas() {
   /* Al buscar se mira todo el historial, no solo el mes. */
   let l = q ? gastos.map(g => ({ g, monto: g.monto, cuota: 0 }))
     : (meses[mes] || []).concat(gastos.filter(g => g.oculto && g.fecha.startsWith(mes)).map(g => ({ g, monto: g.monto, cuota: 0 })));
-  if (q) l = l.filter(x => Motor.plano(x.g.nombre + ' ' + x.g.comercios.join(' ')).includes(q));
+  if (q) l = l.filter(x => Motor.plano(x.g.nombre + ' ' + x.g.tienda + ' ' + x.g.comercios.join(' ')).includes(q));
   if (filtro) l = l.filter(x => (x.g.categoria || SIN) === filtro);
   if (!l.length) return '<p class="vacio">No hay gastos que mostrar aquí.</p>';
   l.sort((a, b) => (b.g.fecha + b.g.hora).localeCompare(a.g.fecha + a.g.hora));
@@ -289,7 +289,7 @@ function revisar() {
 
 function ajustes() {
   const conectar = `<section class="card"><h2>${conexion ? 'Conexión' : 'Conectar con tu Google'}</h2>
-    ${conexion ? '' : `<p class="intro" style="margin:0 0 12px">Así los gastos nuevos entran solos desde tu correo y todo queda respaldado en una hoja tuya. Lo que ya subiste aquí pasa a esa hoja.</p><ol><li>En el computador, abre <b>script.google.com</b> con la cuenta donde llegan los correos del banco y crea un proyecto nuevo.</li>
+    ${conexion ? '' : `<p class="intro" style="margin:0 0 12px">Así los gastos nuevos entran solos desde tu correo, se sabe en qué tienda fue cada pedido de Uber Eats y todo queda respaldado en una hoja tuya. Lo que ya subiste aquí pasa a esa hoja.</p><ol><li>En el computador, abre <b>script.google.com</b> con la cuenta donde llegan los correos del banco y crea un proyecto nuevo.</li>
       <li>Borra lo que haya y pega el código. <button class="btn sec" id="copiar" style="margin-top:8px">Copiar el código</button></li>
       <li>Elige la función <b>instalar</b> y aprieta Ejecutar. Acepta los permisos. Tu clave aparece abajo, en el registro.</li>
       <li>Implementar → Nueva implementación → Aplicación web. Ejecutar como: <b>Yo</b>. Quién accede: <b>Cualquier persona</b>.</li>
@@ -323,6 +323,7 @@ function abrir(g) {
   $('#hoja').innerHTML = `<div class="d-cab"><div><h2 style="margin-bottom:4px">${plata(g.monto, g.moneda)}</h2>
       <p>${fechaTxt(g.fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${g.hora ? ', ' + esc(g.hora) : ''}${g.lugar ? ' · ' + esc(g.lugar) : ''}</p>
       <p>En el banco: ${esc(g.comercios[0])}${g.tarjeta ? ' · tarjeta ' + esc(g.tarjeta) : ''}</p>
+      ${g.tienda ? `<p>En el recibo de Uber Eats: ${esc(g.tienda)}</p>` : ''}
       <p>${g.ids.length > 1 ? 'Visto en el correo y en el estado de cuenta' : g.fuente === 'correo' ? 'Visto en el correo' : 'Visto en el estado de cuenta'}${g.cuotas > 1 ? `, en ${g.cuotas} cuotas` : ''}</p></div>
       <button class="redondo" data-cerrar aria-label="Cerrar">✕</button></div>
     <label for="e-nombre">Nombre</label><input class="campo" id="e-nombre" maxlength="80" autocomplete="off" value="${esc(g.nombre)}">

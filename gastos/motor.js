@@ -180,17 +180,48 @@ const Motor = (() => {
       .map(c => ({ ...c, ids: [c.id], comercios: [c.comercio] })));
   }
 
+  /* Une cada cobro de Uber Eats con su recibo: mismo monto y a lo más 3 días
+     de diferencia, el más cercano primero. Devuelve { posición: recibo }. */
+  function conRecibo(gastos, recibos) {
+    const pares = [];
+    gastos.forEach((g, i) => {
+      if (g.moneda !== 'CLP' || !g.comercios.some(c => /UBER ?EATS/.test(plano(c)))) return;
+      recibos.forEach((r, j) => {
+        const d = dias(g.fecha, r.fecha);
+        if (r.monto === g.monto && d <= 3 && (!r.tarjeta || !g.tarjeta || r.tarjeta === g.tarjeta)) pares.push([d, i, j]);
+      });
+    });
+    const res = {}, usado = {};
+    pares.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]).forEach(([, i, j]) => {
+      if (!res[i] && !usado[j]) { res[i] = recibos[j]; usado[j] = true; }
+    });
+    return res;
+  }
+
+  /* Con recibo, el comercio es la tienda: Jumbo va a Supermercado y un
+     restaurante sigue siendo Delivery. La clave propia deja ponerle nombre a
+     una tienda sin tocar el resto de Uber Eats. */
+  function clasificarTienda(tienda, reglas) {
+    const k = 'UBER EATS ' + clave(tienda), r = reglas.find(r => r.clave === k);
+    if (r) return { clave: k, nombre: r.nombre, categoria: r.categoria, origen: 'regla' };
+    const q = clasificar([tienda], []);
+    return { clave: k, nombre: (q.origen === 'conocido' ? q.nombre : tienda) + ' · Uber Eats',
+      categoria: !q.categoria || q.categoria === 'Comida y cafés' ? 'Delivery' : q.categoria, origen: 'recibo' };
+  }
+
   /* Todo junto: lo que muestra la app. "cambios" son correcciones a un solo
      gasto y le ganan a la regla del comercio. */
-  function armar(movs, reglas, cambios) {
+  function armar(movs, reglas, cambios, recibos = []) {
     const porId = Object.fromEntries(cambios.map(c => [c.id, c]));
     const vivos = movs.filter(m => !(m.fuente === 'estado' && esPago(m.comercio)));
     const de = familias(vivos.map(m => clave(m.comercio)));
-    return conciliar(vivos).map(m => {
+    const juntos = conciliar(vivos), recibo = conRecibo(juntos, recibos);
+    return juntos.map((m, i) => {
       const c = m.ids.map(i => porId[i]).find(Boolean);
-      const q = clasificar(m.comercios, reglas, de);
+      const tienda = recibo[i] ? recibo[i].tienda : '';
+      const q = tienda ? clasificarTienda(tienda, reglas) : clasificar(m.comercios, reglas, de);
       const propio = c && (c.nombre || c.categoria);
-      return { ...m, ...q,
+      return { ...m, ...q, tienda,
         nombre: (c && c.nombre) || q.nombre, categoria: (c && c.categoria) || q.categoria,
         origen: propio ? 'cambio' : q.origen, idCambio: c ? c.id : m.id, oculto: !!(c && c.oculto),
         revisar: !propio && (q.origen === 'nada' || q.origen === 'pista') };
