@@ -202,7 +202,7 @@ const Motor = (() => {
         /* Lo que entra: sueldo, pagos y transferencias. No es ingreso retirar
            una inversión, usar la línea de crédito ni mover plata propia. */
         const de = desc.replace(/^(TRASPASO DE|PAGO):\s*/, ''), q = plano(de);
-        if (/LINEA DE CREDI|^INVERSIONES \d/.test(q) || INVERSION.test(q) || propia(de)) continue;
+        if (/LINEA DE CREDI/.test(q) || INVERSION.test(q) || propia(de)) continue;
         guardar('abono', 'a', dia, de, v[1]);
         continue;
       }
@@ -382,7 +382,7 @@ const Motor = (() => {
   function ingresos(movs, reglas, cambios) {
     const porId = Object.fromEntries(cambios.map(c => [c.id, c])), comparte = compartidos(movs, reglas, porId);
     return movs.filter(m => m.fuente === 'abono').map(m => {
-      const c = porId[m.id], p = plano(m.comercio), n = (p.match(/^PROVEEDORES (\d+)/) || [])[1];
+      const c = porId[m.id], p = plano(m.comercio), n = (p.match(/^(?:PROVEEDORES|INVERSIONES) (\d+)/) || [])[1];
       const tipo = esSueldo(p) ? 'Sueldo' : n || /^(DEV IMPUESTO|DEVOLUCION)/.test(p) ? 'Otros pagos' : 'Transferencias recibidas';
       return { ...m, tipo, comparte: comparte[m.id] || null, devolucion: !!(c && c.categoria), oculto: !!(c && c.oculto),
         nombre: tipo === 'Sueldo' ? 'Sueldo' : n ? 'Pago de empresa ' + n.replace(/^0+/, '') : /^DEV IMPUESTO/.test(p) ? 'Devolución de impuestos' : bonito(p) };
