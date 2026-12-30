@@ -290,7 +290,8 @@ function revisar() {
 function ajustes() {
   const conectar = `<section class="card"><h2>${conexion ? 'Conexión' : 'Conectar con tu Google'}</h2>
     ${conexion ? '' : `<p class="intro" style="margin:0 0 12px">Así los gastos nuevos entran solos desde tu correo, se sabe en qué tienda fue cada pedido de Uber Eats y todo queda respaldado en una hoja tuya. Lo que ya subiste aquí pasa a esa hoja.</p><ol><li>En el computador, abre <b>script.google.com</b> con la cuenta donde llegan los correos del banco y crea un proyecto nuevo.</li>
-      <li>Borra lo que haya y pega el código. <button class="btn sec" id="copiar" style="margin-top:8px">Copiar el código</button></li>
+      <li>Borra lo que haya y pega el código. <button class="btn sec" id="copiar" style="margin-top:8px">Copiar el código</button>
+        <textarea class="campo" id="codigo" rows="6" readonly hidden aria-label="Código para pegar en Google" style="margin-top:8px;font:12px ui-monospace,monospace"></textarea></li>
       <li>Elige la función <b>instalar</b> y aprieta Ejecutar. Acepta los permisos. Tu clave aparece abajo, en el registro.</li>
       <li>Implementar → Nueva implementación → Aplicación web. Ejecutar como: <b>Yo</b>. Quién accede: <b>Cualquier persona</b>.</li>
       <li>Pega aquí la URL y la clave.</li></ol>`}
@@ -410,6 +411,10 @@ async function importar() {
   pintar();
 }
 
+let codigo = '';
+const bajarCodigo = () => fetch('/gastos/apps-script.gs').then(r => r.ok ? r.text() : '').catch(() => '');
+if (!conexion) bajarCodigo().then(t => { codigo = t; });
+
 /* ── Eventos ── */
 document.addEventListener('click', async e => {
   const b = e.target.closest('button');
@@ -432,8 +437,15 @@ document.addEventListener('click', async e => {
   else if (b.id === 'elegir') $('#pdfs').click();
   else if (b.id === 'importar') importar();
   else if (b.id === 'copiar') {
-    try { await navigator.clipboard.writeText(await (await fetch('/gastos/apps-script.gs')).text()); b.textContent = 'Copiado'; }
-    catch { b.textContent = 'No se pudo copiar'; }
+    /* Safari solo deja copiar justo al apretar: el código ya tiene que estar
+       descargado. Si igual no deja, se muestra para copiarlo a mano. */
+    try { if (!codigo) throw 0; await navigator.clipboard.writeText(codigo); b.textContent = 'Copiado ✓'; }
+    catch {
+      codigo = codigo || await bajarCodigo();
+      const t = $('#codigo'); t.hidden = false; t.value = codigo || 'No se pudo descargar. Revisa tu conexión y recarga la página.';
+      t.focus(); t.select();
+      b.textContent = codigo ? 'Cópialo de aquí abajo con ⌘C' : 'No se pudo descargar';
+    }
   }
   else if (b.id === 'conectar') {
     const con = { url: $('#url').value.trim(), clave: $('#clave').value.trim() }, msg = $('#con-msg');
