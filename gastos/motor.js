@@ -244,7 +244,9 @@ const Motor = (() => {
     const pares = [];
     correos.forEach((c, i) => (porMonto[c.moneda + c.monto] || []).forEach(j => {
       const e = estados[j], d = dias(c.fecha, e.fecha);
-      if (d <= 3 && (!c.tarjeta || !e.tarjeta || c.tarjeta === e.tarjeta) && parecidos(c.comercio, e.comercio)) pares.push([d, i, j]);
+      /* La misma tarjeta puede cambiar de número: con otro se pide el mismo día o el siguiente. */
+      const otra = c.tarjeta && e.tarjeta && c.tarjeta !== e.tarjeta;
+      if (d <= (otra ? 1 : 3) && parecidos(c.comercio, e.comercio)) pares.push([d + (otra ? 10 : 0), i, j]);
     }));
     pares.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
     const deCorreo = {}, deEstado = {};
@@ -382,7 +384,10 @@ const Motor = (() => {
     const porId = Object.fromEntries(cambios.map(c => [c.id, c]));
     const vivos = movs.filter(m => m.fuente !== 'abono' && !(m.fuente === 'estado' && esPago(m.comercio)));
     const de = familias(vivos.filter(m => m.fuente !== 'propia').map(m => clave(m.comercio)));
-    const juntos = conciliar(vivos), recibo = conRecibo(juntos, recibos), mios = traspasos(vivos, reglas);
+    /* El correo no siempre dice en cuántas cuotas fue: se anota como regla
+       "CUOTAS <id>" y vale hasta que llega el estado, que sí lo trae. */
+    const enCuotas = m => { const r = m.fuente === 'correo' && reglas.find(r => r.clave === 'CUOTAS ' + m.id); return r ? { ...m, cuotas: Number(r.nombre) || 1 } : m; };
+    const juntos = conciliar(vivos).map(enCuotas), recibo = conRecibo(juntos, recibos), mios = traspasos(vivos, reglas);
     const comparte = compartidos(movs, reglas, porId);
     /* Una devolución es un cambio con el id del abono, que apunta al gasto. */
     const devueltos = {};

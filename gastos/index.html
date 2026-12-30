@@ -580,6 +580,7 @@ function abrir(g) {
       <button class="redondo" data-cerrar aria-label="Cerrar">✕</button></div>
     <label for="e-nombre">Nombre</label><input class="campo" id="e-nombre" maxlength="80" autocomplete="off" value="${esc(g.nombre)}">
     <label>Categoría</label><div class="chips">${CATEGORIAS.map(([c, e]) => `<button type="button" data-chip="${esc(c)}" class="${c === edita.categoria ? 'sel' : ''}" aria-pressed="${c === edita.categoria}">${e} ${c}</button>`).join('')}</div>
+    ${g.fuente === 'correo' && g.moneda === 'CLP' && g.montoTotal >= 10000 ? `<label for="e-cuotas">¿En cuántas cuotas? El correo no siempre lo dice</label><select class="campo" id="e-cuotas" data-id="${esc(g.id)}">${[...Array(12)].map((_, i) => i + 1).concat(18, 24, 36, 48).map(n => `<option value="${n}" ${n === g.cuotas ? 'selected' : ''}>${n === 1 ? 'Sin cuotas' : n + ' cuotas'}</option>`).join('')}</select>` : ''}
     <p class="det" id="e-msg" role="alert"></p>
     ${iguales > 1 && g.origen !== 'prestamo' ? botones : `<button class="btn" data-guardar="${g.origen === 'prestamo' ? 'solo' : 'todos'}">Guardar</button>`}
     ${g.origen === 'prestamo' ? `<p class="det">No cuenta como gasto porque es un préstamo. Si con esto pagaste algo, ponle nombre y categoría y guárdalo.${g.saldo ? `<br><b>${saldoTxt({ saldo: g.saldo })}</b>` : ''}</p>` : ''}
@@ -790,6 +791,10 @@ document.addEventListener('click', async e => {
     ['conexion', 'datos', 'repartir'].forEach(k => localStorage.removeItem('gastos-' + k));
     location.reload();
   }
+});
+document.addEventListener('change', e => {
+  if (e.target.id !== 'e-cuotas') return;
+  $('#hoja').close(); ponerRegla({ clave: 'CUOTAS ' + e.target.dataset.id, nombre: e.target.value, categoria: 'ajuste' });
 });
 document.addEventListener('input', e => {
   if (e.target.id === 'busca-abono') { buscaAbono = e.target.value; $('#abonos').innerHTML = listaAbonos(); }
