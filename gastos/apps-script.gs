@@ -25,7 +25,7 @@
 
 const HISTORIA_DIAS = 400;                    // cuánto hacia atrás mira la primera vez
 const REMITENTES = ['bancoedwards.cl', 'bancochile.cl', 'bancodechile.cl'];
-const ASUNTO = /compra con tarjeta de cr[eé]dito/i;
+const ASUNTO = /compra con tarjeta de credito/i;    // se compara sin tildes
 
 const HOJAS = {
   Movimientos: ['id', 'fecha', 'hora', 'comercio', 'monto', 'moneda', 'tarjeta', 'fuente',
@@ -55,6 +55,8 @@ function instalar() {
   ScriptApp.newTrigger('revisarCorreos').timeBased().everyHours(1).create();
   console.log('Tu clave para la app:\n\n' + p.getProperty('CLAVE') +
     '\n\nTu hoja: https://docs.google.com/spreadsheets/d/' + p.getProperty('HOJA_ID'));
+  console.log('Este Gmail tiene ' + GmailApp.getInboxUnreadCount() + ' conversaciones sin leer en Recibidos y ' +
+    GmailApp.search('newer_than:7d', 0, 50).length + ' de los últimos 7 días (cuenta hasta 50).');
   BUSQUEDAS.forEach(revision_);
   revisarCorreos();
   console.log('Listo. En la hoja hay ' + leer_('Movimientos').filter(m => m.fuente === 'correo').length + ' compras leídas del correo, ' +
@@ -63,11 +65,10 @@ function instalar() {
 
 /* Cuenta en el registro qué ve en este Gmail, para saber dónde está el problema. */
 function revision_(b) {
-  const ms = GmailApp.getMessagesForThreads(GmailApp.search(b.q, 0, 5)).reduce((t, x) => t.concat(x), []);
-  if (!ms.length) return console.log('Búsqueda "' + b.q + '": no hay ningún correo en esta cuenta de Gmail. ¿Es la cuenta donde te llegan?');
-  const u = ms[ms.length - 1], r = b.leer(u);
-  console.log('Búsqueda "' + b.q + '": encontré correos. Ejemplo de ' + u.getFrom() + ', asunto "' + u.getSubject() + '": ' +
-    (!r ? 'descartado' : r.hoja === 'Sin leer' ? 'no lo entendí' : 'leído bien') + '.');
+  const ms = GmailApp.getMessagesForThreads(GmailApp.search(b.q, 0, 20)).reduce((t, x) => t.concat(x), []);
+  const rs = ms.map(b.leer), van = h => rs.filter(r => r && r.hoja === h).length;
+  console.log('Prueba "' + b.q + '": ' + ms.length + ' correos vistos, ' + (rs.length - van('Sin leer') - rs.filter(r => !r).length) +
+    ' leídos bien, ' + van('Sin leer') + ' sin entender y ' + rs.filter(r => !r).length + ' de otra cosa.');
 }
 
 /* ── Hoja ── */
@@ -176,22 +177,23 @@ const viene_ = (msg, dominios) => {
   return dominios.some(r => dominio === r || dominio.slice(-r.length - 1) === '.' + r);
 };
 
+const sinTildes_ = t => String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, ' ');
+
 /* Cada búsqueda lleva su propia cuenta de hasta dónde leyó. "leer" devuelve
-   { hoja, filas }, o null si el correo no es de los que interesan. */
+   { hoja, filas }, o null si el correo no es de los que interesan. Se busca
+   solo por remitente y se elige acá: buscar por palabras desde Apps Script no
+   encontró correos que Gmail sí muestra. */
 const BUSQUEDAS = [
-  { pre: '', q: 'subject:(compra con tarjeta de credito)', leer: msg => {
-    /* Si lo manda el banco se intenta leer sin mirar el asunto, y lo que no se
-       entienda queda anotado: nada se descarta en silencio. */
-    const banco = viene_(msg, REMITENTES);
-    if (!banco && !ASUNTO.test(String(msg.getSubject()).normalize('NFC'))) return null;
-    const c = banco ? leerCompra_(msg.getPlainBody()) || leerCompra_(sinHtml_(msg.getBody())) : null;
+  { pre: 'BANCO_', q: 'from:(' + REMITENTES.join(' OR ') + ')', leer: msg => {
+    if (!ASUNTO.test(sinTildes_(msg.getSubject()))) return null;
+    const c = viene_(msg, REMITENTES) ? leerCompra_(msg.getPlainBody()) || leerCompra_(sinHtml_(msg.getBody())) : null;
     if (!c) return raro_(msg);
     return { hoja: 'Movimientos', filas: [Object.assign(c, { id: 'c-' + msg.getId(), creado: new Date().toISOString() })] };
   } },
-  { pre: 'UBER_', q: 'from:uber.com "este es el recibo de"', leer: msg => {
-    if (!viene_(msg, ['uber.com'])) return null;
-    const r = leerRecibo_(msg.getPlainBody()) || leerRecibo_(sinHtml_(msg.getBody()));
-    if (!r) return raro_(msg);
+  { pre: 'EATS_', q: 'from:uber.com', leer: msg => {
+    if (!viene_(msg, ['uber.com']) || /\bviaje\b/i.test(msg.getSubject())) return null;
+    const cuerpo = sinHtml_(msg.getBody()), r = leerRecibo_(msg.getPlainBody()) || leerRecibo_(cuerpo);
+    if (!r) return /este es el recibo de/i.test(cuerpo.replace(/\s+/g, ' ')) ? raro_(msg) : null;
     const fecha = r.fecha || Utilities.formatDate(msg.getDate(), 'America/Santiago', 'yyyy-MM-dd');
     return { hoja: 'Recibos', filas: r.montos.map((monto, i) => ({
       id: 'u-' + msg.getId() + '-' + i, fecha: fecha, hora: r.hora, tienda: r.tienda, monto: monto, tarjeta: r.tarjeta })) };
