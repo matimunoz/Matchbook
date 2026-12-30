@@ -331,9 +331,11 @@ const Motor = (() => {
     for (const r of reglas.filter(r => r.clave.startsWith('COMPARTE '))) {
       const quien = r.clave.slice(9);
       let debe = 0;
-      movs.filter(m => (m.fuente === 'cuenta' || m.fuente === 'abono') && !res[m.id] && !porId[m.id] && mismaPersona(m.comercio, quien))
+      movs.filter(m => (m.fuente === 'cuenta' || m.fuente === 'abono') && !res[m.id] && (!porId[m.id] || (m.fuente === 'abono' && porId[m.id].oculto && !porId[m.id].categoria)) && mismaPersona(m.comercio, quien))
         .sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.fuente === 'abono') - (b.fuente === 'abono'))
         .forEach(m => {
+          /* Marcada "no contar": toda la transferencia devuelve lo prestado. */
+          if (porId[m.id]) { debe = Math.max(0, debe - m.monto); return; }
           if (m.fuente === 'cuenta') { debe += m.monto; res[m.id] = { regla: r, prestamo: m.monto, parte: 0 }; return; }
           const paga = debe && m.monto >= debe ? debe : 0;
           debe -= paga;

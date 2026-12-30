@@ -387,10 +387,11 @@ function abrirEntrada(e) {
       <button class="redondo" data-cerrar aria-label="Cerrar">✕</button></div>
     <p class="det" ${e.comparte ? 'hidden' : ''}>Si te devolvieron una parte de algo que pagaste, abre ese gasto y toca "Me devolvieron una parte". Si es un préstamo u otra plata que no es ingreso, no la cuentes.</p>
     ${e.comparte ? `<p class="det"><b>${e.comparte.parte ? `${pesos(e.comparte.parte)} se descuentan de ${esc(e.comparte.regla.categoria)}.` : ''}${e.comparte.prestamo ? ` ${pesos(e.comparte.prestamo)} devuelven lo que le prestaste.` : ''}</b></p>
+      <button class="btn" data-contar="${esc(e.id)}">Todo esto es préstamo, nada del depa</button>
       <button class="btn sec" data-comparte="${esc(e.comparte.regla.clave)}" data-quitar>Dejar de descontar lo de ${esc(e.comparte.regla.nombre)}</button>`
       : e.tipo === 'Transferencias recibidas' && !e.oculto ? `<button class="btn" data-comparte="COMPARTE ${esc(Motor.plano(e.comercio))}">Comparte gastos conmigo: descontar siempre</button>
-      <p class="det">Para un roomie o tu pareja. Todo lo que te mande baja tus gastos de Hogar y cuentas, y lo que tú le mandes cuenta como préstamo.</p>` : ''}
-    <button class="btn sec" data-contar="${esc(e.id)}" ${e.comparte ? 'hidden' : ''}>${e.oculto ? 'Volver a contar como ingreso' : 'No contar como ingreso'}</button>`;
+      <p class="det">Para un roomie o tu pareja. Todo lo que te mande baja tus gastos de Hogar y cuentas, y lo que tú le mandes cuenta como préstamo. Si una transferencia te devuelve un préstamo, se separa sola, y la puedes corregir abriéndola.</p>` : ''}
+    <button class="btn sec" data-contar="${esc(e.id)}" ${e.comparte ? 'hidden' : ''}>${e.oculto ? 'Volver a contar' : 'Es un préstamo u otra cosa: no contar'}</button>`;
   $('#hoja').showModal();
 }
 
