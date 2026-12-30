@@ -228,6 +228,8 @@ const bienvenida = () => `<div class="card"><h2>Parte con tus estados de cuenta<
 const navMes = () => `<div class="nav-mes"><button class="redondo" data-mes="${Motor.masMeses(mes, -1)}" aria-label="Mes anterior">‹</button>
   <b>${mesTxt(mes)}</b><button class="redondo" data-mes="${Motor.masMeses(mes, 1)}" aria-label="Mes siguiente">›</button></div>`;
 
+const conCartola = m => datos.movs.some(x => x.fuente === 'cuenta' && x.fecha.startsWith(m));
+
 function resumen() {
   const l = meses[mes] || [], total = suma(l), usd = suma(l, 'USD');
   const previo = meses[Motor.masMeses(mes, -1)] || [], enCurso = mes === hoy().slice(0, 7);
@@ -235,7 +237,8 @@ function resumen() {
   const base = suma(enCurso ? previo.filter(x => x.g.fecha.slice(8) <= hoy().slice(8)) : previo);
   const dif = total - base;
   /* Comparar con un mes al que le falta un PDF engaña. */
-  const roto = Motor.huecos(datos.movs).some(([a, b]) => a.slice(0, 7) <= mes && b.slice(0, 7) >= Motor.masMeses(mes, -1));
+  const roto = Motor.huecos(datos.movs).some(([a, b]) => a.slice(0, 7) <= mes && b.slice(0, 7) >= Motor.masMeses(mes, -1))
+    || conCartola(mes) !== conCartola(Motor.masMeses(mes, -1));
   const comp = !base || roto ? '' : `<p>${dif === 0 ? 'Igual que' : pesos(Math.abs(dif)) + (dif > 0 ? ' más que' : ' menos que')} ${enCurso ? 'a esta altura de' : 'en'} ${fechaTxt(Motor.masMeses(mes, -1) + '-01', { month: 'long' })}</p>`;
 
   const ult = [-5, -4, -3, -2, -1, 0].map(i => Motor.masMeses(mes > hoy().slice(0, 7) ? mes : hoy().slice(0, 7), i));
@@ -301,8 +304,8 @@ function ajustes() {
     <label for="clave">Clave</label><input class="campo" id="clave" type="password" autocomplete="off" value="${esc(conexion?.clave)}">
     <p class="det" id="con-msg" role="alert"></p><button class="btn" id="conectar">${conexion ? 'Guardar' : 'Conectar'}</button>
     ${conexion ? '<button class="enlace" id="salir">Desconectar este teléfono</button>' : ''}</section>`;
-  const importar = `<section class="card"><h2>Subir estados de cuenta</h2>
-    <p class="det" style="margin:0">PDF nacionales de Banco Edwards o Banco de Chile. Puedes elegir varios. Se leen en tu teléfono y el archivo no se sube a ninguna parte.</p>
+  const importar = `<section class="card"><h2>Subir estados de cuenta y cartolas</h2>
+    <p class="det" style="margin:0">PDF de Banco Edwards o Banco de Chile: el estado de cuenta nacional de la tarjeta y la cartola de la cuenta corriente. Puedes elegir varios. Se leen en tu teléfono y el archivo no se sube a ninguna parte.</p>
     <input type="file" id="pdfs" accept="application/pdf,.pdf" multiple hidden><button class="btn" id="elegir">Elegir PDF</button><div id="lectura">${lectura || ''}</div></section>`;
   const cuotas = `<section class="card"><h2>Compras en cuotas</h2><label class="check" style="margin:0"><input type="checkbox" id="repartir" ${repartir ? 'checked' : ''}>
     <span>Repartirlas mes a mes. Si lo dejas apagado, la compra completa cuenta en el mes en que la hiciste.</span></label></section>`;
@@ -327,7 +330,7 @@ function abrir(g) {
       <p>${fechaTxt(g.fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${g.hora ? ', ' + esc(g.hora) : ''}${g.lugar ? ' · ' + esc(g.lugar) : ''}</p>
       <p>En el banco: ${esc(g.comercios[0])}${g.tarjeta ? ' · tarjeta ' + esc(g.tarjeta) : ''}</p>
       ${g.tienda ? `<p>En el recibo de Uber Eats: ${esc(g.tienda)}</p>` : ''}
-      <p>${g.ids.length > 1 ? 'Visto en el correo y en el estado de cuenta' : g.fuente === 'correo' ? 'Visto en el correo' : 'Visto en el estado de cuenta'}${g.cuotas > 1 ? `, en ${g.cuotas} cuotas` : ''}</p></div>
+      <p>${g.ids.length > 1 ? 'Visto en el correo y en el estado de cuenta' : g.fuente === 'correo' ? 'Visto en el correo' : g.fuente === 'cuenta' ? 'Visto en la cartola de tu cuenta' : 'Visto en el estado de cuenta'}${g.cuotas > 1 ? `, en ${g.cuotas} cuotas` : ''}</p></div>
       <button class="redondo" data-cerrar aria-label="Cerrar">✕</button></div>
     <label for="e-nombre">Nombre</label><input class="campo" id="e-nombre" maxlength="80" autocomplete="off" value="${esc(g.nombre)}">
     <label>Categoría</label><div class="chips">${CATEGORIAS.map(([c, e]) => `<button type="button" data-chip="${esc(c)}" class="${c === edita.categoria ? 'sel' : ''}" aria-pressed="${c === edita.categoria}">${e} ${c}</button>`).join('')}</div>
@@ -351,7 +354,8 @@ async function guardarEdicion(solo) {
 
 /* ── Estados de cuenta ── */
 let pdfjs = null, porImportar = [];
-async function lineasDe(archivo) {
+/* El PDF como filas de celdas [x inicial, x final, texto]. */
+async function filasDe(archivo) {
   if (!pdfjs) {
     pdfjs = await import('/gastos/lib/pdf.min.mjs');
     pdfjs.GlobalWorkerOptions.workerSrc = '/gastos/lib/pdf.worker.min.mjs';
@@ -361,7 +365,7 @@ async function lineasDe(archivo) {
     const c = prompt((motivo === 2 ? 'Esa clave no sirvió. ' : '') + `Clave de "${archivo.name}". Se usa solo en este teléfono.`);
     if (c === null) tarea.destroy(); else dar(c);
   };
-  const doc = await tarea.promise, lineas = [];
+  const doc = await tarea.promise, todas = [];
   for (let i = 1; i <= doc.numPages; i++) {
     const filas = [];
     for (const it of (await (await doc.getPage(i)).getTextContent()).items) {
@@ -369,14 +373,19 @@ async function lineasDe(archivo) {
       const y = it.transform[5];
       let f = filas.find(f => Math.abs(f.y - y) < 2.5);
       if (!f) filas.push(f = { y, c: [] });
-      f.c.push([it.transform[4], it.str.trim()]);
+      f.c.push([it.transform[4], it.transform[4] + it.width, it.str.trim()]);
     }
-    filas.sort((a, b) => b.y - a.y).forEach(f => lineas.push(f.c.sort((a, b) => a[0] - b[0]).map(c => c[1]).join(' ')));
+    filas.sort((a, b) => b.y - a.y).forEach(f => todas.push(f.c.sort((a, b) => a[0] - b[0])));
   }
   tarea.destroy();
-  return lineas;
+  return todas;
 }
 
+const noSonGasto = f => {
+  const t = [['tarjeta', 'de pagos de tarjeta'], ['propias', 'a otras cuentas tuyas'], ['inversiones', 'a inversiones'], ['linea', 'a la línea de crédito']]
+    .filter(([k]) => f[k]).map(([k, n]) => `${plata(f[k])} ${n}`);
+  return t.length ? `<br>No se cuentan como gasto: ${t.join(', ')}.` : '';
+};
 const mostrarLectura = h => { lectura = h; const c = $('#lectura'); if (c) c.innerHTML = h; };
 
 async function leerPdfs(archivos) {
@@ -385,14 +394,15 @@ async function leerPdfs(archivos) {
   let h = '';
   for (const a of archivos) {
     try {
-      const r = Motor.leerEstado(await lineasDe(a));
-      if (!r.movs.length) { h += `<div class="aviso mal" style="margin:12px 0 0">${esc(a.name)}: no encontré compras. ¿Es el estado de cuenta nacional de la tarjeta?</div>`; continue; }
+      const fs = await filasDe(a), cartola = Motor.esCartola(fs);
+      const r = cartola ? Motor.leerCartola(fs) : Motor.leerEstado(fs.map(f => f.map(c => c[2]).join(' ')));
+      if (!r.movs.length) { h += `<div class="aviso mal" style="margin:12px 0 0">${esc(a.name)}: no encontré gastos. ¿Es el estado de cuenta nacional de la tarjeta o la cartola de la cuenta?</div>`; continue; }
       const n = r.movs.filter(m => !tengo.has(m.id) && !nuevos.has(m.id));
       n.forEach(m => nuevos.set(m.id, m));
       const ya = r.movs.length - n.length;
-      h += `<div class="aviso ${r.cuadra ? 'bien' : ''}" style="margin:12px 0 0"><b>${r.fecha ? 'Estado del ' + fechaTxt(r.fecha, { day: 'numeric', month: 'long', year: 'numeric' }) : esc(a.name)}</b><br>
+      h += `<div class="aviso ${r.cuadra ? 'bien' : ''}" style="margin:12px 0 0"><b>${r.fecha ? (cartola ? 'Cartola al ' : 'Estado del ') + fechaTxt(r.fecha, { day: 'numeric', month: 'long', year: 'numeric' }) : esc(a.name)}</b><br>
         ${n.length} ${n.length === 1 ? 'gasto nuevo' : 'gastos nuevos'}${ya ? ` y ${ya} que ya ${ya === 1 ? 'estaba' : 'estaban'}` : ''}.
-        ${r.cuadra ? 'Las sumas calzan con las del banco.' : 'Ojo: las sumas no calzan con las del banco, puede faltar algún gasto.'}</div>`;
+        ${r.cuadra ? (cartola ? 'El saldo calza con el del banco.' : 'Las sumas calzan con las del banco.') : 'Ojo: las sumas no calzan con las del banco, puede faltar algún gasto.'}${cartola ? noSonGasto(r.fuera) : ''}</div>`;
     } catch (e) {
       h += `<div class="aviso mal" style="margin:12px 0 0">${esc(a.name)}: no se pudo abrir.</div>`;
     }

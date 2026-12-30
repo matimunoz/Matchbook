@@ -12,7 +12,8 @@ const CATEGORIAS = [
   ['Salud y farmacia', '💊'], ['Cuidado personal', '🧴'], ['Deporte', '🏃'],
   ['Compras', '🛍️'], ['Libros y educación', '📚'], ['Entretenimiento', '🎬'],
   ['Suscripciones', '🔁'], ['Mascotas', '🐾'], ['Regalos', '🎁'],
-  ['Compras en dólares', '💵'], ['Banco y comisiones', '🏦'], ['Otros', '📦']
+  ['Compras en dólares', '💵'], ['Banco y comisiones', '🏦'],
+  ['Transferencias', '🤝'], ['Efectivo', '💸'], ['Otros', '📦']
 ];
 
 /* Pasarelas de pago: van antes del nombre real y no dicen nada.
@@ -30,8 +31,9 @@ const COMERCIOS = [
   [/COMISION ADMINISTRACION/, 'Comisión de la tarjeta', 'Banco y comisiones'],
   [/^INTERES(ES)? (ROTATIVOS?|DE MORA)/, 'Intereses de la tarjeta', 'Banco y comisiones'],
   [/^IMPUESTO DECRETO LEY/, 'Impuesto al crédito', 'Banco y comisiones'],
-  [/^(COMISION|IMPUESTO|INTERES|SEGURO DESGRAVAMEN)/, 'Cargo del banco', 'Banco y comisiones'],
+  [/^(COMISION|IMPUESTO|INTERES|(PRIMA )?SEGURO DESGRAVAMEN)/, 'Cargo del banco', 'Banco y comisiones'],
 
+  [/^GIRO (CAJERO|DE CUENTA)/, 'Giro en efectivo', 'Efectivo'],
   [/CASHBACK|^DCTO /, 'Descuentos y cashback', 'Otros'],
 
   // Delivery y transporte
@@ -167,6 +169,7 @@ const COMERCIOS = [
 /* Palabras que solo dan una pista de la categoría. Estos gastos quedan
    igual en "Por revisar", pero con la categoría ya propuesta. */
 const PISTAS = [
+  [/^COMUNIDAD |GASTOS COMUNES/, 'Hogar y cuentas'],
   [/FARMA|PHARMA|MEDIC|CLINICA|DENTAL|LABORATORIO|HOSPITAL|OPTICA|PSICOLOG|SALUD/, 'Salud y farmacia'],
   [/PELUQUER|BARBER|\bSPA DE|DERMO|COSMETIC|SKIN|BEAUTY|BELLEZA/, 'Cuidado personal'],
   [/VETERINARI|PET ?SHOP|MASCOTA/, 'Mascotas'],

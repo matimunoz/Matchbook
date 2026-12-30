@@ -143,6 +143,66 @@ const Motor = (() => {
     return res;
   }
 
+  /* ── Cartola de la cuenta corriente (la del débito y las transferencias) ──
+     Recibe filas de celdas [x inicial, x final, texto]: si un monto es cargo o
+     abono solo se sabe por la columna en que está. Guarda los cargos que son
+     gasto. Deja fuera, sumando cuánto fue, lo que no lo es: pagar la tarjeta
+     (sus compras ya están), mover plata a otra cuenta propia, invertir y
+     devolver la línea de crédito. */
+  const esCartola = filas => filas.some(f => f.some(c => /DETALLE DE TRANSACCION/.test(c[2])));
+
+  function leerCartola(filas) {
+    const res = { fecha: '', movs: [], fuera: { tarjeta: 0, propias: 0, inversiones: 0, linea: 0 }, cuadra: false };
+    const texto = filas.map(f => f.map(c => c[2]).join(' ')).join('\n');
+    const p = texto.match(/DESDE\s*:\s*\d{2}\/(\d{2})\/(\d{4}).*?HASTA\s*:\s*(\d{2})\/(\d{2})\/(\d{4})/);
+    if (!p) return res;
+    res.fecha = `${p[5]}-${p[4]}-${p[3]}`;
+    const cuenta = ((texto.match(/N° DE CUENTA\s*:\s*([\d-]+)/) || [])[1] || '').slice(-4);
+    const nro = (texto.match(/CARTOLA N°\s*:\s*(\d+)/) || [])[1] || '0';
+    /* El nombre va debajo de "SR(A)(ES)", en su misma columna. */
+    const i = filas.findIndex(f => /^SR\(A\)/.test(f[0][2]));
+    const nombre = i < 0 ? null : filas.slice(i + 1).find(f => Math.abs(f[0][0] - filas[i][0][0]) < 5);
+    const titular = nombre ? plano(nombre[0][2]).split(/\s+/) : [];
+    const propia = n => { const t = plano(n).split(/\s+/); return t.length > 1 && t.every(x => titular.includes(x)); };
+
+    const vistos = {};
+    let col = null, saldo = null, final = null, bien = true;
+    for (const f of filas) {
+      const cab = re => f.find(c => re.test(c[2]));
+      if (cab(/^MONTO CHEQUES/) && cab(/^MONTO DEPOSITOS/) && cab(/^SALDO$/)) {
+        col = { desde: cab(/^MONTO CHEQUES/)[0], fin: [cab(/^MONTO CHEQUES/)[1], cab(/^MONTO DEPOSITOS/)[1], cab(/^SALDO$/)[1]] };
+        continue;
+      }
+      const dia = f[0][2].match(/^(\d{2})\/(\d{2})$/);
+      if (!col || !dia || !f[1]) continue;
+      const v = [null, null, null], desc = f[1][2];             // cargo, abono, saldo
+      f.slice(2).filter(c => c[1] > col.desde && /^-?[\d.]+$/.test(c[2])).forEach(c => {
+        const d = col.fin.map(x => Math.abs(x - c[1]));
+        v[d.indexOf(Math.min(...d))] = num(c[2]);
+      });
+      if (/^SALDO INICIAL/.test(desc)) { saldo = v[2]; continue; }
+      saldo += (v[1] || 0) - (v[0] || 0);
+      if (v[2] !== null && v[2] !== saldo) bien = false;
+      if (/^SALDO FINAL/.test(desc)) { final = v[2]; continue; }
+      if (v[0] === null && v[1] === null) bien = false;
+      if (!v[0]) continue;
+
+      const a = desc.match(/^TRASPASO A:\s*(.+)$/), comercio = desc.replace(/^(TRASPASO A|PAGO):\s*/, ''), t = plano(desc);
+      const fuera = /PAGO TC\b|TARJ\w* (DE )?CREDITO/.test(t) ? 'tarjeta' : /^AMORTIZACION A LINEA/.test(t) ? 'linea'
+        : a && propia(comercio) ? 'propias' : a && /\bAGF\b|FINTUAL|FONDOS? MUTUOS?|CORREDORES? DE BOLSA/.test(t) ? 'inversiones' : '';
+      if (fuera) { res.fuera[fuera] += v[0]; continue; }
+
+      const fecha = `${dia[2] > p[4] ? p[2] : p[5]}-${dia[2]}-${dia[1]}`;
+      let id = `b-${cuenta}-${p[5]}-${nro}-${fecha}-${clave(comercio).replace(/ /g, '')}-${v[0]}`;
+      vistos[id] = (vistos[id] || 0) + 1;
+      if (vistos[id] > 1) id += '-' + vistos[id];
+      res.movs.push({ id, fecha, hora: '', comercio, monto: v[0], moneda: 'CLP', tarjeta: '', fuente: 'cuenta',
+        cuotas: 1, valorCuota: v[0], montoCompra: v[0], lugar: '' });
+    }
+    res.cuadra = bien && final !== null;
+    return res;
+  }
+
   /* ── Juntar correo y estado de cuenta ── */
   const dias = (a, b) => Math.abs(Date.parse(a) - Date.parse(b)) / 864e5;
 
@@ -160,7 +220,7 @@ const Motor = (() => {
     const correos = movs.filter(m => m.fuente === 'correo');
     const estados = movs.filter(m => m.fuente !== 'correo');
     const porMonto = {};
-    estados.forEach((e, i) => new Set([e.monto, e.montoCompra]).forEach(v => {
+    estados.forEach((e, i) => e.fuente === 'estado' && new Set([e.monto, e.montoCompra]).forEach(v => {
       (porMonto[e.moneda + v] = porMonto[e.moneda + v] || []).push(i);
     }));
     const pares = [];
@@ -220,6 +280,8 @@ const Motor = (() => {
       const c = m.ids.map(i => porId[i]).find(Boolean);
       const tienda = recibo[i] ? recibo[i].tienda : '';
       const q = tienda ? clasificarTienda(tienda, reglas) : clasificar(m.comercios, reglas, de);
+      /* Una transferencia a alguien que no se reconoce: al menos se sabe qué es. */
+      if (m.fuente === 'cuenta' && q.origen === 'nada') Object.assign(q, { categoria: 'Transferencias', origen: 'pista' });
       const propio = c && (c.nombre || c.categoria);
       return { ...m, ...q, tienda,
         nombre: (c && c.nombre) || q.nombre, categoria: (c && c.categoria) || q.categoria,
@@ -258,7 +320,7 @@ const Motor = (() => {
     return res;
   }
 
-  return { clave, clasificar, leerEstado, conciliar, armar, porMes, huecos, masMeses, plano };
+  return { clave, clasificar, leerEstado, esCartola, leerCartola, conciliar, armar, porMes, huecos, masMeses, plano };
 })();
 
 if (typeof module !== 'undefined') module.exports = Motor;
