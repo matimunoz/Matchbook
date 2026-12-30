@@ -342,6 +342,21 @@ const Motor = (() => {
           res[m.id] = { regla: r, prestamo: paga, parte: m.monto - paga };
         });
     }
+    /* Regla "PRESTAMOS <nombre>": con esa persona la plata va y vuelve, así que
+       no es gasto ni ingreso. Salvo lo que se le paga por el mismo monto en
+       tres meses o más y nunca vino de vuelta: eso es otra cosa (una cancha). */
+    for (const r of reglas.filter(r => r.clave.startsWith('PRESTAMOS '))) {
+      const suyos = movs.filter(m => (m.fuente === 'cuenta' || m.fuente === 'abono') && !res[m.id] && mismaPersona(m.comercio, r.clave.slice(10)));
+      const vino = new Set(suyos.filter(m => m.fuente === 'abono').map(m => m.monto)), veces = {};
+      suyos.filter(m => m.fuente === 'cuenta').forEach(m => (veces[m.monto] = veces[m.monto] || new Set()).add(m.fecha.slice(0, 7)));
+      const saldo = { recibido: 0, mandado: 0 };
+      suyos.forEach(m => {
+        const c = porId[m.id], fijo = m.fuente === 'cuenta' && !vino.has(m.monto) && veces[m.monto].size >= 3;
+        if (c ? c.nombre || c.categoria : fijo) return;
+        saldo[m.fuente === 'abono' ? 'recibido' : 'mandado'] += m.monto;
+        if (!c) res[m.id] = { regla: r, prestamo: m.monto, parte: 0, saldo };
+      });
+    }
     return res;
   }
 
@@ -359,7 +374,7 @@ const Motor = (() => {
     return juntos.map((m, i) => {
       const c = m.ids.map(i => porId[i]).find(Boolean);
       const tienda = recibo[i] ? recibo[i].tienda : '';
-      const q = comparte[m.id] ? { clave: 'PRESTAMO ' + comparte[m.id].regla.clave, nombre: 'Préstamo a ' + comparte[m.id].regla.nombre, categoria: 'Transferencias', origen: 'prestamo' } : mios[m.id] ? { ...mios[m.id] } : tienda ? clasificarTienda(tienda, reglas) : clasificar(m.comercios, reglas, de);
+      const q = comparte[m.id] ? { clave: 'PRESTAMO ' + comparte[m.id].regla.clave, nombre: (comparte[m.id].saldo ? 'Préstamos con ' : 'Préstamo a ') + comparte[m.id].regla.nombre, saldo: comparte[m.id].saldo, categoria: 'Transferencias', origen: 'prestamo' } : mios[m.id] ? { ...mios[m.id] } : tienda ? clasificarTienda(tienda, reglas) : clasificar(m.comercios, reglas, de);
       /* Una transferencia a alguien que no se reconoce: al menos se sabe qué es. */
       if (m.fuente === 'cuenta' && q.origen === 'nada') Object.assign(q, { categoria: 'Transferencias', origen: 'pista' });
       const propio = c && (c.nombre || c.categoria);
