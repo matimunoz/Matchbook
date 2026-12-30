@@ -547,6 +547,7 @@ function ajustes() {
     <label for="url">URL que termina en /exec</label><input class="campo" id="url" type="url" autocomplete="off" value="${esc(conexion?.url)}" placeholder="https://script.google.com/macros/s/…/exec">
     <label for="clave">Clave</label><input class="campo" id="clave" type="password" autocomplete="off" value="${esc(conexion?.clave)}">
     <p class="det" id="con-msg" role="alert"></p><button class="btn" id="conectar">${conexion ? 'Guardar' : 'Conectar'}</button>
+    ${conexion ? '<button class="btn sec" id="copiar" style="margin-top:8px">Copiar el código de Google</button><textarea class="campo" id="codigo" rows="6" readonly hidden aria-label="Código para pegar en Google" style="margin-top:8px;font:12px ui-monospace,monospace"></textarea>' : ''}
     ${conexion ? '<button class="enlace" id="salir">Desconectar este teléfono</button>' : ''}</section>`;
   const importar = `<section class="card"><h2>Subir estados de cuenta y cartolas</h2>
     <p class="det" style="margin:0">PDF de Banco Edwards o Banco de Chile: el estado de cuenta nacional de la tarjeta y la cartola de la cuenta corriente. Puedes elegir varios. Se leen en tu teléfono y el archivo no se sube a ninguna parte.</p>
@@ -713,7 +714,7 @@ async function importar() {
 
 let codigo = '';
 const bajarCodigo = () => fetch('/gastos/apps-script.gs').then(r => r.ok ? r.text() : '').catch(() => '');
-if (!conexion) bajarCodigo().then(t => { codigo = t; });
+bajarCodigo().then(t => { codigo = t; });
 
 /* ── Eventos ── */
 document.addEventListener('click', async e => {
