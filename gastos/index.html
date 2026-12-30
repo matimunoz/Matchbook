@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <title>Mis gastos</title>
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -21,6 +21,8 @@
     --shadow: 0 6px 32px rgba(42,80,64,.10); --r: 18px;
   }
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  /* Sin zoom con los dedos ni con doble toque: Safari no le hace caso al viewport. */
+  html, body, dialog, button { touch-action: pan-x pan-y; }
   [hidden] { display: none !important; }
   button, input, select, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
@@ -471,6 +473,8 @@ document.addEventListener('change', e => {
   if (e.target.id === 'repartir') { repartir = e.target.checked; guardar('repartir', repartir); recalcular(); }
   if (e.target.id === 'pdfs' && e.target.files.length) { leerPdfs([...e.target.files]); e.target.value = ''; }
 });
+
+document.addEventListener('gesturestart', e => e.preventDefault());
 
 recalcular(); pintar();
 if (conexion && !EJEMPLO) enviar('todo');
