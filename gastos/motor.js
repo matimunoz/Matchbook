@@ -401,6 +401,34 @@ const Motor = (() => {
     return res;
   }
 
+  /* Una cuenta mensual pagada el 1 suele ser la del mes anterior. Si un mes
+     tiene dos pagos de la misma y el de al lado ninguno, se reparten uno y uno.
+     Solo rellena huecos entre el primer y el último pago, y solo en lo que se
+     paga cerca de una vez al mes. */
+  function cadaMes(gastos) {
+    const grupos = {};
+    gastos.forEach(g => {
+      if (!/^(Hogar y cuentas|Suscripciones)$/.test(g.categoria) || g.oculto || g.mes || g.monto <= 0 || g.cuotas > 1) return;
+      (grupos[g.nombre] = grupos[g.nombre] || []).push(g);
+    });
+    for (const l of Object.values(grupos)) {
+      l.sort((a, b) => a.fecha < b.fecha ? -1 : 1);
+      const mes = g => g.mes || g.fecha.slice(0, 7), pri = mes(l[0]), ult = mes(l[l.length - 1]);
+      let largo = 1;
+      for (let m = pri; m < ult; m = masMeses(m, 1)) largo++;
+      if (l.length < 3 || l.length > largo + 1) continue;
+      const de = m => l.filter(g => mes(g) === m), hueco = m => m > pri && m < ult && !de(m).length;
+      for (let m = pri; m <= ult; m = masMeses(m, 1)) {
+        const x = de(m);
+        if (x.length < 2) continue;
+        const a = x[0], z = x[x.length - 1];
+        if (Number(a.fecha.slice(8)) <= 15 && hueco(masMeses(m, -1))) a.mes = masMeses(m, -1);
+        else if (Number(z.fecha.slice(8)) >= 16 && hueco(masMeses(m, 1))) z.mes = masMeses(m, 1);
+      }
+    }
+    return gastos;
+  }
+
   /* Todo junto: lo que muestra la app. "cambios" son correcciones a un solo
      gasto y le ganan a la regla del comercio. */
   function armar(movs, reglas, cambios, recibos = []) {
@@ -415,7 +443,7 @@ const Motor = (() => {
     /* Una devolución es un cambio con el id del abono, que apunta al gasto. */
     const devueltos = {};
     movs.forEach(m => { const c = m.fuente === 'abono' && porId[m.id]; if (c && c.categoria) (devueltos[c.categoria] = devueltos[c.categoria] || []).push(m); });
-    return juntos.map((m, i) => {
+    return cadaMes(juntos.map((m, i) => {
       const c = m.ids.map(i => porId[i]).find(Boolean);
       const tienda = recibo[i] ? recibo[i].tienda : '';
       const q = comparte[m.id] ? { clave: 'PRESTAMO ' + comparte[m.id].regla.clave, nombre: (comparte[m.id].saldo ? 'Préstamos con ' : 'Préstamo a ') + comparte[m.id].regla.nombre, saldo: comparte[m.id].saldo, categoria: 'Transferencias', origen: 'prestamo' } : mios[m.id] ? { ...mios[m.id] } : tienda ? clasificarTienda(tienda, reglas) : clasificar(m.comercios, reglas, de);
@@ -435,7 +463,7 @@ const Motor = (() => {
       const mes = m.fecha.slice(8) >= '25' ? masMeses(m.fecha.slice(0, 7), 1) : '';
       return { ...m, mes, ids: [m.id], comercios: [m.comercio], clave: regla.clave, nombre: 'Parte de ' + regla.nombre, categoria: regla.categoria,
         origen: 'comparte', tienda: '', abonos: [], devuelto: 0, montoTotal: -parte, monto: -parte, idCambio: m.id, oculto: false, revisar: false };
-    })).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+    }))).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
   }
 
   /* Lo que entró a la cuenta. Lo marcado como devolución de un gasto ya está
