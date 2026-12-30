@@ -2,7 +2,7 @@
    MIS GASTOS — backend en Google Apps Script
 
    Lee los correos "Compra con Tarjeta de Crédito" del banco, los anota en
-   una hoja privada y se los entrega a matchbook.cl/gastos/ con una clave.
+   una hoja privada y se los entrega a lafranquiciapan.cl/gastos/ con una clave.
 
    CÓMO MONTARLO (una sola vez)
    1. En script.google.com, con la misma cuenta donde llegan los correos:

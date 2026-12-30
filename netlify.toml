@@ -48,6 +48,18 @@
   force = true
 
 [[redirects]]
+  from = "https://lafranquiciapan.cl/gastos"
+  to = "/gastos/index.html"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "https://lafranquiciapan.cl/gastos/*"
+  to = "/gastos/:splat"
+  status = 200
+  force = true
+
+[[redirects]]
   from = "https://lafranquiciapan.cl/franco/manifest.json"
   to = "/franco/manifest-dominio.json"
   status = 200
