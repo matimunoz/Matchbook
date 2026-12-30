@@ -197,6 +197,14 @@ const Motor = (() => {
     }).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
   }
 
+  /* Tramos de más de 15 días sin ninguna compra del estado de cuenta: casi
+     seguro falta subir un PDF. Las cuotas no sirven de prueba, porque
+     aparecen también en los estados de los meses siguientes. */
+  function huecos(movs) {
+    const f = [...new Set(movs.filter(m => m.fuente === 'estado' && m.cuotas === 1 && m.lugar).map(m => m.fecha))].sort();
+    return f.slice(1).map((b, i) => [f[i], b]).filter(([a, b]) => dias(a, b) > 15);
+  }
+
   const masMeses = (mes, n) => {
     const [a, m] = mes.split('-').map(Number);
     return new Date(Date.UTC(a, m - 1 + n, 1)).toISOString().slice(0, 7);
@@ -219,7 +227,7 @@ const Motor = (() => {
     return res;
   }
 
-  return { clave, clasificar, leerEstado, conciliar, armar, porMes, masMeses, plano };
+  return { clave, clasificar, leerEstado, conciliar, armar, porMes, huecos, masMeses, plano };
 })();
 
 if (typeof module !== 'undefined') module.exports = Motor;

@@ -211,6 +211,8 @@ function pintar() {
   $('#avisos').innerHTML = (error ? `<div class="aviso mal">${esc(error)}</div>` : '')
     + (datos.pendiente ? '<div class="aviso">Todavía se están leyendo tus correos antiguos. Sigue solo, cada una hora.</div>' : '')
     + (datos.sinLeer.length && vista !== 'ajustes' ? `<div class="aviso">Hay ${datos.sinLeer.length} ${datos.sinLeer.length === 1 ? 'correo' : 'correos'} que no se pudo leer. El detalle está en Ajustes.</div>` : '');
+  const h = vista === 'resumen' ? Motor.huecos(datos.movs) : [], f = d => fechaTxt(d, { day: 'numeric', month: 'long' });
+  if (h.length) $('#avisos').innerHTML += `<div class="aviso">Parece que falta subir ${h.length === 1 ? 'un estado de cuenta' : h.length + ' estados de cuenta'}: no hay compras ${h.map(([a, b]) => `entre el ${f(a)} y el ${f(b)}`).join(', ni ')}. Esos meses se ven más bajos de lo que fueron.<button class="btn" data-vista="ajustes">Subir lo que falta</button></div>`;
   $('#vista').innerHTML = !datos.movs.length && vista !== 'ajustes' ? bienvenida() : { resumen, gastos: listado, revisar, ajustes }[vista]();
 }
 
@@ -228,7 +230,9 @@ function resumen() {
   /* El mes en curso se compara con el anterior a la misma altura. */
   const base = suma(enCurso ? previo.filter(x => x.g.fecha.slice(8) <= hoy().slice(8)) : previo);
   const dif = total - base;
-  const comp = !base ? '' : `<p>${dif === 0 ? 'Igual que' : pesos(Math.abs(dif)) + (dif > 0 ? ' más que' : ' menos que')} ${enCurso ? 'a esta altura de' : 'en'} ${fechaTxt(Motor.masMeses(mes, -1) + '-01', { month: 'long' })}</p>`;
+  /* Comparar con un mes al que le falta un PDF engaña. */
+  const roto = Motor.huecos(datos.movs).some(([a, b]) => a.slice(0, 7) <= mes && b.slice(0, 7) >= Motor.masMeses(mes, -1));
+  const comp = !base || roto ? '' : `<p>${dif === 0 ? 'Igual que' : pesos(Math.abs(dif)) + (dif > 0 ? ' más que' : ' menos que')} ${enCurso ? 'a esta altura de' : 'en'} ${fechaTxt(Motor.masMeses(mes, -1) + '-01', { month: 'long' })}</p>`;
 
   const ult = [-5, -4, -3, -2, -1, 0].map(i => Motor.masMeses(mes > hoy().slice(0, 7) ? mes : hoy().slice(0, 7), i));
   const tira = ult.includes(mes) ? ult : [-5, -4, -3, -2, -1, 0].map(i => Motor.masMeses(mes, i));
