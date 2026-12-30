@@ -362,7 +362,7 @@ function cierre() {
       <button class="btn" data-monto="TOPE ${esc(foco.c)}">${tope(foco.c) ? 'Cambiar el tope' : 'Ponerle un tope'}</button></section>`);
 }
 
-const saldoTxt = ({ saldo: s }) => { const d = s.recibido - s.mandado; return `Te ha mandado ${pesos(s.recibido)} y tú ${pesos(s.mandado)}. ${!d ? 'Están a mano.' : d > 0 ? `Le debes ${pesos(d)}.` : `Te debe ${pesos(-d)}.`}`; };
+const saldoTxt = ({ saldo: s }) => { const d = s.recibido - s.mandado; if (s.desde && !s.recibido && !s.mandado) return `Están a mano desde el ${fechaTxt(s.desde, { day: 'numeric', month: 'long' })}.`; return `${s.desde ? `Desde el ${fechaTxt(s.desde, { day: 'numeric', month: 'long' })}: ` : ''}Te ha mandado ${pesos(s.recibido)} y tú ${pesos(s.mandado)}. ${!d ? 'Están a mano.' : d > 0 ? `Le debes ${pesos(d)}.` : `Te debe ${pesos(-d)}.`}`; };
 const entro = m => entradas.filter(e => e.fecha.startsWith(m) && !e.devolucion && !e.oculto && !e.comparte).reduce((s, e) => s + e.monto, 0);
 /* Solo en los meses con cartola: sin ella no se sabe qué entró. */
 function entroYSalio(gastado) {
@@ -387,7 +387,8 @@ function abrirEntrada(e) {
   $('#hoja').innerHTML = `<div class="d-cab"><div><h2 style="margin-bottom:4px">${pesos(e.monto)}</h2><p>${fechaTxt(e.fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><p>En el banco: ${esc(e.comercio)}</p></div>
       <button class="redondo" data-cerrar aria-label="Cerrar">✕</button></div>
     <p class="det" ${e.comparte ? 'hidden' : ''}>Si te devolvieron una parte de algo que pagaste, abre ese gasto y toca "Me devolvieron una parte". Si no, dime qué es:</p>
-    ${e.comparte?.saldo ? `<p class="det">No cuenta como ingreso porque con ${esc(e.comparte.regla.nombre)} se prestan plata.</p><p class="det"><b>${saldoTxt(e.comparte)}</b><br>Según tus cartolas y sin contar lo que marcaste como gasto.</p>
+    ${e.comparte?.saldo ? `<p class="det">No cuenta como ingreso porque con ${esc(e.comparte.regla.nombre)} se prestan plata.</p><p class="det"><b>${saldoTxt(e.comparte)}</b><br>Según tus cartolas y sin contar lo que marcaste como gasto. Lo pagado en efectivo o desde otra cuenta no se ve.</p>
+      ${e.comparte.saldo.recibido !== e.comparte.saldo.mandado ? `<button class="btn" data-mano="${esc(e.comparte.regla.clave.slice(10))}">Hoy estamos a mano</button>` : ''}
       <button class="btn sec" data-comparte="${esc(e.comparte.regla.clave)}" data-quitar>Ya no son préstamos con ${esc(e.comparte.regla.nombre)}</button>`
       : e.comparte ? `<p class="det"><b>${e.comparte.parte ? `${pesos(e.comparte.parte)} se descuentan de ${esc(e.comparte.regla.categoria)}${e.fecha.slice(8) >= '25' ? ` en ${nombreMes(Motor.masMeses(e.fecha.slice(0, 7), 1))}, porque pagó desde el 25` : ''}.` : ''}${e.comparte.prestamo ? ` ${pesos(e.comparte.prestamo)} devuelven lo que le prestaste.` : ''}</b></p>
       <button class="btn" data-contar="${esc(e.id)}">Todo esto es préstamo, nada del depa</button>
@@ -739,6 +740,7 @@ document.addEventListener('click', async e => {
   else if ('cierre' in d) { entrar(() => {}); vista = 'cierre'; pintar(); }
   else if ('ingresos' in d) { entrar(() => {}); vista = 'ingresos'; pintar(); }
   else if (d.entrada) abrirEntrada(entradas.find(x => x.id === d.entrada));
+  else if (d.mano) { $('#hoja').close(); ponerRegla({ clave: 'A MANO ' + d.mano, nombre: hoy(), categoria: 'ajuste' }); }
   else if (d.comparte) {
     const n = d.comparte.replace(/^\S+ /, '').split(' ')[0];
     $('#hoja').close(); ponerRegla({ clave: d.comparte, nombre: 'quitar' in d ? '' : n[0] + n.slice(1).toLowerCase(), categoria: 'quitar' in d ? '' : d.comparte.startsWith('PRESTAMOS') ? 'Transferencias' : 'Hogar y cuentas' });

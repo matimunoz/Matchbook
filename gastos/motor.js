@@ -367,11 +367,13 @@ const Motor = (() => {
       const suyos = movs.filter(m => (m.fuente === 'cuenta' || m.fuente === 'abono') && !res[m.id] && mismaPersona(m.comercio, r.clave.slice(10)));
       const vino = new Set(suyos.filter(m => m.fuente === 'abono').map(m => m.monto)), veces = {};
       suyos.filter(m => m.fuente === 'cuenta').forEach(m => (veces[m.monto] = veces[m.monto] || new Set()).add(m.fecha.slice(0, 7)));
-      const saldo = { recibido: 0, mandado: 0 };
+      /* "A MANO <nombre>" guarda el día en que quedaron en cero: el saldo parte de ahí. */
+      const cero = (reglas.find(x => x.clave === 'A MANO ' + r.clave.slice(10)) || {}).nombre || '';
+      const saldo = { recibido: 0, mandado: 0, desde: cero };
       suyos.forEach(m => {
         const c = porId[m.id], fijo = m.fuente === 'cuenta' && !vino.has(m.monto) && veces[m.monto].size >= 3;
         if (c ? c.nombre || c.categoria : fijo) return;
-        saldo[m.fuente === 'abono' ? 'recibido' : 'mandado'] += m.monto;
+        if (m.fecha > cero) saldo[m.fuente === 'abono' ? 'recibido' : 'mandado'] += m.monto;
         if (!c) res[m.id] = { regla: r, prestamo: m.monto, parte: 0, saldo };
       });
     }
