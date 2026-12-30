@@ -55,7 +55,19 @@ function instalar() {
   ScriptApp.newTrigger('revisarCorreos').timeBased().everyHours(1).create();
   console.log('Tu clave para la app:\n\n' + p.getProperty('CLAVE') +
     '\n\nTu hoja: https://docs.google.com/spreadsheets/d/' + p.getProperty('HOJA_ID'));
+  BUSQUEDAS.forEach(revision_);
   revisarCorreos();
+  console.log('Listo. En la hoja hay ' + leer_('Movimientos').filter(m => m.fuente === 'correo').length + ' compras leídas del correo, ' +
+    leer_('Recibos').length + ' cobros con recibo de Uber Eats y ' + leer_('Sin leer').length + ' correos sin entender.');
+}
+
+/* Cuenta en el registro qué ve en este Gmail, para saber dónde está el problema. */
+function revision_(b) {
+  const ms = GmailApp.getMessagesForThreads(GmailApp.search(b.q, 0, 5)).reduce((t, x) => t.concat(x), []);
+  if (!ms.length) return console.log('Búsqueda "' + b.q + '": no hay ningún correo en esta cuenta de Gmail. ¿Es la cuenta donde te llegan?');
+  const u = ms[ms.length - 1], r = b.leer(u);
+  console.log('Búsqueda "' + b.q + '": encontré correos. Ejemplo de ' + u.getFrom() + ', asunto "' + u.getSubject() + '": ' +
+    (!r ? 'descartado' : r.hoja === 'Sin leer' ? 'no lo entendí' : 'leído bien') + '.');
 }
 
 /* ── Hoja ── */
@@ -118,7 +130,7 @@ function conCandado_(f) {
 
 /* ── Correos ── */
 function leerCompra_(texto) {
-  const t = String(texto).replace(/\s+/g, ' ');
+  const t = String(texto).normalize('NFC').replace(/[\s\u00a0\u200b-\u200d\ufeff]+/g, ' ');
   const m = t.match(/compra por (US\$|USD|\$) ?([\d.,]+) con .{0,60}?\*+ ?(\d{4}) en (.+?) el (\d{2})\/(\d{2})\/(\d{4})(?: (\d{2}:\d{2}))?/i);
   if (!m) return null;
   const dolar = m[1] !== '$';
@@ -168,8 +180,11 @@ const viene_ = (msg, dominios) => {
    { hoja, filas }, o null si el correo no es de los que interesan. */
 const BUSQUEDAS = [
   { pre: '', q: 'subject:(compra con tarjeta de credito)', leer: msg => {
-    if (!ASUNTO.test(msg.getSubject())) return null;
-    const c = viene_(msg, REMITENTES) ? leerCompra_(msg.getPlainBody()) : null;
+    /* Si lo manda el banco se intenta leer sin mirar el asunto, y lo que no se
+       entienda queda anotado: nada se descarta en silencio. */
+    const banco = viene_(msg, REMITENTES);
+    if (!banco && !ASUNTO.test(String(msg.getSubject()).normalize('NFC'))) return null;
+    const c = banco ? leerCompra_(msg.getPlainBody()) || leerCompra_(sinHtml_(msg.getBody())) : null;
     if (!c) return raro_(msg);
     return { hoja: 'Movimientos', filas: [Object.assign(c, { id: 'c-' + msg.getId(), creado: new Date().toISOString() })] };
   } },
