@@ -59,6 +59,13 @@
   status = 200
   force = true
 
+# Mis gastos vive solo en lafranquiciapan.cl: en cualquier otro dominio no existe.
+[[redirects]]
+  from = "/gastos/*"
+  to = "/no-existe"
+  status = 404
+  force = true
+
 [[redirects]]
   from = "https://lafranquiciapan.cl/franco/manifest.json"
   to = "/franco/manifest-dominio.json"
