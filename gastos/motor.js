@@ -234,6 +234,7 @@ const Motor = (() => {
 
   /* Cada correo se une a lo más con una línea del estado, y al revés: dos
      compras iguales el mismo día siguen siendo dos. */
+  const marca = m => { const t = plano(m.comercio), x = /\b(UBER|DIDI|CABIFY)/.exec(t); return !x ? '' : x[1] + (/UBER ?EATS|DIDI ?FOOD/.test(t) ? ' EATS' : ''); };
   function conciliar(movs) {
     const correos = movs.filter(m => m.fuente === 'correo');
     const estados = movs.filter(m => m.fuente !== 'correo');
@@ -246,7 +247,7 @@ const Motor = (() => {
       const e = estados[j], d = dias(c.fecha, e.fecha);
       /* La misma tarjeta puede cambiar de número: con otro se pide el mismo día o el siguiente. */
       const otra = c.tarjeta && e.tarjeta && c.tarjeta !== e.tarjeta;
-      if (d <= (otra ? 1 : 3) && parecidos(c.comercio, e.comercio)) pares.push([d + (otra ? 10 : 0), i, j]);
+      if (d <= (otra ? 1 : 3) && (marca(c) ? marca(c) === marca(e) : parecidos(c.comercio, e.comercio))) pares.push([d + (otra ? 10 : 0), i, j]);
     }));
     pares.sort((a, b) => a[0] - b[0] || a[1] - b[1] || a[2] - b[2]);
     const deCorreo = {}, deEstado = {};
@@ -260,13 +261,33 @@ const Motor = (() => {
     estados.forEach(e => e.fuente === 'estado' && !(e.cuotas > 1) && (cobrado[e.tarjeta] = cobrado[e.tarjeta] || new Set()).add(e.fecha));
     const hay = (c, desde, hasta) => [...(cobrado[c.tarjeta] || [])].some(f => {
       const d = (Date.parse(f) - Date.parse(c.fecha)) / 86400000; return d >= desde && d <= hasta; });
-    /* En los días sin estado se cuenta una vez el aviso repetido: mismo lugar y
-       monto en el día si es un viaje o delivery, o en diez minutos si no. */
+    const cubierto = c => c.moneda === 'CLP' && hay(c, -7, 0) && hay(c, 2, 9);
+    /* En los días sin estado se cuenta una vez el aviso repetido: mismo monto
+       en el día si es viaje o delivery (llegan con varios nombres), o mismo
+       lugar y monto en diez minutos si no. */
     const cuando = c => Date.parse(c.fecha + 'T' + (/^\d\d:\d\d/.test(c.hora) ? c.hora.slice(0, 5) : '12:00') + 'Z') / 60000;
-    const igual = (a, b) => a.moneda === b.moneda && a.monto === b.monto && a.tarjeta === b.tarjeta && clave(a.comercio) === clave(b.comercio)
-      && (/UBER|DIDI|CABIFY/.test(plano(a.comercio)) ? a.fecha === b.fecha : a.hora && b.hora && Math.abs(cuando(a) - cuando(b)) <= 10);
-    const sinCobro = (c, i) => (c.moneda === 'CLP' && hay(c, -7, 0) && hay(c, 2, 9))
-      || correos.some((o, k) => k !== i && (deCorreo[k] !== undefined || k < i) && igual(c, o));
+    const igual = (a, b) => a.moneda === b.moneda && a.monto === b.monto && a.tarjeta === b.tarjeta
+      && (marca(a) ? marca(a) === marca(b) && Math.abs(cuando(a) - cuando(b)) <= 720
+        : a.hora && b.hora && Math.abs(cuando(a) - cuando(b)) <= 10 && clave(a.comercio) === clave(b.comercio));
+    const unido = i => deCorreo[i] !== undefined, porIgual = {};
+    correos.forEach((c, i) => (porIgual[c.monto] = porIgual[c.monto] || []).push(i));
+    const repetido = (c, i) => porIgual[c.monto].some(k => k !== i && (unido(k) || k < i) && igual(c, correos[k]));
+    /* Pedir, cancelar y volver a pedir deja varias reservas seguidas de montos
+       distintos, y se cobra una. Cuánto es "seguidas", y si vale la primera o la
+       última, se aprende de los meses con estado: lo que más veces acierta. */
+    const viajes = correos.map((c, i) => i).filter(i => correos[i].moneda === 'CLP' && correos[i].hora && /^(UBER|DIDI|CABIFY)$/.test(marca(correos[i])) && (unido(i) || !repetido(correos[i], i)))
+      .sort((a, b) => cuando(correos[a]) - cuando(correos[b]));
+    const sobran = (T, ultima) => new Set(viajes.filter((i, n) => {
+      const o = viajes[ultima ? n + 1 : n - 1];
+      return T && o !== undefined && Math.abs(cuando(correos[o]) - cuando(correos[i])) <= T;
+    }));
+    const sabidos = viajes.filter(i => cubierto(correos[i]));
+    let mejor = sobran(0), puntos = -1;
+    if (sabidos.length >= 20) for (const T of [0, 3, 5, 10, 15, 20, 30, 45, 60]) for (const u of [true, false]) {
+      const x = sobran(T, u), n = sabidos.filter(i => x.has(i) !== unido(i)).length;
+      if (n > puntos) { puntos = n; mejor = x; }
+    }
+    const sinCobro = (c, i) => cubierto(c) || repetido(c, i) || mejor.has(i);
 
     return estados.map((e, j) => {
       const c = deEstado[j] === undefined ? null : correos[deEstado[j]];
