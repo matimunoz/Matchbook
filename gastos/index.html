@@ -198,7 +198,9 @@ async function subirLocal(con) {
 const grupos = () => {
   const g = {};
   gastos.filter(x => x.revisar && !x.oculto).forEach(x => (g[x.clave] = g[x.clave] || []).push(x));
-  return Object.values(g).sort((a, b) => b.length - a.length || b[0].monto - a[0].monto);
+  /* De mayor a menor gasto. El dólar va a un valor aproximado, solo para ordenar. */
+  const peso = xs => xs.reduce((s, x) => s + x.monto * (x.moneda === 'USD' ? 950 : 1), 0);
+  return Object.values(g).sort((a, b) => peso(b) - peso(a));
 };
 
 function pintar() {
