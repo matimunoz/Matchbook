@@ -250,11 +250,27 @@ const Motor = (() => {
     const deCorreo = {}, deEstado = {};
     for (const [, i, j] of pares) if (deCorreo[i] === undefined && deEstado[j] === undefined) { deCorreo[i] = j; deEstado[j] = i; }
 
+    /* El banco avisa cada autorización, aunque después la anule: Uber y DiDi
+       reservan un monto y cobran otro. Los cobros llegan al estado a lo más un
+       día tarde, así que en los días que ya cubre un estado (hay cobros de esa
+       tarjeta poco antes y poco después) un aviso sin su línea no se cobró. */
+    const cobrado = {};
+    estados.forEach(e => e.fuente === 'estado' && !(e.cuotas > 1) && (cobrado[e.tarjeta] = cobrado[e.tarjeta] || new Set()).add(e.fecha));
+    const hay = (c, desde, hasta) => [...(cobrado[c.tarjeta] || [])].some(f => {
+      const d = (Date.parse(f) - Date.parse(c.fecha)) / 86400000; return d >= desde && d <= hasta; });
+    /* En los días sin estado se cuenta una vez el aviso repetido: mismo lugar y
+       monto en el día si es un viaje o delivery, o en diez minutos si no. */
+    const cuando = c => Date.parse(c.fecha + 'T' + (/^\d\d:\d\d/.test(c.hora) ? c.hora.slice(0, 5) : '12:00') + 'Z') / 60000;
+    const igual = (a, b) => a.moneda === b.moneda && a.monto === b.monto && a.tarjeta === b.tarjeta && clave(a.comercio) === clave(b.comercio)
+      && (/UBER|DIDI|CABIFY/.test(plano(a.comercio)) ? a.fecha === b.fecha : a.hora && b.hora && Math.abs(cuando(a) - cuando(b)) <= 10);
+    const sinCobro = (c, i) => (c.moneda === 'CLP' && hay(c, -7, 0) && hay(c, 2, 9))
+      || correos.some((o, k) => k !== i && (deCorreo[k] !== undefined || k < i) && igual(c, o));
+
     return estados.map((e, j) => {
       const c = deEstado[j] === undefined ? null : correos[deEstado[j]];
       return c ? { ...e, fecha: c.fecha, hora: c.hora, ids: [e.id, c.id], comercios: [e.comercio, c.comercio] }
                : { ...e, ids: [e.id], comercios: [e.comercio] };
-    }).concat(correos.filter((_, i) => deCorreo[i] === undefined)
+    }).concat(correos.filter((c, i) => deCorreo[i] === undefined && !sinCobro(c, i))
       .map(c => ({ ...c, ids: [c.id], comercios: [c.comercio] })));
   }
 
