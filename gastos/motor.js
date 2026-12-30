@@ -163,9 +163,22 @@ const Motor = (() => {
     const i = filas.findIndex(f => /^SR\(A\)/.test(f[0][2]));
     const nombre = i < 0 ? null : filas.slice(i + 1).find(f => Math.abs(f[0][0] - filas[i][0][0]) < 5);
     const titular = nombre ? plano(nombre[0][2]).split(/\s+/) : [];
-    const propia = n => { const t = plano(n).split(/\s+/); return t.length > 1 && t.every(x => titular.includes(x)); };
+    /* El banco corta el nombre ("JUAN PEREZ S") y cambia las letras con tilde por "?". */
+    const propia = n => {
+      const t = plano(n).split(/\s+/).map(x => new RegExp('^' + x.replace(/[^A-Z?]/g, '').replace(/\?/g, '.')));
+      return t.filter(x => x.source.length > 4).length > 1 && t.every(x => titular.some(y => x.test(y)));
+    };
 
+    const INVERSION = /\bAGF\b|FINTUAL|FONDOS? MUTUOS?|CORREDORES? DE BOLSA/;
     const vistos = {};
+    const guardar = (fuente, letra, dia, comercio, monto) => {
+      const fecha = `${dia[2] > p[4] ? p[2] : p[5]}-${dia[2]}-${dia[1]}`;
+      let id = `${letra}-${cuenta}-${p[5]}-${nro}-${fecha}-${clave(comercio).replace(/ /g, '')}-${monto}`;
+      vistos[id] = (vistos[id] || 0) + 1;
+      if (vistos[id] > 1) id += '-' + vistos[id];
+      res.movs.push({ id, fecha, hora: '', comercio, monto, moneda: 'CLP', tarjeta: '', fuente,
+        cuotas: 1, valorCuota: monto, montoCompra: monto, lugar: '' });
+    };
     let col = null, saldo = null, final = null, bien = true;
     for (const f of filas) {
       const cab = re => f.find(c => re.test(c[2]));
@@ -185,21 +198,24 @@ const Motor = (() => {
       if (v[2] !== null && v[2] !== saldo) bien = false;
       if (/^SALDO FINAL/.test(desc)) { final = v[2]; continue; }
       if (v[0] === null && v[1] === null) bien = false;
+      if (v[1]) {
+        /* Lo que entra: sueldo, pagos y transferencias. No es ingreso retirar
+           una inversión, usar la línea de crédito ni mover plata propia. */
+        const de = desc.replace(/^(TRASPASO DE|PAGO):\s*/, ''), q = plano(de);
+        if (/LINEA DE CREDI|^INVERSIONES \d/.test(q) || INVERSION.test(q) || propia(de)) continue;
+        guardar('abono', 'a', dia, de, v[1]);
+        continue;
+      }
       if (!v[0]) continue;
 
       const a = desc.match(/^TRASPASO A:\s*(.+)$/), comercio = desc.replace(/^(TRASPASO A|PAGO):\s*/, ''), t = plano(desc);
       const fuera = /PAGO TC\b|TARJ\w* (DE )?CREDITO/.test(t) ? 'tarjeta' : /^AMORTIZACION A LINEA/.test(t) ? 'linea'
-        : a && /\bAGF\b|FINTUAL|FONDOS? MUTUOS?|CORREDORES? DE BOLSA/.test(t) ? 'inversiones' : '';
+        : a && INVERSION.test(t) ? 'inversiones' : '';
       if (fuera) { res.fuera[fuera] += v[0]; continue; }
 
       const mia = !!a && propia(comercio);
       if (mia) res.propias += v[0];
-      const fecha = `${dia[2] > p[4] ? p[2] : p[5]}-${dia[2]}-${dia[1]}`;
-      let id = `b-${cuenta}-${p[5]}-${nro}-${fecha}-${clave(comercio).replace(/ /g, '')}-${v[0]}`;
-      vistos[id] = (vistos[id] || 0) + 1;
-      if (vistos[id] > 1) id += '-' + vistos[id];
-      res.movs.push({ id, fecha, hora: '', comercio, monto: v[0], moneda: 'CLP', tarjeta: '', fuente: mia ? 'propia' : 'cuenta',
-        cuotas: 1, valorCuota: v[0], montoCompra: v[0], lugar: '' });
+      guardar(mia ? 'propia' : 'cuenta', 'b', dia, comercio, v[0]);
     }
     res.cuadra = bien && final !== null;
     return res;
@@ -302,9 +318,12 @@ const Motor = (() => {
      gasto y le ganan a la regla del comercio. */
   function armar(movs, reglas, cambios, recibos = []) {
     const porId = Object.fromEntries(cambios.map(c => [c.id, c]));
-    const vivos = movs.filter(m => !(m.fuente === 'estado' && esPago(m.comercio)));
+    const vivos = movs.filter(m => m.fuente !== 'abono' && !(m.fuente === 'estado' && esPago(m.comercio)));
     const de = familias(vivos.filter(m => m.fuente !== 'propia').map(m => clave(m.comercio)));
     const juntos = conciliar(vivos), recibo = conRecibo(juntos, recibos), mios = traspasos(vivos, reglas);
+    /* Una devolución es un cambio con el id del abono, que apunta al gasto. */
+    const devueltos = {};
+    movs.forEach(m => { const c = m.fuente === 'abono' && porId[m.id]; if (c && c.categoria) (devueltos[c.categoria] = devueltos[c.categoria] || []).push(m); });
     return juntos.map((m, i) => {
       const c = m.ids.map(i => porId[i]).find(Boolean);
       const tienda = recibo[i] ? recibo[i].tienda : '';
@@ -312,11 +331,26 @@ const Motor = (() => {
       /* Una transferencia a alguien que no se reconoce: al menos se sabe qué es. */
       if (m.fuente === 'cuenta' && q.origen === 'nada') Object.assign(q, { categoria: 'Transferencias', origen: 'pista' });
       const propio = c && (c.nombre || c.categoria);
-      return { ...m, ...q, tienda,
+      const abonos = m.ids.flatMap(id => devueltos[id] || []);
+      const devuelto = Math.min(m.monto, abonos.reduce((s, a) => s + a.monto, 0));
+      return { ...m, ...q, tienda, abonos, devuelto, montoTotal: m.monto, monto: m.monto - devuelto,
         nombre: (c && c.nombre) || q.nombre, categoria: (c && c.categoria) || q.categoria,
         origen: propio ? 'cambio' : q.origen, idCambio: c ? c.id : m.id, oculto: c ? !!c.oculto : q.origen === 'propia',
         revisar: !propio && (q.origen === 'nada' || q.origen === 'pista') };
     }).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+  }
+
+  /* Lo que entró a la cuenta. Lo marcado como devolución de un gasto ya está
+     descontado de ese gasto, así que no se cuenta otra vez como ingreso. */
+  const esSueldo = c => /SUELDO|REMUNERACION/.test(plano(c));
+  function ingresos(movs, cambios) {
+    const porId = Object.fromEntries(cambios.map(c => [c.id, c]));
+    return movs.filter(m => m.fuente === 'abono').map(m => {
+      const c = porId[m.id], p = plano(m.comercio), n = (p.match(/^PROVEEDORES (\d+)/) || [])[1];
+      const tipo = esSueldo(p) ? 'Sueldo' : n || /^(DEV IMPUESTO|DEVOLUCION)/.test(p) ? 'Otros pagos' : 'Transferencias recibidas';
+      return { ...m, tipo, devolucion: !!(c && c.categoria), oculto: !!(c && c.oculto),
+        nombre: tipo === 'Sueldo' ? 'Sueldo' : n ? 'Pago de empresa ' + n.replace(/^0+/, '') : /^DEV IMPUESTO/.test(p) ? 'Devolución de impuestos' : bonito(p) };
+    }).sort((a, b) => b.fecha.localeCompare(a.fecha));
   }
 
   /* Tramos de más de 15 días sin ninguna compra del estado de cuenta: casi
@@ -349,7 +383,7 @@ const Motor = (() => {
     return res;
   }
 
-  return { clave, clasificar, leerEstado, esCartola, leerCartola, conciliar, armar, porMes, huecos, masMeses, plano };
+  return { clave, clasificar, leerEstado, esCartola, leerCartola, esSueldo, ingresos, conciliar, armar, porMes, huecos, masMeses, plano };
 })();
 
 if (typeof module !== 'undefined') module.exports = Motor;
