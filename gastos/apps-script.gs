@@ -80,12 +80,12 @@ const fila_ = (nombre, o) => HOJAS[nombre].map(c => NUMEROS.indexOf(c) >= 0
   ? Number(o[c]) || 0
   : (o[c] === undefined || o[c] === null || o[c] === '' ? '' : "'" + String(o[c]).slice(0, 500)));
 
-/* Agrega solo lo que no está, por id: repetir un envío no duplica. */
+/* Agrega solo lo que no está, según la primera columna: repetir no duplica. */
 function agregar_(nombre, objetos) {
   return conCandado_(() => {
-    const hay = {};
-    leer_(nombre).forEach(o => hay[o.id] = true);
-    const nuevos = objetos.filter(o => o.id && !hay[o.id] && (hay[o.id] = true));
+    const hay = {}, k = HOJAS[nombre][0];
+    leer_(nombre).forEach(o => hay[o[k]] = true);
+    const nuevos = objetos.filter(o => o[k] && !hay[o[k]] && (hay[o[k]] = true));
     if (nuevos.length) {
       const h = hoja_(nombre);
       h.getRange(h.getLastRow() + 1, 1, nuevos.length, HOJAS[nombre].length)
@@ -194,7 +194,10 @@ function doPost(e) {
 
     if (d.accion === 'revisar') revisarCorreos(null, 20000);
     if (d.accion === 'importar') {
-      agregar_('Movimientos', d.movs.map(m => Object.assign({}, m, { creado: new Date().toISOString() })));
+      const ahora = new Date().toISOString();
+      agregar_('Movimientos', d.movs.map(m => Object.assign({}, m, { creado: ahora })));
+      agregar_('Reglas', (d.reglas || []).map(r => Object.assign({}, r, { cambiado: ahora })));
+      agregar_('Cambios', (d.cambios || []).map(c => Object.assign({}, c, { cambiado: ahora })));
     }
     if (d.accion === 'regla') {
       guardar_('Reglas', d.regla.clave, d.regla.nombre && Object.assign({}, d.regla, { cambiado: new Date().toISOString() }));

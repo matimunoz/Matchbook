@@ -178,11 +178,21 @@ async function cambiarLocal(tabla, llave, valor, accion, extra) {
   const antes = datos;
   datos = { ...datos, [tabla]: datos[tabla].filter(x => x[llave] !== valor[llave]).concat(valor.nombre || valor.categoria || valor.oculto ? [valor] : []) };
   recalcular(); pintar();
-  if (EJEMPLO) return;
+  if (!conexion || EJEMPLO) return guardar('datos', datos);
   if (!await enviar(accion, extra)) { datos = antes; recalcular(); pintar(); }
 }
 const ponerRegla = r => cambiarLocal('reglas', 'clave', r, 'regla', { regla: r });
 const ponerCambio = c => cambiarLocal('cambios', 'id', c, 'cambio', { cambio: c });
+
+/* Sin conexión con Google la app funciona igual, guardando en el teléfono.
+   Al conectar, sube lo que haya acá y lo de la hoja le gana a lo repetido. */
+async function subirLocal(con) {
+  let d = await pedir('todo', {}, con);
+  const faltan = (t, k) => { const hay = new Set(d[t].map(x => x[k])); return datos[t].filter(x => !hay.has(x[k])); };
+  const extra = { movs: faltan('movs', 'id'), reglas: faltan('reglas', 'clave'), cambios: faltan('cambios', 'id') };
+  if (extra.movs.length || extra.reglas.length || extra.cambios.length) d = await pedir('importar', extra, con);
+  return d;
+}
 
 /* ── Pantallas ── */
 const grupos = () => {
@@ -196,17 +206,17 @@ function pintar() {
   $('#tabs').innerHTML = [['resumen', '📊', 'Resumen'], ['gastos', '🧾', 'Gastos'], ['revisar', '✏️', 'Por revisar'], ['ajustes', '⚙️', 'Ajustes']]
     .map(([id, e, t]) => `<button data-vista="${id}" class="${vista === id ? 'activa' : ''}" ${vista === id ? 'aria-current="page"' : ''}><span aria-hidden="true">${e}</span>${t}${id === 'revisar' && n ? `<em>${n}</em>` : ''}</button>`).join('');
   $('#actualizar').disabled = EJEMPLO || !conexion;
-  $('#estado').textContent = EJEMPLO ? 'Datos de ejemplo' : !conexion ? 'Sin conectar'
+  $('#estado').textContent = EJEMPLO ? 'Datos de ejemplo' : !conexion ? (datos.movs.length ? 'Guardado solo en este teléfono' : 'Sin gastos todavía')
     : datos.revisado ? 'Correos revisados ' + new Date(datos.revisado).toLocaleString('es-CL', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', hour12: false }) : 'Conectada';
   $('#avisos').innerHTML = (error ? `<div class="aviso mal">${esc(error)}</div>` : '')
     + (datos.pendiente ? '<div class="aviso">Todavía se están leyendo tus correos antiguos. Sigue solo, cada una hora.</div>' : '')
     + (datos.sinLeer.length && vista !== 'ajustes' ? `<div class="aviso">Hay ${datos.sinLeer.length} ${datos.sinLeer.length === 1 ? 'correo' : 'correos'} que no se pudo leer. El detalle está en Ajustes.</div>` : '');
-  $('#vista').innerHTML = !conexion && !EJEMPLO && vista !== 'ajustes' ? bienvenida() : { resumen, gastos: listado, revisar, ajustes }[vista]();
+  $('#vista').innerHTML = !datos.movs.length && vista !== 'ajustes' ? bienvenida() : { resumen, gastos: listado, revisar, ajustes }[vista]();
 }
 
-const bienvenida = () => `<div class="card"><h2>Falta conectarla con tu Google</h2>
-  <p class="intro" style="margin:0">Tus gastos se guardan en una hoja privada de tu cuenta. En Ajustes están los pasos.</p>
-  <button class="btn" data-vista="ajustes">Conectar</button>
+const bienvenida = () => `<div class="card"><h2>Parte con tus estados de cuenta</h2>
+  <p class="intro" style="margin:0">Elige los PDF del banco y verás tus gastos ordenados. Después puedes conectar tu Google para que los nuevos entren solos desde el correo.</p>
+  <button class="btn" data-vista="ajustes">Subir estados de cuenta</button>
   <a class="btn sec" style="text-align:center;text-decoration:none" href="?ejemplo">Ver con datos de ejemplo</a></div>`;
 
 const navMes = () => `<div class="nav-mes"><button class="redondo" data-mes="${Motor.masMeses(mes, -1)}" aria-label="Mes anterior">‹</button>
@@ -273,7 +283,7 @@ function revisar() {
 
 function ajustes() {
   const conectar = `<section class="card"><h2>${conexion ? 'Conexión' : 'Conectar con tu Google'}</h2>
-    ${conexion ? '' : `<ol><li>En el computador, abre <b>script.google.com</b> con la cuenta donde llegan los correos del banco y crea un proyecto nuevo.</li>
+    ${conexion ? '' : `<p class="intro" style="margin:0 0 12px">Así los gastos nuevos entran solos desde tu correo y todo queda respaldado en una hoja tuya. Lo que ya subiste aquí pasa a esa hoja.</p><ol><li>En el computador, abre <b>script.google.com</b> con la cuenta donde llegan los correos del banco y crea un proyecto nuevo.</li>
       <li>Borra lo que haya y pega el código. <button class="btn sec" id="copiar" style="margin-top:8px">Copiar el código</button></li>
       <li>Elige la función <b>instalar</b> y aprieta Ejecutar. Acepta los permisos. Tu clave aparece abajo, en el registro.</li>
       <li>Implementar → Nueva implementación → Aplicación web. Ejecutar como: <b>Yo</b>. Quién accede: <b>Cualquier persona</b>.</li>
@@ -292,7 +302,7 @@ function ajustes() {
   const raros = !datos.sinLeer.length ? '' : `<section class="card"><h2>Correos que no se pudo leer</h2>${datos.sinLeer.slice(-20).reverse().map(r =>
     `<p class="det"><b>${esc(r.fecha)} · ${esc(r.asunto)}</b><br>${esc(r.remitente)}<br>${esc(r.texto)}</p>`).join('')}</section>`;
   return (EJEMPLO ? '<a class="btn sec" style="text-align:center;text-decoration:none;margin:0 0 14px" href="/gastos/">Salir del ejemplo</a>' : '')
-    + (conexion || EJEMPLO ? importar + cuotas + reglas + raros + (EJEMPLO ? '' : conectar) : conectar);
+    + importar + cuotas + reglas + raros + (EJEMPLO ? '' : conectar);
 }
 
 /* ── Editar un gasto o un comercio ── */
@@ -381,10 +391,11 @@ async function leerPdfs(archivos) {
 async function importar() {
   const total = porImportar.length, boton = $('#importar');
   boton.disabled = true; boton.textContent = 'Guardando…';
-  if (EJEMPLO) { datos = { ...datos, movs: datos.movs.concat(porImportar) }; recalcular(); }
+  mes = '';
+  if (EJEMPLO || !conexion) { datos = { ...datos, movs: datos.movs.concat(porImportar) }; guardar('datos', datos); recalcular(); }
   else if (!await enviar('importar', { movs: porImportar })) return mostrarLectura(lectura);
   porImportar = [];
-  lectura = `<div class="aviso bien" style="margin:12px 0 0">${total === 1 ? 'Se agregó 1 gasto' : `Se agregaron ${total} gastos`}.</div>`;
+  lectura = `<div class="aviso bien" style="margin:12px 0 0">${total === 1 ? 'Se agregó 1 gasto' : `Se agregaron ${total} gastos`}.</div><button class="btn" data-vista="resumen">Ver el resumen</button>`;
   pintar();
 }
 
@@ -419,7 +430,7 @@ document.addEventListener('click', async e => {
     if (!/^https:\/\/script\.google\.com\/.+\/exec$/.test(con.url)) { msg.textContent = 'La URL debe partir con https://script.google.com/ y terminar en /exec.'; return; }
     b.disabled = true; msg.textContent = 'Probando…';
     try {
-      datos = await pedir('todo', {}, con); conexion = con; error = ''; mes = '';
+      datos = await subirLocal(con); conexion = con; error = ''; mes = '';
       guardar('conexion', con); guardar('datos', datos);
       recalcular(); vista = 'resumen'; pintar(); scrollTo(0, 0);
     } catch (err) {
