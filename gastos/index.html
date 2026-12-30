@@ -167,7 +167,7 @@ const suma = (l, moneda = 'CLP') => l.reduce((s, x) => s + (x.g.moneda === moned
 function recalcular() {
   gastos = Motor.armar(datos.movs, datos.reglas, datos.cambios, datos.recibos || []);
   meses = Motor.porMes(gastos, repartir);
-  entradas = Motor.ingresos(datos.movs, datos.cambios);
+  entradas = Motor.ingresos(datos.movs, datos.reglas, datos.cambios);
   if (!mes) mes = gastos.length ? gastos[0].fecha.slice(0, 7) : hoy().slice(0, 7);
 }
 
@@ -264,7 +264,7 @@ function barras(tira, tot, elegido) {
 
 const conCartola = m => datos.movs.some(x => x.fuente === 'cuenta' && x.fecha.startsWith(m));
 
-const entro = m => entradas.filter(e => e.fecha.startsWith(m) && !e.devolucion && !e.oculto).reduce((s, e) => s + e.monto, 0);
+const entro = m => entradas.filter(e => e.fecha.startsWith(m) && !e.devolucion && !e.oculto && !e.comparte).reduce((s, e) => s + e.monto, 0);
 /* Solo en los meses con cartola: sin ella no se sabe qué entró. */
 function entroYSalio(gastado) {
   if (!entradas.some(e => e.fecha.startsWith(mes))) return '';
@@ -275,20 +275,24 @@ function entroYSalio(gastado) {
 function ingresos() {
   const tira = seisMeses(), l = entradas.filter(e => e.fecha.startsWith(mes)), devuelto = l.filter(e => e.devolucion).reduce((s, e) => s + e.monto, 0);
   const grupo = t => {
-    const xs = l.filter(e => e.tipo === t && !e.devolucion);
-    return !xs.length ? '' : `<div class="orden" style="min-height:40px"><b>${t}</b><span>${pesos(xs.filter(e => !e.oculto).reduce((s, e) => s + e.monto, 0))}</span></div><div class="lista" style="margin-bottom:12px">${xs.map(e =>
-      `<button class="fila ${e.oculto ? 'oculto' : ''}" data-entrada="${esc(e.id)}"><span class="txt"><b>${esc(e.nombre)}</b><span>${fechaTxt(e.fecha, { weekday: 'long', day: 'numeric', month: 'long' })}</span></span><span class="num">${pesos(e.monto)}</span></button>`).join('')}</div>`;
+    const suyo = t === 'Su parte de los gastos', xs = l.filter(e => suyo ? e.comparte : e.tipo === t && !e.devolucion && !e.comparte);
+    return !xs.length ? '' : `<div class="orden" style="min-height:40px"><b>${t}</b><span>${pesos(xs.filter(e => !e.oculto).reduce((s, e) => s + (suyo ? e.comparte.parte : e.monto), 0))}</span></div><div class="lista" style="margin-bottom:12px">${xs.map(e =>
+      `<button class="fila ${e.oculto ? 'oculto' : ''}" data-entrada="${esc(e.id)}"><span class="txt"><b>${esc(e.nombre)}</b><span>${fechaTxt(e.fecha, { weekday: 'long', day: 'numeric', month: 'long' })}${suyo && e.comparte.prestamo ? ' · devuelve un préstamo' : ''}</span></span><span class="num">${pesos(e.monto)}</span></button>`).join('')}</div>`;
   };
   return `<div class="volver"><button class="redondo" data-volver aria-label="Volver">‹</button><h2>💰 Lo que entró</h2></div>` + navMes()
     + `<section class="card total"><div class="monto">${pesos(entro(mes))}</div>${devuelto ? `<p>Aparte te devolvieron ${pesos(devuelto)}, ya descontados de tus gastos.</p>` : ''}${barras(tira, tira.map(entro), mes)}</section>`
-    + (l.length ? ['Sueldo', 'Otros pagos', 'Transferencias recibidas'].map(grupo).join('') + '<p class="intro">No incluye retiros de inversiones ni plata que mueves entre tus cuentas.</p>'
+    + (l.length ? ['Sueldo', 'Otros pagos', 'Transferencias recibidas'].map(grupo).join('') + grupo('Su parte de los gastos') + '<p class="intro">Lo que manda quien comparte gastos contigo no suma como ingreso: baja tus gastos o devuelve un préstamo. Tampoco incluye retiros de inversiones ni plata que mueves entre tus cuentas.</p>'
       : '<p class="vacio">No hay ingresos en este mes. Salen de la cartola de tu cuenta, que se sube en Ajustes.</p>');
 }
 function abrirEntrada(e) {
   $('#hoja').innerHTML = `<div class="d-cab"><div><h2 style="margin-bottom:4px">${pesos(e.monto)}</h2><p>${fechaTxt(e.fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}</p><p>En el banco: ${esc(e.comercio)}</p></div>
       <button class="redondo" data-cerrar aria-label="Cerrar">✕</button></div>
-    <p class="det">Si te devolvieron tu parte de algo que pagaste, abre ese gasto y toca "Me devolvieron una parte". Si es un préstamo u otra plata que no es ingreso, no la cuentes.</p>
-    <button class="btn" data-contar="${esc(e.id)}">${e.oculto ? 'Volver a contar como ingreso' : 'No contar como ingreso'}</button>`;
+    <p class="det" ${e.comparte ? 'hidden' : ''}>Si te devolvieron una parte de algo que pagaste, abre ese gasto y toca "Me devolvieron una parte". Si es un préstamo u otra plata que no es ingreso, no la cuentes.</p>
+    ${e.comparte ? `<p class="det"><b>${e.comparte.parte ? `${pesos(e.comparte.parte)} se descuentan de ${esc(e.comparte.regla.categoria)}.` : ''}${e.comparte.prestamo ? ` ${pesos(e.comparte.prestamo)} devuelven lo que le prestaste.` : ''}</b></p>
+      <button class="btn sec" data-comparte="${esc(e.comparte.regla.clave)}" data-quitar>Dejar de descontar lo de ${esc(e.comparte.regla.nombre)}</button>`
+      : e.tipo === 'Transferencias recibidas' && !e.oculto ? `<button class="btn" data-comparte="COMPARTE ${esc(Motor.plano(e.comercio))}">Comparte gastos conmigo: descontar siempre</button>
+      <p class="det">Para un roomie o tu pareja. Todo lo que te mande baja tus gastos de Hogar y cuentas, y lo que tú le mandes cuenta como préstamo.</p>` : ''}
+    <button class="btn sec" data-contar="${esc(e.id)}" ${e.comparte ? 'hidden' : ''}>${e.oculto ? 'Volver a contar como ingreso' : 'No contar como ingreso'}</button>`;
   $('#hoja').showModal();
 }
 
@@ -380,7 +384,7 @@ function categoria() {
   let l = (periodo === 'mes' ? [mes] : tira).flatMap(m => (meses[m] || []).filter(es));
   /* En varios meses, una compra en cuotas es una sola: se juntan sus cuotas. */
   if (periodo !== 'mes') l = [...l.reduce((o, x) => o.set(x.g, { g: x.g, cuota: 0, monto: (o.get(x.g)?.monto || 0) + x.monto }), new Map()).values()];
-  const total = suma(l), usd = suma(l, 'USD'), n = l.filter(x => x.g.moneda === 'CLP').length;
+  const total = suma(l), usd = suma(l, 'USD'), suyos = l.filter(x => x.g.moneda === 'CLP' && x.monto > 0), n = suyos.length;
   const tot = tira.map(m => suma((meses[m] || []).filter(es)));
   /* Lo normal: sin el mes en curso, que va a medias, ni los meses sin datos. */
   const llenos = tira.filter(m => m < actual && meses[m]), normal = lugar || llenos.length < 2 ? 0 : llenos.reduce((s, m) => s + tot[tira.indexOf(m)], 0) / llenos.length;
@@ -389,7 +393,7 @@ function categoria() {
     + seg('periodo', periodo, [['mes', 'Un mes'], ['seis', '6 meses'], ['todo', 'Todo']])
     + (periodo === 'mes' ? navMes() : '')
     + `<section class="card total"><div class="monto">${pesos(total)}</div>
-      ${n ? `<p>${n === 1 ? '1 gasto' : `${n} gastos, ${pesos(total / n)} en promedio`}</p>` : ''}${usd ? `<p>Además ${plata(usd, 'USD')} en dólares</p>` : ''}
+      ${n ? `<p>${n === 1 ? '1 gasto' : `${n} gastos, ${pesos(suma(suyos) / n)} en promedio`}</p>` : ''}${usd ? `<p>Además ${plata(usd, 'USD')} en dólares</p>` : ''}
       ${normal > 0 ? `<p>Un mes normal aquí: <b>${pesos(normal)}</b></p>` : ''}${barras(tira, tot, periodo === 'mes' ? mes : '')}</section>`
     + (l.length ? seg('ver', ver, vistas) + ordenar(l, periodo !== 'mes') : '<p class="vacio">No hay gastos en este período.</p>');
 }
@@ -455,10 +459,11 @@ function abrir(g) {
     <label for="e-nombre">Nombre</label><input class="campo" id="e-nombre" maxlength="80" autocomplete="off" value="${esc(g.nombre)}">
     <label>Categoría</label><div class="chips">${CATEGORIAS.map(([c, e]) => `<button type="button" data-chip="${esc(c)}" class="${c === edita.categoria ? 'sel' : ''}" aria-pressed="${c === edita.categoria}">${e} ${c}</button>`).join('')}</div>
     <p class="det" id="e-msg" role="alert"></p>
-    ${iguales > 1 ? botones : '<button class="btn" data-guardar="todos">Guardar</button>'}
+    ${iguales > 1 && g.origen !== 'prestamo' ? botones : `<button class="btn" data-guardar="${g.origen === 'prestamo' ? 'solo' : 'todos'}">Guardar</button>`}
+    ${g.origen === 'prestamo' ? '<p class="det">No cuenta como gasto porque es un préstamo a alguien que comparte gastos contigo. Si con esto pagaste algo, ponle nombre y categoría y guárdalo.</p>' : ''}
     ${g.origen === 'propia' ? '<p class="det">No cuenta como gasto porque es plata tuya que cambia de cuenta. Si con esto pagaste algo, ponle nombre y categoría y guárdalo.</p>' : ''}
     ${g.moneda === 'CLP' && g.montoTotal > 0 && datos.movs.some(m => m.fuente === 'abono') ? `<button class="btn sec" id="e-devuelto">↩ ${g.devuelto ? 'Cambiar lo que me devolvieron' : 'Me devolvieron una parte'}</button>` : ''}
-    <button class="enlace" id="e-ocultar" ${g.origen === 'propia' ? 'hidden' : ''}>${g.oculto ? 'Volver a contar este gasto' : 'No contar este gasto'}</button>
+    <button class="enlace" id="e-ocultar" ${g.origen === 'propia' || g.origen === 'prestamo' ? 'hidden' : ''}>${g.oculto ? 'Volver a contar este gasto' : 'No contar este gasto'}</button>
     ${tieneRegla ? '<button class="enlace" id="e-borrar">Olvidar el nombre de este comercio</button>' : ''}`;
   $('#hoja').showModal(); $('#hoja').scrollTop = 0;
 }
@@ -500,7 +505,7 @@ async function guardarEdicion(solo) {
   const nombre = $('#e-nombre').value.trim(), { g, categoria } = edita;
   if (!nombre || !categoria) { $('#e-msg').textContent = !nombre ? 'Escribe un nombre.' : 'Elige una categoría.'; return; }
   $('#hoja').close();
-  const oculto = g.oculto && g.origen !== 'propia' ? 'si' : '';
+  const oculto = g.oculto && !['propia', 'prestamo'].includes(g.origen) ? 'si' : '';
   if (solo) return ponerCambio({ id: g.idCambio, nombre, categoria, oculto });
   /* Si este gasto tenía una corrección propia, le ganaría a la regla. */
   if (g.origen === 'cambio') await ponerCambio({ id: g.idCambio, nombre: '', categoria: '', oculto });
@@ -601,13 +606,17 @@ document.addEventListener('click', async e => {
   else if (d.lugar) entrar(() => { if (vista === 'gastos') { cat = filtro; if (texto) periodo = 'todo'; } lugar = d.lugar; ver = 'fecha'; });
   else if ('ingresos' in d) { entrar(() => {}); vista = 'ingresos'; pintar(); }
   else if (d.entrada) abrirEntrada(entradas.find(x => x.id === d.entrada));
+  else if (d.comparte) {
+    const n = d.comparte.slice(9).split(' ')[0];
+    $('#hoja').close(); ponerRegla({ clave: d.comparte, nombre: 'quitar' in d ? '' : n[0] + n.slice(1).toLowerCase(), categoria: 'quitar' in d ? '' : 'Hogar y cuentas' });
+  }
   else if (d.contar) { const x = entradas.find(x => x.id === d.contar); $('#hoja').close(); ponerCambio({ id: x.id, nombre: '', categoria: '', oculto: x.oculto ? '' : 'si' }); }
   else if ('volver' in d) { const a = pila.pop() || { vista: 'resumen', y: 0 }; ({ vista, cat = '', lugar = '', ver = 'fecha', completo = false } = a); if (vista !== 'categoria') periodo = 'mes'; pintar(); scrollTo(0, a.y); }
   else if (d.periodo) { periodo = d.periodo; completo = false; pintar(); }
   else if (d.ver) { ver = d.ver; completo = false; pintar(); }
   else if (d.orden) { orden = d.orden; pintar(); }
   else if ('completo' in d) { completo = true; pintar(); }
-  else if (d.gasto) abrir(gastos.find(g => g.id === d.gasto));
+  else if (d.gasto) { const g = gastos.find(g => g.id === d.gasto); if (g.origen === 'comparte') abrirEntrada(entradas.find(e => e.id === g.id)); else abrir(g); }
   else if (d.chip) { edita.categoria = d.chip; document.querySelectorAll('[data-chip]').forEach(c => { const s = c === b; c.classList.toggle('sel', s); c.setAttribute('aria-pressed', s); }); }
   else if ('cerrar' in d) $('#hoja').close();
   else if (d.guardar) guardarEdicion(d.guardar === 'solo');

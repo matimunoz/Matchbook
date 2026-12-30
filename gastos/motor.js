@@ -314,6 +314,35 @@ const Motor = (() => {
     return res;
   }
 
+  /* "Sebastian Perez" y "SEBASTIAN NICOLAS PER" son la misma persona: el banco
+     escribe distinto lo que sale y lo que entra, y corta los nombres. */
+  function mismaPersona(a, b) {
+    const t = s => plano(s).replace(/[^A-Z ]/g, ' ').split(/\s+/).filter(x => x.length > 2);
+    const [x, y] = [t(a), t(b)].sort((p, q) => p.length - q.length);
+    return x.length > 1 && x.every(p => y.some(q => p.startsWith(q) || q.startsWith(p)));
+  }
+
+  /* Con quien se comparte casa y gastos (regla "COMPARTE <nombre>"): lo que
+     manda es su parte y rebaja los gastos; lo que se le manda es un préstamo.
+     Una transferencia que cubre todo lo prestado lo devuelve, y el resto es su
+     parte. Lo corregido a mano queda fuera de esta cuenta. */
+  function compartidos(movs, reglas, porId) {
+    const res = {};
+    for (const r of reglas.filter(r => r.clave.startsWith('COMPARTE '))) {
+      const quien = r.clave.slice(9);
+      let debe = 0;
+      movs.filter(m => (m.fuente === 'cuenta' || m.fuente === 'abono') && !res[m.id] && !porId[m.id] && mismaPersona(m.comercio, quien))
+        .sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.fuente === 'abono') - (b.fuente === 'abono'))
+        .forEach(m => {
+          if (m.fuente === 'cuenta') { debe += m.monto; res[m.id] = { regla: r, prestamo: m.monto, parte: 0 }; return; }
+          const paga = debe && m.monto >= debe ? debe : 0;
+          debe -= paga;
+          res[m.id] = { regla: r, prestamo: paga, parte: m.monto - paga };
+        });
+    }
+    return res;
+  }
+
   /* Todo junto: lo que muestra la app. "cambios" son correcciones a un solo
      gasto y le ganan a la regla del comercio. */
   function armar(movs, reglas, cambios, recibos = []) {
@@ -321,13 +350,14 @@ const Motor = (() => {
     const vivos = movs.filter(m => m.fuente !== 'abono' && !(m.fuente === 'estado' && esPago(m.comercio)));
     const de = familias(vivos.filter(m => m.fuente !== 'propia').map(m => clave(m.comercio)));
     const juntos = conciliar(vivos), recibo = conRecibo(juntos, recibos), mios = traspasos(vivos, reglas);
+    const comparte = compartidos(movs, reglas, porId);
     /* Una devolución es un cambio con el id del abono, que apunta al gasto. */
     const devueltos = {};
     movs.forEach(m => { const c = m.fuente === 'abono' && porId[m.id]; if (c && c.categoria) (devueltos[c.categoria] = devueltos[c.categoria] || []).push(m); });
     return juntos.map((m, i) => {
       const c = m.ids.map(i => porId[i]).find(Boolean);
       const tienda = recibo[i] ? recibo[i].tienda : '';
-      const q = mios[m.id] ? { ...mios[m.id] } : tienda ? clasificarTienda(tienda, reglas) : clasificar(m.comercios, reglas, de);
+      const q = comparte[m.id] ? { clave: 'PRESTAMO ' + comparte[m.id].regla.clave, nombre: 'Préstamo a ' + comparte[m.id].regla.nombre, categoria: 'Transferencias', origen: 'prestamo' } : mios[m.id] ? { ...mios[m.id] } : tienda ? clasificarTienda(tienda, reglas) : clasificar(m.comercios, reglas, de);
       /* Una transferencia a alguien que no se reconoce: al menos se sabe qué es. */
       if (m.fuente === 'cuenta' && q.origen === 'nada') Object.assign(q, { categoria: 'Transferencias', origen: 'pista' });
       const propio = c && (c.nombre || c.categoria);
@@ -335,20 +365,24 @@ const Motor = (() => {
       const devuelto = Math.min(m.monto, abonos.reduce((s, a) => s + a.monto, 0));
       return { ...m, ...q, tienda, abonos, devuelto, montoTotal: m.monto, monto: m.monto - devuelto,
         nombre: (c && c.nombre) || q.nombre, categoria: (c && c.categoria) || q.categoria,
-        origen: propio ? 'cambio' : q.origen, idCambio: c ? c.id : m.id, oculto: c ? !!c.oculto : q.origen === 'propia',
+        origen: propio ? 'cambio' : q.origen, idCambio: c ? c.id : m.id, oculto: c ? !!c.oculto : q.origen === 'propia' || q.origen === 'prestamo',
         revisar: !propio && (q.origen === 'nada' || q.origen === 'pista') };
-    }).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
+    }).concat(movs.filter(m => m.fuente === 'abono' && comparte[m.id] && comparte[m.id].parte).map(m => {
+      const { regla, parte } = comparte[m.id];
+      return { ...m, ids: [m.id], comercios: [m.comercio], clave: regla.clave, nombre: 'Parte de ' + regla.nombre, categoria: regla.categoria,
+        origen: 'comparte', tienda: '', abonos: [], devuelto: 0, montoTotal: -parte, monto: -parte, idCambio: m.id, oculto: false, revisar: false };
+    })).sort((a, b) => (b.fecha + b.hora).localeCompare(a.fecha + a.hora));
   }
 
   /* Lo que entró a la cuenta. Lo marcado como devolución de un gasto ya está
      descontado de ese gasto, así que no se cuenta otra vez como ingreso. */
   const esSueldo = c => /SUELDO|REMUNERACION/.test(plano(c));
-  function ingresos(movs, cambios) {
-    const porId = Object.fromEntries(cambios.map(c => [c.id, c]));
+  function ingresos(movs, reglas, cambios) {
+    const porId = Object.fromEntries(cambios.map(c => [c.id, c])), comparte = compartidos(movs, reglas, porId);
     return movs.filter(m => m.fuente === 'abono').map(m => {
       const c = porId[m.id], p = plano(m.comercio), n = (p.match(/^PROVEEDORES (\d+)/) || [])[1];
       const tipo = esSueldo(p) ? 'Sueldo' : n || /^(DEV IMPUESTO|DEVOLUCION)/.test(p) ? 'Otros pagos' : 'Transferencias recibidas';
-      return { ...m, tipo, devolucion: !!(c && c.categoria), oculto: !!(c && c.oculto),
+      return { ...m, tipo, comparte: comparte[m.id] || null, devolucion: !!(c && c.categoria), oculto: !!(c && c.oculto),
         nombre: tipo === 'Sueldo' ? 'Sueldo' : n ? 'Pago de empresa ' + n.replace(/^0+/, '') : /^DEV IMPUESTO/.test(p) ? 'Devolución de impuestos' : bonito(p) };
     }).sort((a, b) => b.fecha.localeCompare(a.fecha));
   }
