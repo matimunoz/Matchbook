@@ -315,6 +315,11 @@ function abrir(g) {
   edita = { g, categoria: g.categoria };
   const k = g.clave, iguales = gastos.filter(x => x.clave === k).length;
   const tieneRegla = datos.reglas.some(r => r.clave === k);
+  /* Un mismo comercio puede ser varias cosas (Uber Eats: comida o súper). Si ya
+     tiene nombre, lo más probable es que se quiera corregir solo este gasto. */
+  const solo = c => `<button class="btn ${c}" data-guardar="solo">Guardar solo este gasto</button>`;
+  const todos = c => `<button class="btn ${c}" data-guardar="todos">Guardar los ${iguales} de este comercio</button>`;
+  const botones = g.revisar ? todos('') + solo('sec') : solo('') + todos('sec');
   $('#hoja').innerHTML = `<div class="d-cab"><div><h2 style="margin-bottom:4px">${plata(g.monto, g.moneda)}</h2>
       <p>${fechaTxt(g.fecha, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })}${g.hora ? ', ' + esc(g.hora) : ''}${g.lugar ? ' · ' + esc(g.lugar) : ''}</p>
       <p>En el banco: ${esc(g.comercios[0])}${g.tarjeta ? ' · tarjeta ' + esc(g.tarjeta) : ''}</p>
@@ -322,20 +327,22 @@ function abrir(g) {
       <button class="redondo" data-cerrar aria-label="Cerrar">✕</button></div>
     <label for="e-nombre">Nombre</label><input class="campo" id="e-nombre" maxlength="80" autocomplete="off" value="${esc(g.nombre)}">
     <label>Categoría</label><div class="chips">${CATEGORIAS.map(([c, e]) => `<button type="button" data-chip="${esc(c)}" class="${c === edita.categoria ? 'sel' : ''}" aria-pressed="${c === edita.categoria}">${e} ${c}</button>`).join('')}</div>
-    <label class="check"><input type="checkbox" id="e-solo" ${g.origen === 'cambio' ? 'checked' : ''}><span>Cambiar solo este gasto${iguales > 1 ? `, no los ${iguales} de este comercio` : ''}</span></label>
     <p class="det" id="e-msg" role="alert"></p>
-    <button class="btn" id="e-guardar">Guardar</button>
+    ${iguales > 1 ? botones : '<button class="btn" data-guardar="todos">Guardar</button>'}
     <button class="enlace" id="e-ocultar">${g.oculto ? 'Volver a contar este gasto' : 'No contar este gasto'}</button>
     ${tieneRegla ? '<button class="enlace" id="e-borrar">Olvidar el nombre de este comercio</button>' : ''}`;
   $('#hoja').showModal(); $('#hoja').scrollTop = 0;
 }
 
-function guardarEdicion() {
+async function guardarEdicion(solo) {
   const nombre = $('#e-nombre').value.trim(), { g, categoria } = edita;
   if (!nombre || !categoria) { $('#e-msg').textContent = !nombre ? 'Escribe un nombre.' : 'Elige una categoría.'; return; }
   $('#hoja').close();
-  if ($('#e-solo').checked) ponerCambio({ id: g.idCambio, nombre, categoria, oculto: g.oculto ? 'si' : '' });
-  else ponerRegla({ clave: g.clave, nombre, categoria });
+  const oculto = g.oculto ? 'si' : '';
+  if (solo) return ponerCambio({ id: g.idCambio, nombre, categoria, oculto });
+  /* Si este gasto tenía una corrección propia, le ganaría a la regla. */
+  if (g.origen === 'cambio') await ponerCambio({ id: g.idCambio, nombre: '', categoria: '', oculto });
+  ponerRegla({ clave: g.clave, nombre, categoria });
 }
 
 /* ── Estados de cuenta ── */
@@ -414,7 +421,7 @@ document.addEventListener('click', async e => {
   else if (d.gasto) abrir(gastos.find(g => g.id === d.gasto));
   else if (d.chip) { edita.categoria = d.chip; document.querySelectorAll('[data-chip]').forEach(c => { const s = c === b; c.classList.toggle('sel', s); c.setAttribute('aria-pressed', s); }); }
   else if ('cerrar' in d) $('#hoja').close();
-  else if (b.id === 'e-guardar') guardarEdicion();
+  else if (d.guardar) guardarEdicion(d.guardar === 'solo');
   else if (b.id === 'e-ocultar') {
     const g = edita.g, c = datos.cambios.find(c => c.id === g.idCambio) || {};
     $('#hoja').close(); ponerCambio({ id: g.idCambio, nombre: c.nombre || '', categoria: c.categoria || '', oculto: g.oculto ? '' : 'si' });
